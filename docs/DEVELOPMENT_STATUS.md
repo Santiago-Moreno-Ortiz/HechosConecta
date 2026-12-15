@@ -1,0 +1,40 @@
+# Estado de desarrollo
+
+Fase 1 validada en Fedora Linux 44 KDE, x86_64. El repositorio inicial estaba vacío, en main y sin commits. Los puertos 3000 y 5433 estaban disponibles. Git 2.56.1, Docker Engine 29.10.2 y Compose 5.8.1. No se realizó ningún commit ni publicación.
+
+## Versiones verificadas
+
+Node 24.24.0 temporal y npm 10.9.8. Next.js 16.5.1, React y React DOM 19.3.1, TypeScript 5.9.3, Tailwind y su plugin PostCSS 4.3.5, PostCSS 8.5.35, Prisma CLI/cliente/adaptador 7.10.1, PostgreSQL 17.12, Zod 4.6.7, ESLint 9.39.5, eslint-config-next 16.5.1 y Vitest 5.1.2. dotenv 18.0.10, tsx 4.23.16, tipos de Node 24.19.5, React 19.3.4 y React DOM 19.3.0. Versiones del árbol completo en package-lock.json.
+
+## Verificaciones ejecutadas
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Instalación limpia | npm ci completado con Node 24.24.0 usando el lockfile. npm audit devolvió 0 vulnerabilidades conocidas. |
+| Compose | docker compose config -q terminó correctamente. |
+| Arranque de PostgreSQL | Servicio postgres iniciado, volumen hechos-conecta_postgres_data creado. |
+| Salud y enlace | Contenedor healthy en 127.0.0.1:5433 → 5432. Motor PostgreSQL 17.12. |
+| Esquema | prisma validate aceptó el esquema. |
+| Cliente | prisma generate generó el cliente 7.10.1. |
+| Migración | 202612140001_initial aplicada. La segunda ejecución indicó cero pendientes. |
+| Seed idempotente | Ejecutado repetidamente. Una lectura SQL antes y después confirmó la igualdad de la fila completa, incluidas ambas fechas. |
+| Lectura de configuración | id 1, Hechos Conecta, eslogan nulo, es-ES y Europe/Madrid recuperados de PostgreSQL. |
+| Tipos | Generación de tipos de rutas y tsc --noEmit completados. |
+| ESLint | Finalizó sin diagnósticos con --max-warnings 0. |
+| Unitarias | Vitest pasó 3 de 3, cubriendo vida, conexión disponible y fallo. |
+| Integración | Vitest pasó 1 de 1 usando SELECT 1 y leyendo la única fila de SiteSettings con Prisma. |
+| Producción | next build completado con destino de base inaccesible. Portada estática y ambas rutas API dinámicas. |
+| Ejecución real | next start sirvió la portada en 127.0.0.1:3000 con HTTP 200, idioma es-ES, nombre y aviso de desarrollo. |
+| Sondas con base disponible | /api/health devolvió 200 ok y /api/ready devolvió 200 ready. |
+| Caída controlada | Con el contenedor detenido, readiness devolvió 503 unavailable y salud 200 ok. Se verificaron los cuerpos JSON exactos y Cache-Control no-store. |
+| Recuperación | Mismo volumen y contenedor. Tras volver al estado healthy, readiness devolvió 200 ready. |
+| Git | Se confirmó la exclusión de .env, secretos de ejemplo, salidas y módulos. La contraseña local no apareció en el contenido candidato a Git. Plantilla, migración y lockfile disponibles para el primer commit autorizado. |
+
+## Incidencias resueltas y límites
+
+- La sesión no heredaba el grupo docker ya asignado. sg docker permitió operar el motor sin cambiar permisos del equipo.
+- Node del sistema es 22.23.1. El lanzador npm de Fedora también usa Node 22 en su primera línea. La instalación limpia y las comprobaciones definitivas se ejecutaron con Node 24 invocando explícitamente la CLI de npm.
+- Prisma necesitó acceso al servidor oficial de binarios durante la preparación. El primer intento restringido falló por DNS. La descarga autorizada permitió validar y migrar.
+- El primer audit señaló un aviso alto en Effect, transitivo de @prisma/config. Se fijó Effect 3.22.6 en ese paquete y se verificaron de nuevo instalación, CLI y auditoría.
+- npm marca ESLint 9 como fuera de soporte. La rama instalada satisface la compatibilidad declarada por eslint-plugin-react incluido en la configuración Next. Revisar al actualizar esta última.
+- El arranque y los ensayos son locales. Capacidad concurrente, accesibilidad integral, despliegue, identidad visual, presupuesto y validación legal están pendientes. Los módulos de producto y la fase 2 siguen pendientes.

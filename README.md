@@ -1,0 +1,58 @@
+# Hechos Conecta
+
+Fundamentos de la plataforma privada de formación y empleo de Asociación Hechos (Burgos). La portada es provisional. Esta entrega contiene únicamente la fase 1.
+
+## Arranque local
+
+Desde la raíz, usa Node 24 (versión de referencia en .nvmrc), npm, Docker Engine y Compose. Los puertos 3000 y 5433 deben estar disponibles. Si ya utilizas nvm, ejecuta `nvm use`. En este equipo el Node del sistema es 22 y hay un Node 24 temporal para reproducir la verificación. Para reutilizar la copia temporal en la sesión Bash de este equipo, ejecuta los comandos siguientes. La función hace que la CLI de npm de Fedora utilice el mismo Node 24.
+
+```bash
+export PATH="/tmp/hechos-f1-node24/node_modules/.bin:$PATH"
+npm() { node /usr/bin/npm "$@"; }
+```
+
+```bash
+node --version
+node scripts/init-env.mjs
+npm ci
+docker compose config -q
+docker compose up -d --wait
+npm run db:validate
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Abre [la aplicación local](http://127.0.0.1:3000). El inicializador conserva cualquier .env existente. Si personalizas la contraseña, mantén coherentes POSTGRES_PASSWORD y DATABASE_URL. Las variables de inicialización de PostgreSQL se aplican al crear un volumen vacío.
+
+## Validación y producción local
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run test:integration
+npm run build
+npm start
+```
+
+Usa un único servidor en el puerto 3000. Desde otra terminal:
+
+```bash
+curl -i http://127.0.0.1:3000/api/health
+curl -i http://127.0.0.1:3000/api/ready
+docker compose ps
+```
+
+Para ensayar la caída en un entorno local sin usuarios, ejecuta `docker compose stop postgres`, solicita ambas rutas y recupera el servicio con `docker compose up -d --wait`. Salud debe seguir en 200 y disponibilidad pasar de 200 a 503 y volver a 200 tras el arranque. El volumen se conserva. Si tu usuario ya pertenece al grupo docker pero la sesión aún no lo refleja, puedes ejecutar un comando con `sg docker -c 'docker compose ps'` y aplicar el mismo patrón a los otros comandos de Compose.
+
+## Documentación
+
+- [Especificación y criterios de aceptación](docs/PROJECT_SPEC.md)
+- [Capas y decisiones técnicas](docs/ARCHITECTURE.md)
+- [Esquema, migración y entidades futuras](docs/DATABASE.md)
+- [Seguridad y protección de datos](docs/SECURITY.md)
+- [Doce fases y entregables](docs/ROADMAP.md)
+- [Resultados comprobados y pendientes](docs/DEVELOPMENT_STATUS.md)
+- [Instrucciones de colaboración](AGENTS.md)

@@ -1,0 +1,15 @@
+# Arquitectura
+
+Un único proceso Next.js y una base relacional permiten entregar la primera versión en el plazo previsto y operar con un solo despliegue. Las relaciones entre usuarios, cursos e intentos requieren integridad y transacciones. Para la carga objetivo, dividir servicios añadiría despliegues y coordinación antes de disponer de mediciones que lo justifiquen.
+
+| Responsabilidad | Ubicación y contrato |
+| --- | --- |
+| Presentación | src/app contiene páginas y traduce resultados a HTTP. src/components presenta datos recibidos por propiedades. |
+| Aplicación | src/modules agrupa casos de uso por capacidad. La comprobación de disponibilidad recibe la operación de conexión como dependencia. |
+| Negocio | Los módulos serán propietarios de sus reglas y pruebas. La configuración tiene un identificador único que PostgreSQL también exige. |
+| Acceso a datos | src/lib/database.ts crea el cliente bajo demanda, reutiliza el pool y ejecuta la consulta de disponibilidad. Incorporar consultas específicas junto a cada módulo cuando sean necesarias. |
+| Infraestructura | Compose proporciona PostgreSQL. Prisma define el esquema y su historial SQL reproducible. |
+
+App Router permite servir HTML en español y endpoints en el mismo proceso. React y Tailwind resuelven la presentación provisional sin recursos remotos. TypeScript estricto comprueba contratos, Zod valida la URL al usar la conexión y Vitest permite probar el servicio con o sin PostgreSQL. El lockfile de npm fija el árbol instalado. Prisma 7 usa cliente generado explícitamente, configuración CLI y adaptador de PostgreSQL. [Instalación de Next.js](https://nextjs.org/docs/app/getting-started/installation) · [Guía de Prisma 7](https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7)
+
+La portada provisional usa valores iniciales centralizados y puede servirse incluso durante una caída de la base. En la fase de personalización, títulos, textos, eslóganes, logos, fondos y colores procederán de configuración persistente. Los componentes recibirán contenido por propiedades y el tema usará variables CSS. La administración permitirá editarlo sin recompilar. Los vídeos y recursos tendrán una interfaz de almacenamiento sustituible. Los proveedores externos se integrarán mediante identificadores validados y plantillas de URL autorizadas.
