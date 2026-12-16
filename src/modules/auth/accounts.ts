@@ -20,16 +20,21 @@ export async function bootstrap(input: unknown) {
     await audit(db, "admin.created", user.id, user.id);
   });
 }
-export async function createMember(headers: Headers, input: unknown) {
+export function temporaryCredential() {
+  return { temporaryPassword: password.parse(randomBytes(24).toString("base64url")),
+    temporaryUntil: new Date(Date.now() + settings().temporaryHours * 3600000) };
+}
+export async function createMember(headers: Headers, input: unknown, imported = false) {
   return database().$transaction(async db => {
     const actor = await requireAdmin(headers, db, true);
     const data = identity.parse(input);
     if (await db.user.findUnique({ where: { email: data.email } })) throw new AccessError(409, "El correo ya está registrado.");
-    const temporaryPassword = password.parse(randomBytes(24).toString("base64url"));
+    const { temporaryPassword, temporaryUntil } = temporaryCredential();
     const { user } = await engine(db).api.createUser({ body: { ...data, name: data.name ?? "Participante", password: temporaryPassword, role: "user" } });
-    await db.user.update({ where: { id: user.id }, data: { temporaryUntil: new Date(Date.now() + settings().temporaryHours * 3600000) } });
+    await db.user.update({ where: { id: user.id }, data: { temporaryUntil } });
     await audit(db, "account.created", actor.id, user.id);
-    return { id: user.id, temporaryPassword };
+    if (imported) await audit(db, "account.imported", actor.id, user.id);
+    return { id: user.id, email: data.email, temporaryPassword, temporaryUntil };
   });
 }
 export async function deactivate(headers: Headers, input: unknown) {

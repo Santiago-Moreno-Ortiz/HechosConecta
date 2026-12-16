@@ -60,3 +60,7 @@ Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal pr
 - [Doce fases y entregables](docs/ROADMAP.md)
 - [Resultados comprobados y pendientes](docs/DEVELOPMENT_STATUS.md)
 - [Instrucciones de colaboración](AGENTS.md)
+
+## Gestión de participantes
+
+Con una sesión ADMIN, abre **Administración → Gestión de usuarios** en [/admin/usuarios](http://127.0.0.1:3000/admin/usuarios). Aplica las migraciones al actualizar instalaciones existentes mediante `npm run db:migrate`. El panel permite realizar las altas habituales desde el navegador. [Guía administrativa y procedimientos CSV](docs/USER_MANAGEMENT.md)

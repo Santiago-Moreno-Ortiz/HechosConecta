@@ -52,3 +52,22 @@ Rama feat/authentication sobre 377bb1a. Migración incremental 202612150001_iden
 - Verificados en un pseudoterminal los dos comandos de alta, incluida entrada administrativa oculta. Un primer intento del ensayo externo no localizó tsx; se repitió con los ejecutables locales en PATH.
 - Login, salud y readiness devolvieron 200 en el servidor local. La API administrativa devolvió 401 sin sesión. PostgreSQL y Mailpit saludables.
 - Pendientes de despliegue: correo institucional, MFA administrativa, retención aprobada y validación de privacidad. Las pruebas de esta fase no incluyen una auditoría integral de accesibilidad ni de carga.
+
+## Fase 3 · Gestión administrativa de usuarios
+
+Rama feat/user-management creada desde cdb6b4b. La línea base pasó 11 pruebas unitarias y 21 de integración. Migración aditiva 202612160001_audit_metadata aplicada; tres migraciones en total y cero pendientes. Se compararon huellas de todas las filas de User y SiteSettings en desarrollo inmediatamente antes y después de la migración: coincidieron.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Instalación reproducible y auditoría | npm ci correcto; npm audit informó de cero avisos con csv-parse 7.0.3. La primera versión evaluada tenía un aviso moderado y se sustituyó. |
+| Prisma, TypeScript, ESLint y build | Esquema válido, cliente generado, comprobación estricta y compilación de producción correctas. ESLint sin advertencias. |
+| Unitarias | 25/25. Incluyen la base anterior, ambos delimitadores, BOM, comillas escapadas, multilinea, límites, estructura y protección de celdas. |
+| Integración | 26/26 en base nueva. Las 21 pruebas anteriores y los cinco escenarios de gestión finalizaron correctamente. |
+| Permisos y altas | Listado ADMIN, rechazo anónimo y USER, alta individual, normalización, datos inválidos, duplicados, roles y caché verificados. |
+| Ciclo de cuenta | Edición, conflicto de correo, rotación, prueba de contraseña administrativa, baja, reactivación y revocación verificadas; modificación administrativa y borrado rechazados. |
+| Importación | Plantilla descargada; vista previa sin altas; confirmaciones simultáneas del mismo archivo produjeron una sola alta válida y resultados por registro. |
+| Consulta con 400 participantes adicionales | Dos páginas sin solapamiento en el caso probado, búsqueda por nombre y correo, filtros, suma de categorías y CSV filtrado de 400 participantes más encabezado. |
+| Chrome | Se abrió el panel autenticado en 1280 y 390 píxeles, se cargaron veinte filas, se comprobó ausencia de desbordamiento de página, apertura del diálogo de alta y foco interior. Se inspeccionaron las capturas de ambas anchuras. |
+| Servicio local | Panel sin sesión 307, API administrativa sin sesión 401, salud y disponibilidad 200. |
+
+Alcance de las comprobaciones: prueba funcional local con datos ficticios. Quedan para fases posteriores las mediciones de carga y la auditoría integral de accesibilidad. Los participantes importados quedan pendientes de activación individual; las invitaciones masivas por correo no están implementadas.

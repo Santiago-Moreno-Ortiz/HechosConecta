@@ -1,0 +1,136 @@
+.users {
+  --ink: #173930;
+  --line: #cbd6cf;
+  --paper: #fff;
+  max-width: 90rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 4rem);
+  color: var(--ink);
+}
+.users nav {
+  margin-bottom: 2rem;
+}
+.users h1 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  letter-spacing: -0.045em;
+  font-weight: 650;
+}
+.users h2 {
+  font-size: 1.6rem;
+  font-weight: 650;
+}
+.users h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.users header,
+.users .actions,
+.users footer,
+.users .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+.users header {
+  justify-content: space-between;
+}
+.users a {
+  text-decoration: underline;
+}
+.users button,
+.users .actions a,
+.users input,
+.users select {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+}
+.users button {
+  cursor: pointer;
+}
+.users button:disabled {
+  opacity: 0.55;
+}
+.users button.primary {
+  background: var(--ink);
+  color: white;
+}
+.users :focus-visible {
+  outline: 3px solid #246bac;
+  outline-offset: 2px;
+}
+.users .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.8rem;
+  margin: 2rem 0;
+}
+.metrics div {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 0.5rem;
+}
+.metrics strong,
+.users small {
+  display: block;
+}
+.metrics strong {
+  font-size: 2rem;
+}
+.users label {
+  display: grid;
+  gap: 0.3rem;
+}
+.users .filters {
+  align-items: end;
+}
+.users .scroll,
+.users .preview {
+  overflow: auto;
+}
+.users .preview {
+  max-height: 38vh;
+}
+.users table {
+  background: var(--paper);
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.users td,
+.users th {
+  padding: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.users caption {
+  text-align: left;
+  padding: 1rem 0;
+  font-weight: 600;
+}
+.users footer {
+  margin-top: 1rem;
+}
+.users dialog {
+  margin: auto;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(94vw, 38rem);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 1.5rem;
+  border-radius: 0.7rem;
+}
+.users dialog::backdrop {
+  background: #102a2288;
+}
+.users dialog > * + *,
+.users dialog form > * + * {
+  margin-top: 1rem;
+}
+.users [role="alert"] {
+  color: #8b271d;
+}

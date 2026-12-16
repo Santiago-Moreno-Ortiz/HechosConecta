@@ -21,3 +21,7 @@ El seed hace upsert del identificador 1 con Hechos Conecta, es-ES y Europe/Madri
 | Institución y medios | Ampliar SiteSettings y referenciar metadatos de recursos. Guardar los binarios fuera de PostgreSQL. |
 
 Las fases correspondientes concretarán claves, índices, borrado y conservación antes de crear tablas.
+
+## Gestión administrativa
+
+La migración 202612160001_audit_metadata añade únicamente AuditLog.metadata (JSONB nullable). Permite auditar cantidad y filtros generales de una exportación. El último acceso se deriva del historial login.success mediante una agregación por subjectId. Los indicadores consultan banned y temporaryUntil de User. La búsqueda, ordenación y paginación se ejecutan en PostgreSQL. Se conservan los índices y las migraciones anteriores.

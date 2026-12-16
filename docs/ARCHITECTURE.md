@@ -17,3 +17,7 @@ La portada provisional usa valores iniciales centralizados y puede servirse incl
 ## Identidad
 
 Los formularios envían operaciones al módulo src/modules/auth. Los Route Handlers traducen HTTP, el módulo aplica las políticas y Better Auth gestiona las credenciales. Las páginas protegidas y las operaciones de escritura verifican el estado del usuario en servidor. El servidor lee el nombre institucional desde SiteSettings para las seis vistas de identidad. El transporte SMTP está aislado en mail.ts. [Contratos y operación](AUTHENTICATION.md)
+
+## Administración de participantes
+
+La página /admin/usuarios y las rutas /api/admin/users comparten los controles de identidad de la fase 2. El módulo users mantiene las consultas paginadas y las reglas de escritura fuera de la presentación. El navegador confirma la importación en lotes acotados para poder informar de éxitos parciales y reanudar mediante una nueva validación.

@@ -89,6 +89,7 @@ model RateLimit {
 }
 
 model AuditLog {
+  metadata Json?
   id        String   @id @default(cuid())
   event     String
   actorId   String?

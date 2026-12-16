@@ -1,3 +1,4 @@
+import { registerManagementTests } from "./users.integration";
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as smtp from "../src/modules/auth/mail";
@@ -203,4 +204,5 @@ describe("identidad privada por HTTP", () => {
     expect((await post("sign-out", {}, adminCookie, "https://otro.example")).status).toBe(403);
     expect((await post("sign-in/email", { email: adminEmail, password: adminKey, callbackURL: "https://otro.example" })).status).toBe(400);
   });
+  registerManagementTests(()=>({cookie:adminCookie,proof:adminKey,memberPassword:resetKey,base}));
 });
