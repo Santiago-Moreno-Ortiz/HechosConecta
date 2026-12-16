@@ -5,7 +5,7 @@ El horizonte de la primera versión es de unos 12 días. Cada fase requiere vali
 | Fase | Entregable y criterio de salida |
 | --- | --- |
 | 1. Fundamentos | Repositorio reproducible, base migrada, seed, sondas, pruebas y documentación. |
-| 2. Identidad privada | Modelo validado con Better Auth, sesiones, alta por ADMIN, activación, cambio y recuperación individual probados. |
+| 2. Identidad privada | Verificada en desarrollo. Modelo validado con Better Auth, sesiones, alta por ADMIN, activación, cambio y recuperación individual probados. |
 | 3. Acceso y navegación | Áreas ADMIN y USER con autorización en servidor, pruebas de permisos y componentes accesibles con shadcn/ui. |
 | 4. Formación | Administración y consulta de cursos y contenidos ordenados. |
 | 5. Multimedia | Carga directa privada y reproducción segura mediante almacenamiento sustituible y proveedores autorizados. |

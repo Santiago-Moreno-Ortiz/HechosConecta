@@ -6,16 +6,18 @@ La migración 202612140001_initial crea SiteSettings. La clave primaria entera y
 
 El seed hace upsert del identificador 1 con Hechos Conecta, es-ES y Europe/Madrid. Si ya existe, conserva incluso los cambios de personalización. Prisma registra las migraciones en _prisma_migrations. Aplicar cambios con migraciones revisadas y preservar el volumen. La imagen oficial crea el rol inicial con privilegios de inicialización del clúster. Esta configuración se limita a desarrollo. Antes de producción, separar propietario de migraciones y rol de ejecución con privilegios mínimos.
 
+## Identidad implementada
+
+202612150001_identity añade User (correo único normalizado, rol limitado con CHECK, banned y temporaryUntil), Account (credencial vinculada a User y unicidad de proveedor/cuenta) y Session (token único, usuario y vencimiento indexados). Verification tiene identificador único, valor y expiración. RateLimit persiste clave única, contador y marca temporal. AuditLog conserva evento, resultado, fecha UTC y referencias opcionales a actor y usuario afectado. Las cuentas y sesiones referencian User por clave foránea. La baja operativa conserva el usuario. La migración agrega tablas e índices sin modificar SiteSettings.
+
 ## Modelo conceptual pendiente
 
 | Módulo futuro | Entidades y relaciones previstas |
 | --- | --- |
-| Identidad | Usuario, cuenta, sesión y verificación según la versión de Better Auth que se seleccione. ADMIN gestiona altas. Vincular activaciones individuales al usuario y a una caducidad. |
 | Formación | Curso ordena contenidos. Un contenido referencia un recurso multimedia o un proveedor autorizado. |
 | Evaluación | Cuestionario asociado al contenido, con preguntas y opciones. El intento pertenece al usuario y conserva respuestas, versión y resultado. |
 | Progreso | Vincular usuario y contenido con posición de reproducción y finalización. El historial agrega cursos, intentos y resultados de ese usuario. |
 | Empleo | Vacante con descripción, estado y fechas de publicación, gestionada por un administrador. |
 | Institución y medios | Ampliar SiteSettings y referenciar metadatos de recursos. Guardar los binarios fuera de PostgreSQL. |
-| Auditoría | Evento con actor, acción, recurso, fecha UTC y resultado. Definir retención y acceso antes de producción. |
 
 Las fases correspondientes concretarán claves, índices, borrado y conservación antes de crear tablas.
