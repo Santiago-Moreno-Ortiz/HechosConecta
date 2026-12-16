@@ -6,8 +6,8 @@ El desarrollo utiliza datos ficticios. La base escucha en loopback. Las credenci
 
 ## Controles previstos antes de abrir el servicio
 
-- Acceso por invitación de ADMIN. En fase 2 validar los modelos y el flujo oficial de Better Auth. Aplicar hash de contraseñas apropiado, tokens de activación y recuperación aleatorios, de un solo uso y con caducidad. Si se usa una contraseña temporal, será individual y de cambio obligatorio. Limitar intentos y evitar enumeración de cuentas.
-- Verificar sesión, rol ADMIN y titularidad de datos en el servidor para cada operación protegida. Denegar por defecto. Proteger sesiones con HTTPS, cookies seguras y revocación. Evaluar CSRF en mutaciones.
+- Se verificaron alta privada, permisos ADMIN/USER, hash, expiración de temporales, cookies, revocación, límites persistentes, origen y recuperación de un solo uso. Auditoría guarda tipo, resultado, fecha y referencias internas. Los fallos de login se registran sin correo y con cuota temporal.
+- Antes de producción, implantar MFA para administradores, cerrar el acceso a Mailpit, configurar SMTP institucional y acordar plazos y purga de auditoría, contadores, mensajes y copias. El acceso a los registros debe estar restringido a personal autorizado.
 - Separar almacenamiento privado y contenido público. Validar formato, tamaño y contenido de archivos. Asignar identificadores propios y comprobar autorización antes de servirlos. Integrar solo proveedores de vídeo autorizados y prohibir HTML arbitrario.
 - Registrar accesos administrativos, cambios de permisos y publicaciones. Restringir lectura de auditoría, limitar conservación y excluir contraseñas, tokens y respuestas formativas innecesarias. Probar recuperación de copias y separar credenciales y permisos de producción.
 

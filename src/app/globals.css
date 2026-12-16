@@ -5,3 +5,23 @@
   color: #242725;
   font-family: system-ui, sans-serif;
 }
+
+.identity-shell {
+  width: min(100% - 2rem, 30rem);
+  margin: clamp(2rem, 9vh, 6rem) auto;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: white;
+  border: 1px solid #d9dcd6;
+  border-radius: .75rem;
+}
+.identity-shell, .identity-form, .identity-form label { display: grid; gap: .8rem; }
+.identity-shell .site-title { color: #41544b; font-weight: 600; }
+.identity-shell h1 { font-size: 1.85rem; font-weight: 650; line-height: 1.2; }
+.identity-form label { gap: .3rem; }
+.identity-form input:not([type=checkbox]) { padding: .65rem; border: 1px solid #727e75; border-radius: .3rem; width: 100%; }
+.identity-form .show-password { display: flex; gap: .6rem; align-items: center; }
+.identity-form button { padding: .7rem; background: #304c40; color: white; border-radius: .3rem; cursor: pointer; }
+.identity-form button:disabled { opacity: .7; }
+.identity-shell a { text-decoration: underline; text-underline-offset: .2em; }
+.identity-shell :focus-visible { outline: 3px solid #265caa; outline-offset: 3px; }
+.identity-form [role=status]:empty { display: none; }

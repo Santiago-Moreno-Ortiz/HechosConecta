@@ -1,10 +1,10 @@
 # Hechos Conecta
 
-Fundamentos de la plataforma privada de formación y empleo de Asociación Hechos (Burgos). La portada es provisional. Esta entrega contiene únicamente la fase 1.
+Fundamentos de la plataforma privada de formación y empleo de Asociación Hechos (Burgos). La portada es provisional. La fase 2 incorpora identidad privada y recuperación por correo local.
 
 ## Arranque local
 
-Desde la raíz, usa Node 24 (versión de referencia en .nvmrc), npm, Docker Engine y Compose. Los puertos 3000 y 5433 deben estar disponibles. Si ya utilizas nvm, ejecuta `nvm use`. En este equipo el Node del sistema es 22 y hay un Node 24 temporal para reproducir la verificación. Para reutilizar la copia temporal en la sesión Bash de este equipo, ejecuta los comandos siguientes. La función hace que la CLI de npm de Fedora utilice el mismo Node 24.
+Desde la raíz, usa Node 24 (versión de referencia en .nvmrc), npm, Docker Engine y Compose. Los puertos 3000, 5433, 1025 y 8025 deben estar disponibles. Si ya utilizas nvm, ejecuta `nvm use`. En este equipo el Node del sistema es 22 y hay un Node 24 temporal para reproducir la verificación. Para reutilizar la copia temporal en la sesión Bash de este equipo, ejecuta los comandos siguientes. La función hace que la CLI de npm de Fedora utilice el mismo Node 24.
 
 ```bash
 export PATH="/tmp/hechos-f1-node24/node_modules/.bin:$PATH"
@@ -32,8 +32,8 @@ Abre [la aplicación local](http://127.0.0.1:3000). El inicializador conserva cu
 npm run typecheck
 npm run lint
 npm test
-npm run test:integration
 npm run build
+npm run test:integration
 npm start
 ```
 
@@ -46,6 +46,10 @@ docker compose ps
 ```
 
 Para ensayar la caída en un entorno local sin usuarios, ejecuta `docker compose stop postgres`, solicita ambas rutas y recupera el servicio con `docker compose up -d --wait`. Salud debe seguir en 200 y disponibilidad pasar de 200 a 503 y volver a 200 tras el arranque. El volumen se conserva. Si tu usuario ya pertenece al grupo docker pero la sesión aún no lo refleja, puedes ejecutar un comando con `sg docker -c 'docker compose ps'` y aplicar el mismo patrón a los otros comandos de Compose.
+
+## Identidad privada
+
+Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal privado y después `npm run auth:create-user` para dar de alta un participante ficticio. La guía detalla cómo comprobar acceso, cambio obligatorio y recuperación. [Guía de autenticación](docs/AUTHENTICATION.md)
 
 ## Documentación
 

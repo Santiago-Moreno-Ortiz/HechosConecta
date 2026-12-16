@@ -1,5 +1,7 @@
 # Estado de desarrollo
 
+## Histórico de fase 1
+
 Fase 1 validada en Fedora Linux 44 KDE, x86_64. El repositorio inicial estaba vacío, en main y sin commits. Los puertos 3000 y 5433 estaban disponibles. Git 2.56.1, Docker Engine 29.10.2 y Compose 5.8.1. No se realizó ningún commit ni publicación.
 
 ## Versiones verificadas
@@ -38,3 +40,15 @@ Node 24.24.0 temporal y npm 10.9.8. Next.js 16.5.1, React y React DOM 19.3.1, Ty
 - El primer audit señaló un aviso alto en Effect, transitivo de @prisma/config. Se fijó Effect 3.22.6 en ese paquete y se verificaron de nuevo instalación, CLI y auditoría.
 - npm marca ESLint 9 como fuera de soporte. La rama instalada satisface la compatibilidad declarada por eslint-plugin-react incluido en la configuración Next. Revisar al actualizar esta última.
 - El arranque y los ensayos son locales. Capacidad concurrente, accesibilidad integral, despliegue, identidad visual, presupuesto y validación legal están pendientes. Los módulos de producto y la fase 2 siguen pendientes.
+
+## Fase 2 validada en desarrollo
+
+Rama feat/authentication sobre 377bb1a. Migración incremental 202612150001_identity aplicada y cero pendientes. La lectura final de desarrollo devolvió la configuración institucional inicial y cero cuentas. Las cuentas usadas durante las pruebas están en bases separadas.
+
+- Línea base de fase 1: tres unitarias y una integración correctas.
+- npm ci con Node 24 completado. npm audit devolvió cero avisos tras reintentar un fallo de DNS.
+- Prisma validate y generate correctos. TypeScript estricto, ESLint sin advertencias y build de producción correctos. El build utilizó una base inaccesible y secreto de autenticación vacío.
+- Once pruebas unitarias y veintiuna de integración correctas. Los nombres de tests/identity.test.ts identifican cada uno de los 36 casos solicitados. Incluyen concurrencia de bootstrap y de consumo de token, rollback ante fallo SMTP y formularios públicos. Las pruebas HTTP usaron next start y una base nueva con correo exclusivo de prueba.
+- Verificados en un pseudoterminal los dos comandos de alta, incluida entrada administrativa oculta. Un primer intento del ensayo externo no localizó tsx; se repitió con los ejecutables locales en PATH.
+- Login, salud y readiness devolvieron 200 en el servidor local. La API administrativa devolvió 401 sin sesión. PostgreSQL y Mailpit saludables.
+- Pendientes de despliegue: correo institucional, MFA administrativa, retención aprobada y validación de privacidad. Las pruebas de esta fase no incluyen una auditoría integral de accesibilidad ni de carga.
