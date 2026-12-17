@@ -1,6 +1,6 @@
 # Hechos Conecta
 
-Fundamentos de la plataforma privada de formación y empleo de Asociación Hechos (Burgos). La portada es provisional. La fase 2 incorpora identidad privada y recuperación por correo local.
+Plataforma privada de formación y empleo de Asociación Hechos (Burgos). Incluye acceso privado, recuperación por correo, gestión administrativa de participantes y una interfaz con temas claro, oscuro y del sistema.
 
 ## Arranque local
 
@@ -37,6 +37,8 @@ npm run test:integration
 npm start
 ```
 
+Para incluir Chrome y axe, ejecuta `HECHOS_VISUAL_TEST=1 npm run test:integration`. Si Turbopack no puede abrir su puerto interno en un entorno restringido, compila con `npm run build -- --webpack`.
+
 Usa un único servidor en el puerto 3000. Desde otra terminal:
 
 ```bash
@@ -57,8 +59,9 @@ Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal pr
 - [Capas y decisiones técnicas](docs/ARCHITECTURE.md)
 - [Esquema, migración y entidades futuras](docs/DATABASE.md)
 - [Seguridad y protección de datos](docs/SECURITY.md)
-- [Doce fases y entregables](docs/ROADMAP.md)
+- [Fases y entregables](docs/ROADMAP.md)
 - [Resultados comprobados y pendientes](docs/DEVELOPMENT_STATUS.md)
+- [Sistema de diseño y temas](docs/DESIGN_SYSTEM.md)
 - [Instrucciones de colaboración](AGENTS.md)
 
 ## Gestión de participantes

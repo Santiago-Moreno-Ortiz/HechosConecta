@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { expect, it } from "vitest";
 import { database } from "../src/lib/database";
+import { engine } from "../src/modules/auth/engine";
 import type { Member } from "../src/modules/users/query";
 
 export function registerManagementTests(
@@ -14,6 +16,7 @@ export function registerManagementTests(
   const db = database();
   const original = "panel@example.test",
     changed = "nuevo@example.test";
+  let memberSession = "";
   let id = "",
     current = "",
     cookie = "";
@@ -157,6 +160,7 @@ export function registerManagementTests(
     const res = await login(person.email, context().memberPassword);
     expect(res.status).toBe(200);
     const session = res.headers.getSetCookie()[0].split(";")[0];
+    memberSession = session;
     for (const url of ["", "/stats", "/export", "/import/template", "/" + id]) {
       expect((await request(url, "GET", undefined, session)).status).toBe(403);
     }
@@ -250,21 +254,37 @@ export function registerManagementTests(
     expect(
       await db.auditLog.count({ where: { event: "users.exported" } }),
     ).toBeGreaterThan(0);
-    if (process.env.HECHOS_VISUAL_TEST === "1") {
+    expect(first.rows.every((r: Member) => r.role === "user")).toBe(true);
+  });
+
+  it.runIf(process.env.HECHOS_VISUAL_TEST === "1")(
+    "navegador • navegación, temas, accesibilidad y copia de contraseñas",
+    async () => {
+      const adminEmail = "administracion-navegador@example.test";
+      const adminPassword = randomBytes(24).toString("base64url");
+      await engine(db).api.createUser({
+        body: { name: "Administración de navegador", email: adminEmail, password: adminPassword, role: "admin" },
+      });
+      const session = await login(adminEmail, adminPassword);
+      expect(session.status).toBe(200);
       const browser = spawnSync(
         process.execPath,
         ["scripts/test-users-browser.mjs"],
         {
           input: JSON.stringify({
+            memberCookie: memberSession,
+            adminEmail,
+            adminPassword,
             base: context().base,
-            cookie: context().cookie,
+            cookie: session.headers.getSetCookie().map(value => value.split(";")[0]).join("; "),
           }),
           stdio: ["pipe", "inherit", "inherit"],
-          timeout: 20000,
+          timeout: 240000,
         },
       );
       expect(browser.status).toBe(0);
-    }
-    expect(first.rows.every((r: Member) => r.role === "user")).toBe(true);
-  }, 30000);
+      expect((await db.user.findUniqueOrThrow({ where: { email: adminEmail } })).theme).toBe("dark");
+    },
+    250000,
+  );
 }

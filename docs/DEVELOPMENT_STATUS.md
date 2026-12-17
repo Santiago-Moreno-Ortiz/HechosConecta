@@ -71,3 +71,41 @@ Rama feat/user-management creada desde cdb6b4b. La línea base pasó 11 pruebas 
 | Servicio local | Panel sin sesión 307, API administrativa sin sesión 401, salud y disponibilidad 200. |
 
 Alcance de las comprobaciones: prueba funcional local con datos ficticios. Quedan para fases posteriores las mediciones de carga y la auditoría integral de accesibilidad. Los participantes importados quedan pendientes de activación individual; las invitaciones masivas por correo no están implementadas.
+
+## Fase 4 · Sistema de diseño y experiencia de usuario
+
+Trabajo local en `feat/design-system` sobre `4f32f5b`. Antes de los cambios finales se ejecutaron 25 pruebas unitarias y 27 de integración sobre el árbol de partida, que ya incluía una primera implementación del tema.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Instalación y auditoría | `npm ci` completado con Node 24.24.0 y npm 10.9.8. `npm audit` informó de cero vulnerabilidades. Se conservaron las versiones de las fases anteriores. |
+| Prisma y PostgreSQL | Esquema válido y cliente Prisma 7.10.1 generado. Migración `202612160002_theme` aplicada en PostgreSQL 17.12 de desarrollo y en bases aisladas de pruebas. Cuatro migraciones y cero pendientes en desarrollo. Las huellas de las tres filas de `User` (excluida la nueva columna) y de `SiteSettings` coincidieron antes y después. |
+| TypeScript, ESLint y Git | Tipos de rutas y comprobación estricta correctos. ESLint terminó con cero advertencias. `git diff --check` correcto. |
+| Producción local | El build con Webpack terminó y se ejecutó con `next start`. Turbopack falló al abrir su puerto interno para PostCSS en este entorno. Portada y login devolvieron 200, las rutas privadas redirigieron al login sin sesión y la API administrativa devolvió 401. Ambas sondas devolvieron 200 con `Cache-Control: no-store`. |
+| Unitarias e integración | 25/25 unitarias y 28/28 de integración. Se verificaron persistencia y titularidad del tema, rechazo de valores inválidos y origen ajeno, protección de sesión temporal, permisos administrativos, recuperación, revocación, bloqueo del registro y operaciones de gestión y CSV. |
+| Navegador y responsive | Google Chrome 158 con Playwright Core. Ocho páginas sin desbordamiento horizontal general a 320, 375, 768, 1024, 1440 y 1920 px en claro y oscuro. Se comprobaron la navegación, el menú lateral por toque, la contracción del sidebar, los temas, el foco, el teclado, el cierre de sesión, los estados y los flujos de acceso, cuentas y CSV. |
+| Accesibilidad | 34 auditorías axe con reglas etiquetadas de WCAG A/AA hasta 2.2, sin incidencias en el recorrido final. Se comprobó el árbol accesible del perfil. Se corrigieron el nombre accesible del control de cuenta y el contraste transitorio durante el cambio de tema. |
+| Capturas | 16 imágenes revisadas de login, administración, gestión de usuarios e inicio del participante en ambos temas, a 375 y 1440 px. Los datos son ficticios y las capturas se toman fuera de los diálogos de credenciales. [Capturas](screenshots) |
+
+La identidad institucional sigue siendo provisional. Queda pendiente una revisión manual con lectores de pantalla y una evaluación integral de WCAG 2.2 AA en navegadores y ayudas técnicas adicionales. [Sistema de diseño](DESIGN_SYSTEM.md)
+
+## Fase 4.1 · Selector de tema y copia de contraseñas
+
+En Google Chrome 158 sobre Fedora 44 KDE se comprobó que las opciones del selector nativo en modo oscuro tenían texto claro y fondo computado transparente. El nuevo menú usa botones, roles de menú de selección única y los tokens de la aplicación para controlar el contraste en los dos temas. El diálogo común de credenciales copia solo la contraseña y confirma la operación cuando el navegador termina de escribirla.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Unitarias | 28/28. Incluyen los 25 casos anteriores y tres casos de renderizado inicial, uno por preferencia, con menú cerrado y selección única. |
+| Integración | 29/29 con el recorrido en navegador habilitado. Pasaron los 28 escenarios existentes de base de datos, identidad, persistencia y gestión. El nuevo escenario confirmó el tema guardado por Chrome en PostgreSQL. |
+| Navegación y contraste | Chrome con Playwright verificó puntero, clic exterior, foco, Escape, flechas, Inicio, Fin, Tab, toque y persistencia. El texto de las tres opciones alcanzó al menos 4,5:1 en ambos temas sin situar el puntero sobre ellas. El menú abierto se verificó a 320, 375 y 1440 px. Las ocho páginas del recorrido conservaron las seis anchuras de la fase anterior. |
+| Portapapeles | La escritura real y la lectura de vuelta coincidieron con la contraseña exacta tras el alta, la renovación y la reactivación. Se simuló la denegación de acceso y se verificaron la ausencia de confirmación prematura, el aviso de fallo y la retirada del valor de la interfaz al cerrar. Las cuentas utilizadas fueron ficticias y las pruebas usaron PostgreSQL aislado. |
+| Accesibilidad y capturas | 39 auditorías axe sin incidencias, incluidas las del menú abierto en claro y oscuro y el diálogo de credenciales. Revisadas cuatro capturas nuevas a 375 y 1440 px. [Capturas](screenshots) |
+| Compilación y servicio | TypeScript, ESLint, Webpack y `git diff --check` correctos. `/api/health` y `/api/ready` devolvieron 200 en el servidor local. |
+
+Las comprobaciones de navegador se ejecutaron con Chrome en modo headless en el equipo Fedora KDE. La evaluación manual con lectores de pantalla sigue pendiente. [Sistema de diseño](DESIGN_SYSTEM.md)
+
+### Corrección del origen local al iniciar sesión
+
+Se reprodujo el 403 «Origen no permitido» al abrir el formulario en `localhost:3000` con `BETTER_AUTH_URL` configurado en `127.0.0.1:3000`. La navegación desde un alias de loopback en el mismo puerto redirige a la dirección configurada. La API conserva la comprobación exacta del origen.
+
+Pasaron 28 pruebas unitarias y 30 de integración, incluido el nuevo caso de alias local y el recorrido de Chrome iniciado en `localhost`. Pasaron el build con Webpack, TypeScript y ESLint. En el servidor local se comprobó la redirección 307 hacia `127.0.0.1:3000/login` y el estado 200 de login, salud y disponibilidad.

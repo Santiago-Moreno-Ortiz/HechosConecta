@@ -20,6 +20,7 @@ model SiteSettings {
 model User {
   id             String     @id
   name           String
+  theme          String     @default("system")
   email          String     @unique
   emailVerified  Boolean    @default(false)
   image          String?

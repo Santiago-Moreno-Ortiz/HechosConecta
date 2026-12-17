@@ -9,6 +9,8 @@ Con Node 24 activo, prepara el entorno, arranca PostgreSQL y Mailpit, genera el 
 3. Abre [inicio de sesión](http://127.0.0.1:3000/login) con la cuenta participante. Cambia la contraseña temporal y vuelve a iniciar sesión. Comprueba el acceso a /inicio. /admin requiere ADMIN.
 4. Usa /recuperar-contrasena y abre el mensaje en [Mailpit](http://127.0.0.1:8025). SMTP escucha en 127.0.0.1:1025. El enlace abre /restablecer-contrasena. Tras confirmar la contraseña nueva, inicia otra sesión.
 
+En desarrollo, si se abre la aplicación mediante un alias de loopback como `http://localhost:3000`, la navegación se redirige a la dirección configurada en `BETTER_AUTH_URL` antes de mostrar el formulario. El origen de la API debe seguir coincidiendo exactamente con esa dirección. Los alias del equipo comparten el puerto configurado para esta redirección.
+
 ## Contratos de servidor
 
 Better Auth 1.7.30 gestiona credenciales, hash, sesiones y verificaciones. El adaptador Prisma oficial recibe el cliente de la transacción exterior. La misma transacción abarca las escrituras de la librería, los cambios de estado y la auditoría. Los bloqueos de fila coordinan login, cambio, recuperación y baja. [Adaptador Prisma](https://better-auth.com/docs/adapters/prisma) · [Next.js](https://better-auth.com/docs/integrations/next)

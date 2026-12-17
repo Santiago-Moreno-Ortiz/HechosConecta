@@ -1,6 +1,6 @@
 import { DevelopmentNotice } from "@/components/development-notice";
-import { initialSettings } from "@/modules/settings/defaults";
+import { brand } from "@/modules/settings/brand";
 
-export default function Home() {
-  return <DevelopmentNotice name={initialSettings.platformName} />;
+export default async function Home() {
+  return <DevelopmentNotice name={(await brand()).platformName} />;
 }

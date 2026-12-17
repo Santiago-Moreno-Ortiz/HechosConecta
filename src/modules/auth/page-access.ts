@@ -1,10 +1,11 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { database } from "../../lib/database";
 import { requireActiveUser } from "./access";
 import { AccessError } from "./policy";
 
-export async function pageUser(page: "change" | "admin" | "member") {
+export const pageUser = cache(async (page: "change" | "admin" | "member") => {
   const user = await requireActiveUser(await headers(), database()).catch(error => {
     if (error instanceof AccessError) redirect("/login");
     throw error;
@@ -12,4 +13,4 @@ export async function pageUser(page: "change" | "admin" | "member") {
   if (page !== "change" && user.temporaryUntil) redirect("/cambiar-contrasena");
   if (page === "admin" && user.role !== "admin") redirect("/inicio");
   return user;
-}
+});

@@ -46,4 +46,4 @@ src/modules/users contiene consultas, políticas de edición e importación y tr
 
 ## Pruebas y alcance
 
-Con PostgreSQL, Mailpit y Node 24 activos, ejecuta npm test, npm run build y npm run test:integration. Para añadir la navegación real usa HECHOS_VISUAL_TEST=1 npm run test:integration con Google Chrome disponible. Los ensayos usan una base nueva y datos ficticios. El conjunto de 400 participantes verifica consultas y exportación. La medición de carga concurrente queda para la fase 11.
+Con PostgreSQL, Mailpit y Node 24 activos, ejecuta npm test, npm run build y npm run test:integration. Para añadir la navegación real usa HECHOS_VISUAL_TEST=1 npm run test:integration con Google Chrome disponible. Los ensayos usan una base nueva y datos ficticios. El conjunto de 400 participantes verifica consultas y exportación. La medición de carga concurrente queda para la fase de calidad integral.

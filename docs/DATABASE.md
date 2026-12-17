@@ -25,3 +25,7 @@ Las fases correspondientes concretarán claves, índices, borrado y conservació
 ## Gestión administrativa
 
 La migración 202612160001_audit_metadata añade únicamente AuditLog.metadata (JSONB nullable). Permite auditar cantidad y filtros generales de una exportación. El último acceso se deriva del historial login.success mediante una agregación por subjectId. Los indicadores consultan banned y temporaryUntil de User. La búsqueda, ordenación y paginación se ejecutan en PostgreSQL. Se conservan los índices y las migraciones anteriores.
+
+## Preferencia visual
+
+La migración incremental `202612160002_theme` añade a `User` una columna `theme` de tipo `TEXT NOT NULL DEFAULT 'system'`. La restricción `User_theme_valid` admite únicamente `system`, `light` y `dark`. Las cuentas existentes empiezan en modo sistema. Cada escritura se limita al usuario de la sesión activa con contraseña personal. El tema de visitantes reside en una cookie local. [Sistema de diseño](DESIGN_SYSTEM.md)

@@ -1,13 +1,15 @@
 "use client";
-import Link from "next/link";
+import { Download, Upload, UserPlus } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
+import { Badge, Button, EmptyState, ErrorState, LoadingState, PageHeader, StatCard } from "@/components/ui/elements";
 import {
   useEffect,
   useRef,
   useState,
   type FormEvent,
-  type ReactNode,
 } from "react";
 import type { Member } from "@/modules/users/query";
+import { TemporaryCredentials } from "./temporary-credentials";
 import "./users.css";
 
 const base = "/api/admin/users";
@@ -50,46 +52,12 @@ type Secret = {
   email: string;
   temporaryUntil: string;
 };
-async function api(path: string, init?: RequestInit) {
+async function api<Result>(path: string, init?: RequestInit): Promise<Result> {
   const res = await fetch(base + path, { cache: "no-store", ...init });
   const data = await res.json();
   if (!res.ok)
     throw new Error(data.error || "No se pudo completar la operación.");
-  return data;
-}
-function Modal({
-  title,
-  close,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    el?.showModal();
-    return () => el?.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="dialog-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-    >
-      <header>
-        <h2 id="dialog-title">{title}</h2>
-        <button onClick={close} aria-label="Cerrar ventana">
-          Cerrar
-        </button>
-      </header>
-      {children}
-    </dialog>
-  );
+  return data as Result;
 }
 const titles: Record<string, string> = {
   create: "Nuevo usuario",
@@ -115,6 +83,8 @@ export function UsersPanel() {
     [user, select] = useState<Member>(),
     [history, events] = useState<History[]>([]),
     [secret, reveal] = useState<Secret>();
+  const opener = useRef<HTMLElement | null>(null);
+  const [listError, setListError] = useState("");
   const [file, choose] = useState<File>(),
     [preview, showRows] = useState<CsvRow[]>([]),
     [progress, setProgress] = useState("");
@@ -122,28 +92,41 @@ export function UsersPanel() {
     page = Number(params.get("page")),
     size = Number(params.get("size"));
   useEffect(() => {
-    let live = true;
-    Promise.all([api("?" + query), api("/stats")])
+    const request = new AbortController();
+    const options = { signal: request.signal };
+    Promise.all([
+      api<{ rows: Member[]; count: number }>("?" + query, options),
+      api<Record<string, number>>("/stats", options),
+    ])
       .then(([list, summary]) => {
-        if (live) {
+        if (!request.signal.aborted) {
           setRows(list.rows);
           total(list.count);
           setStats(summary);
         }
       })
       .catch((e) => {
-        if (live) {
-          fail(e.message);
+        if (!request.signal.aborted) {
+          setListError(e instanceof Error ? e.message : "No se pudo cargar el listado de cuentas.");
           setRows([]);
         }
       })
       .finally(() => {
-        if (live) load(false);
+        if (!request.signal.aborted) load(false);
       });
-    return () => {
-      live = false;
-    };
+    return () => request.abort();
   }, [query, version]);
+  function reload() {
+    setListError("");
+    load(true);
+    refresh(value => value + 1);
+  }
+  function show(mode: string, trigger: HTMLElement) {
+    opener.current = trigger;
+    fail("");
+    notify("");
+    open(mode);
+  }
   function close() {
     if (busy) return;
     open("");
@@ -170,13 +153,16 @@ export function UsersPanel() {
     const next = new URLSearchParams();
     new FormData(e.currentTarget).forEach((v, k) => next.set(k, String(v)));
     next.set("page", "1");
-    if (next.toString() !== query) load(true);
+    if (next.toString() === query) return;
+    setListError("");
+    load(true);
     setQuery(next.toString());
     fail("");
   }
-  async function inspect(row: Member) {
+  async function inspect(row: Member, trigger: HTMLElement) {
+    opener.current = trigger;
     await run(async () => {
-      const d = await api("/" + row.id);
+      const d = await api<{ user: Member; history: History[] }>("/" + row.id);
       select(d.user);
       events(d.history);
       open("detail");
@@ -191,15 +177,19 @@ export function UsersPanel() {
         mode === "create"
           ? ""
           : "/" + user!.id + (mode === "edit" ? "" : "/" + mode);
-      const result = await api(path, {
+      const result = await api<Partial<Secret>>(path, {
         method: mode === "edit" ? "PATCH" : "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(data),
       });
-      refresh((v) => v + 1);
+      reload();
       notify("Operación completada.");
-      if (result.temporaryPassword) {
-        reveal(result);
+      if (result.temporaryPassword && result.email && result.temporaryUntil) {
+        reveal({
+          temporaryPassword: result.temporaryPassword,
+          email: result.email,
+          temporaryUntil: result.temporaryUntil,
+        });
         open("secret");
       } else open("");
     });
@@ -213,7 +203,7 @@ export function UsersPanel() {
       )
         throw new Error("Selecciona un CSV de hasta 1 MB.");
       const send = (path: string) =>
-        api("/import/" + path, {
+        api<{ rows: CsvRow[] }>("/import/" + path, {
           method: "POST",
           headers: { "content-type": "text/csv" },
           body: file,
@@ -227,7 +217,7 @@ export function UsersPanel() {
         setProgress("Procesando desde el registro " + (offset + 1));
         results.push(...(await send("confirm?offset=" + offset)).rows);
         showRows([...results, ...preview.slice(results.length)]);
-        refresh((v) => v + 1);
+        reload();
       }
       setProgress(
         "Importación finalizada. Altas: " +
@@ -240,42 +230,23 @@ export function UsersPanel() {
     });
   }
   return (
-    <main className="users">
-      <nav>
-        <Link href="/admin">← Administración</Link>
-      </nav>
-      <header>
-        <div>
-          <h1>Gestión de usuarios</h1>
-          <p>Consulta las cuentas y gestiona el acceso de los participantes.</p>
-        </div>
-        <div className="actions">
-          <button
-            className="primary"
-            onClick={() => {
-              fail("");
-              open("create");
-            }}
-          >
-            Nuevo usuario
-          </button>
-          <button
-            onClick={() => {
-              fail("");
-              open("import");
-            }}
-          >
-            Importar usuarios
-          </button>
-          <button
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                const response = await fetch(base + "/export?" + query, {
-                  cache: "no-store",
-                });
-                if (!response.ok)
-                  throw new Error((await response.json()).error);
+    <section className="users">
+      <PageHeader
+        title="Gestión de usuarios"
+        description="Consulta las cuentas y gestiona el acceso de los participantes."
+        actions={
+          <>
+            <Button variant="primary" onClick={event => show("create", event.currentTarget)}>
+              <UserPlus size={18} aria-hidden="true" /> Nuevo usuario
+            </Button>
+            <Button onClick={event => show("import", event.currentTarget)}>
+              <Upload size={18} aria-hidden="true" /> Importar usuarios
+            </Button>
+            <Button
+              disabled={busy}
+              onClick={() => void run(async () => {
+                const response = await fetch(base + "/export?" + query, { cache: "no-store" });
+                if (!response.ok) throw new Error((await response.json()).error);
                 const url = URL.createObjectURL(await response.blob());
                 const link = document.createElement("a");
                 link.href = url;
@@ -283,22 +254,19 @@ export function UsersPanel() {
                 link.click();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
                 notify("Exportación descargada.");
-              })
-            }
-          >
-            Exportar usuarios
-          </button>
-        </div>
-      </header>
-      <section className="metrics" aria-label="Estadísticas de participantes">
-        {["total", "personal", "pending", "expired", "disabled"].map((k) => (
-          <div key={k}>
-            <span>{labels[k]}</span>
-            <strong>{stats[k] ?? "—"}</strong>
-          </div>
+              })}
+            >
+              <Download size={18} aria-hidden="true" /> Exportar usuarios
+            </Button>
+          </>
+        }
+      />
+      <dl className="stats-strip" aria-label="Estadísticas de participantes">
+        {["total", "personal", "pending", "expired", "disabled"].map(key => (
+          <StatCard key={key} label={labels[key]} value={stats[key] ?? "—"} />
         ))}
-      </section>
-      <form className="filters" onSubmit={filters}>
+      </dl>
+      <form className="filters" aria-label="Filtrar cuentas" onSubmit={filters}>
         <label>
           Buscar
           <input name="q" placeholder="Nombre o correo" />
@@ -346,70 +314,87 @@ export function UsersPanel() {
         ))}
         <button>Aplicar</button>
       </form>
-      <p role="status">{loading ? "Cargando cuentas…" : message}</p>
-      {!mode && error && <p role="alert">{error}</p>}
-      <div className="scroll">
-        <table>
-          <caption>Cuentas registradas · {count}</caption>
-          <thead>
-            <tr>
-              {[
-                "Nombre y correo",
-                "Rol",
-                "Cuenta",
-                "Activación",
-                "Alta",
-                "Último acceso",
-                "Acciones",
-              ].map((t) => (
-                <th key={t}>{t}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td>
-                  <b>{r.name}</b>
-                  <small>{r.email}</small>
-                </td>
-                <td>{r.role === "admin" ? "Administrador" : "Participante"}</td>
-                <td>{r.banned ? "Desactivada" : "Habilitada"}</td>
-                <td>{labels[r.activation]}</td>
-                <td>{date(r.createdAt)}</td>
-                <td>{date(r.lastLogin)}</td>
-                <td>
-                  <button disabled={busy} onClick={() => inspect(r)}>
-                    Ver detalle
-                  </button>
-                </td>
-              </tr>
+      <p className="operation-status" role="status">{!mode && message}</p>
+      {!mode && error && <p className="field-error" role="alert">{error}</p>}
+      {loading && <LoadingState message="Cargando cuentas…" />}
+      {!loading && listError && <ErrorState message={listError} retry={reload} />}
+      {!listError && (rows.length ? (
+        <>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Listado de cuentas">
+            <table>
+              <caption>Cuentas registradas · {count}</caption>
+              <thead>
+                <tr>
+                  {[
+                    "Nombre y correo",
+                    "Rol",
+                    "Cuenta",
+                    "Activación",
+                    "Alta",
+                    "Último acceso",
+                    "Acciones",
+                  ].map((t) => (
+                    <th key={t} scope="col">{t}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <b>{r.name}</b>
+                      <small>{r.email}</small>
+                    </td>
+                    <td>{r.role === "admin" ? "Administrador" : "Participante"}</td>
+                    <td><Badge tone={r.banned?"warning":"success"}>{r.banned ? "Desactivada" : "Habilitada"}</Badge></td>
+                    <td>{labels[r.activation]}</td>
+                    <td>{date(r.createdAt)}</td>
+                    <td>{date(r.lastLogin)}</td>
+                    <td>
+                      <Button
+                        type="button"
+                        aria-label={`Ver detalle de ${r.name}`}
+                        aria-disabled={busy}
+                        onClick={event => void inspect(r, event.currentTarget)}
+                      >
+                        Ver detalle
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <nav className="pagination" aria-label="Paginación de cuentas">
+            {[-1, 1].map(step => (
+              <Button
+                key={step}
+                aria-disabled={loading || (step < 0 ? page <= 1 : page * size >= count)}
+                onClick={() => {
+                  if (loading || (step < 0 ? page <= 1 : page * size >= count)) return;
+                  params.set("page", String(page + step));
+                  load(true);
+                  setQuery(params.toString());
+                }}
+              >
+                {step < 0 ? "Anterior" : "Siguiente"}
+              </Button>
             ))}
-          </tbody>
-        </table>
-      </div>
-      {!loading && !rows.length && (
-        <p>No se encontraron cuentas con estos filtros.</p>
-      )}
-      <footer>
-        {[-1, 1].map((n) => (
-          <button
-            key={n}
-            disabled={loading || (n < 0 ? page <= 1 : page * size >= count)}
-            onClick={() => {
-              params.set("page", String(page + n));
-              load(true);
-              setQuery(params.toString());
-            }}
-          >
-            {n < 0 ? "Anterior" : "Siguiente"}
-          </button>
-        ))}{" "}
-        Página {page} de {Math.max(1, Math.ceil(count / size))}
-      </footer>
+            <span>Página {page} de {Math.max(1, Math.ceil(count / size))}</span>
+          </nav>
+        </>
+      ) : !loading && <EmptyState title="No se encontraron cuentas" message="Prueba con otro nombre, correo o filtro." />)}
       {mode && (
-        <Modal key={mode} title={titles[mode]} close={close}>
-          {error && <p role="alert">{error}</p>}
+        <Dialog
+          title={titles[mode]}
+          close={close}
+          busy={busy}
+          restoreFocus={opener}
+          description={mode === "deactivate"
+            ? "El participante perderá el acceso. Su historial seguirá disponible."
+            : undefined}
+        >
+          {error && <p id="user-form-error" className="field-error" role="alert">{error}</p>}
           {mode === "detail" && user && (
             <>
               <h3>{user.name}</h3>
@@ -447,40 +432,24 @@ export function UsersPanel() {
                 </div>
               )}
               <h3>Historial reciente</h3>
-              {history.map((h, i) => (
-                <p key={i}>
-                  {labels[h.event] ?? "Operación de cuenta"} ·{" "}
-                  {date(h.createdAt)} · {h.actor?.name ?? "Sistema"}
-                </p>
-              ))}
+              {history.length ? (
+                <ul className="history">
+                  {history.map((event, index) => (
+                    <li key={index}>
+                      <strong>{labels[event.event] ?? "Operación de cuenta"}</strong>
+                      <span>{date(event.createdAt)} · {event.actor?.name ?? "Sistema"}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p>No hay operaciones registradas en esta cuenta.</p>}
             </>
           )}
           {mode === "secret" && secret && (
-            <>
-              <p>
-                Comunica estas credenciales por un canal privado. Solo se
-                muestran una vez.
-              </p>
-              <p>
-                {secret.email}
-                <br />
-                <code>{secret.temporaryPassword}</code>
-              </p>
-              <p>Caducan el {date(secret.temporaryUntil)}</p>
-              <button
-                onClick={() =>
-                  run(async () => {
-                    await navigator.clipboard.writeText(
-                      secret.email + "\n" + secret.temporaryPassword,
-                    );
-                    setProgress("Credenciales copiadas.");
-                  })
-                }
-              >
-                Copiar credenciales
-              </button>
-              <p role="status">{progress}</p>
-            </>
+            <TemporaryCredentials
+              email={secret.email}
+              password={secret.temporaryPassword}
+              expires={date(secret.temporaryUntil)}
+            />
           )}
           {mode === "import" && (
             <>
@@ -525,13 +494,19 @@ export function UsersPanel() {
                     }{" "}
                     ya registrados
                   </p>
-                  <div className="preview">
-                    {preview.map((r) => (
-                      <p key={r.row}>
-                        {r.row}. {r.name} {r.email} —{" "}
-                        {r.error || (r.created ? "Creado" : "Válido")}
-                      </p>
-                    ))}
+                  <div className="table-scroll preview" role="region" aria-label="Vista previa del CSV" tabIndex={0}>
+                    <table>
+                      <caption className="sr-only">Registros del archivo</caption>
+                      <thead><tr><th scope="col">Fila</th><th scope="col">Participante</th><th scope="col">Resultado</th></tr></thead>
+                      <tbody>
+                        {preview.map(row => (
+                          <tr key={row.row}>
+                            <td>{row.row}</td><td>{row.name}<small>{row.email}</small></td>
+                            <td>{row.error || (row.created ? "Creado" : "Válido")}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                   <button
                     disabled={busy || !file || !preview.some((r) => !r.error)}
@@ -545,7 +520,7 @@ export function UsersPanel() {
             </>
           )}
           {!["detail", "secret", "import"].includes(mode) && (
-            <form onSubmit={save}>
+            <form key={mode} onSubmit={save} aria-describedby={error ? "user-form-error" : undefined}>
               {["create", "edit"].includes(mode) && (
                 <>
                   <label>
@@ -567,12 +542,6 @@ export function UsersPanel() {
                     />
                   </label>
                 </>
-              )}
-              {mode === "deactivate" && (
-                <p>
-                  ¿Quieres desactivar esta cuenta? El participante perderá el
-                  acceso y conservará su historial.
-                </p>
               )}
               {["edit", "reactivate", "reset-temporary-password"].includes(
                 mode,
@@ -596,13 +565,16 @@ export function UsersPanel() {
                   </label>
                 </>
               )}
-              <button className="primary" disabled={busy}>
-                {busy ? "Guardando…" : "Confirmar"}
-              </button>
+              <div className="actions">
+                <Button type="button" onClick={close} disabled={busy}>Cancelar</Button>
+                <Button variant={mode === "deactivate" ? "danger" : "primary"} disabled={busy}>
+                  {busy ? "Guardando…" : mode === "deactivate" ? "Desactivar cuenta" : "Confirmar"}
+                </Button>
+              </div>
             </form>
           )}
-        </Modal>
+        </Dialog>
       )}
-    </main>
+    </section>
   );
 }
