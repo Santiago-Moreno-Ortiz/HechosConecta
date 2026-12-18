@@ -52,3 +52,97 @@ Rama feat/authentication sobre 377bb1a. Migración incremental 202612150001_iden
 - Verificados en un pseudoterminal los dos comandos de alta, incluida entrada administrativa oculta. Un primer intento del ensayo externo no localizó tsx; se repitió con los ejecutables locales en PATH.
 - Login, salud y readiness devolvieron 200 en el servidor local. La API administrativa devolvió 401 sin sesión. PostgreSQL y Mailpit saludables.
 - Pendientes de despliegue: correo institucional, MFA administrativa, retención aprobada y validación de privacidad. Las pruebas de esta fase no incluyen una auditoría integral de accesibilidad ni de carga.
+
+## Fase 3 · Gestión administrativa de usuarios
+
+Rama feat/user-management creada desde cdb6b4b. La línea base pasó 11 pruebas unitarias y 21 de integración. Migración aditiva 202612160001_audit_metadata aplicada; tres migraciones en total y cero pendientes. Se compararon huellas de todas las filas de User y SiteSettings en desarrollo inmediatamente antes y después de la migración: coincidieron.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Instalación reproducible y auditoría | npm ci correcto; npm audit informó de cero avisos con csv-parse 7.0.3. La primera versión evaluada tenía un aviso moderado y se sustituyó. |
+| Prisma, TypeScript, ESLint y build | Esquema válido, cliente generado, comprobación estricta y compilación de producción correctas. ESLint sin advertencias. |
+| Unitarias | 25/25. Incluyen la base anterior, ambos delimitadores, BOM, comillas escapadas, multilinea, límites, estructura y protección de celdas. |
+| Integración | 26/26 en base nueva. Las 21 pruebas anteriores y los cinco escenarios de gestión finalizaron correctamente. |
+| Permisos y altas | Listado ADMIN, rechazo anónimo y USER, alta individual, normalización, datos inválidos, duplicados, roles y caché verificados. |
+| Ciclo de cuenta | Edición, conflicto de correo, rotación, prueba de contraseña administrativa, baja, reactivación y revocación verificadas; modificación administrativa y borrado rechazados. |
+| Importación | Plantilla descargada; vista previa sin altas; confirmaciones simultáneas del mismo archivo produjeron una sola alta válida y resultados por registro. |
+| Consulta con 400 participantes adicionales | Dos páginas sin solapamiento en el caso probado, búsqueda por nombre y correo, filtros, suma de categorías y CSV filtrado de 400 participantes más encabezado. |
+| Chrome | Se abrió el panel autenticado en 1280 y 390 píxeles, se cargaron veinte filas, se comprobó ausencia de desbordamiento de página, apertura del diálogo de alta y foco interior. Se inspeccionaron las capturas de ambas anchuras. |
+| Servicio local | Panel sin sesión 307, API administrativa sin sesión 401, salud y disponibilidad 200. |
+
+Alcance de las comprobaciones: prueba funcional local con datos ficticios. Quedan para fases posteriores las mediciones de carga y la auditoría integral de accesibilidad. Los participantes importados quedan pendientes de activación individual; las invitaciones masivas por correo no están implementadas.
+
+## Fase 4 · Sistema de diseño y experiencia de usuario
+
+Trabajo local en `feat/design-system` sobre `4f32f5b`. Antes de los cambios finales se ejecutaron 25 pruebas unitarias y 27 de integración sobre el árbol de partida, que ya incluía una primera implementación del tema.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Instalación y auditoría | `npm ci` completado con Node 24.24.0 y npm 10.9.8. `npm audit` informó de cero vulnerabilidades. Se conservaron las versiones de las fases anteriores. |
+| Prisma y PostgreSQL | Esquema válido y cliente Prisma 7.10.1 generado. Migración `202612160002_theme` aplicada en PostgreSQL 17.12 de desarrollo y en bases aisladas de pruebas. Cuatro migraciones y cero pendientes en desarrollo. Las huellas de las tres filas de `User` (excluida la nueva columna) y de `SiteSettings` coincidieron antes y después. |
+| TypeScript, ESLint y Git | Tipos de rutas y comprobación estricta correctos. ESLint terminó con cero advertencias. `git diff --check` correcto. |
+| Producción local | El build con Webpack terminó y se ejecutó con `next start`. Turbopack falló al abrir su puerto interno para PostCSS en este entorno. Portada y login devolvieron 200, las rutas privadas redirigieron al login sin sesión y la API administrativa devolvió 401. Ambas sondas devolvieron 200 con `Cache-Control: no-store`. |
+| Unitarias e integración | 25/25 unitarias y 28/28 de integración. Se verificaron persistencia y titularidad del tema, rechazo de valores inválidos y origen ajeno, protección de sesión temporal, permisos administrativos, recuperación, revocación, bloqueo del registro y operaciones de gestión y CSV. |
+| Navegador y responsive | Google Chrome 158 con Playwright Core. Ocho páginas sin desbordamiento horizontal general a 320, 375, 768, 1024, 1440 y 1920 px en claro y oscuro. Se comprobaron la navegación, el menú lateral por toque, la contracción del sidebar, los temas, el foco, el teclado, el cierre de sesión, los estados y los flujos de acceso, cuentas y CSV. |
+| Accesibilidad | 34 auditorías axe con reglas etiquetadas de WCAG A/AA hasta 2.2, sin incidencias en el recorrido final. Se comprobó el árbol accesible del perfil. Se corrigieron el nombre accesible del control de cuenta y el contraste transitorio durante el cambio de tema. |
+| Capturas | 16 imágenes revisadas de login, administración, gestión de usuarios e inicio del participante en ambos temas, a 375 y 1440 px. Los datos son ficticios y las capturas se toman fuera de los diálogos de credenciales. [Capturas](screenshots) |
+
+La identidad institucional sigue siendo provisional. Queda pendiente una revisión manual con lectores de pantalla y una evaluación integral de WCAG 2.2 AA en navegadores y ayudas técnicas adicionales. [Sistema de diseño](DESIGN_SYSTEM.md)
+
+## Fase 4.1 · Selector de tema y copia de contraseñas
+
+En Google Chrome 158 sobre Fedora 44 KDE se comprobó que las opciones del selector nativo en modo oscuro tenían texto claro y fondo computado transparente. El nuevo menú usa botones, roles de menú de selección única y los tokens de la aplicación para controlar el contraste en los dos temas. El diálogo común de credenciales copia solo la contraseña y confirma la operación cuando el navegador termina de escribirla.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Unitarias | 28/28. Incluyen los 25 casos anteriores y tres casos de renderizado inicial, uno por preferencia, con menú cerrado y selección única. |
+| Integración | 29/29 con el recorrido en navegador habilitado. Pasaron los 28 escenarios existentes de base de datos, identidad, persistencia y gestión. El nuevo escenario confirmó el tema guardado por Chrome en PostgreSQL. |
+| Navegación y contraste | Chrome con Playwright verificó puntero, clic exterior, foco, Escape, flechas, Inicio, Fin, Tab, toque y persistencia. El texto de las tres opciones alcanzó al menos 4,5:1 en ambos temas sin situar el puntero sobre ellas. El menú abierto se verificó a 320, 375 y 1440 px. Las ocho páginas del recorrido conservaron las seis anchuras de la fase anterior. |
+| Portapapeles | La escritura real y la lectura de vuelta coincidieron con la contraseña exacta tras el alta, la renovación y la reactivación. Se simuló la denegación de acceso y se verificaron la ausencia de confirmación prematura, el aviso de fallo y la retirada del valor de la interfaz al cerrar. Las cuentas utilizadas fueron ficticias y las pruebas usaron PostgreSQL aislado. |
+| Accesibilidad y capturas | 39 auditorías axe sin incidencias, incluidas las del menú abierto en claro y oscuro y el diálogo de credenciales. Revisadas cuatro capturas nuevas a 375 y 1440 px. [Capturas](screenshots) |
+| Compilación y servicio | TypeScript, ESLint, Webpack y `git diff --check` correctos. `/api/health` y `/api/ready` devolvieron 200 en el servidor local. |
+
+Las comprobaciones de navegador se ejecutaron con Chrome en modo headless en el equipo Fedora KDE. La evaluación manual con lectores de pantalla sigue pendiente. [Sistema de diseño](DESIGN_SYSTEM.md)
+
+### Corrección del origen local al iniciar sesión
+
+Se reprodujo el 403 «Origen no permitido» al abrir el formulario en `localhost:3000` con `BETTER_AUTH_URL` configurado en `127.0.0.1:3000`. La navegación desde un alias de loopback en el mismo puerto redirige a la dirección configurada. La API conserva la comprobación exacta del origen.
+
+Pasaron 28 pruebas unitarias y 30 de integración, incluido el nuevo caso de alias local y el recorrido de Chrome iniciado en `localhost`. Pasaron el build con Webpack, TypeScript y ESLint. En el servidor local se comprobó la redirección 307 hacia `127.0.0.1:3000/login` y el estado 200 de login, salud y disponibilidad.
+
+## Fase 5 · Personalización institucional
+
+Rama `feat/institutional-customization` sobre `d5f6acb`, que contiene las fases anteriores y la corrección de origen local. Antes de implementar pasaron las 28 pruebas unitarias, las 30 de integración y las 39 auditorías axe de la línea base.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Dependencias, esquema y compilación | `npm ci` completado y `npm audit` sin avisos. Validación y generación Prisma, TypeScript, ESLint y build de Webpack correctos. |
+| Migración en desarrollo | `202612170001_institutional_customization` aplicada. Cinco migraciones y cero pendientes. La huella previa de usuarios, cuentas, sesiones, auditorías y campos existentes de identidad coincidió después de migrar. Se comprobó una sola versión inicial y la identidad existente quedó publicada. |
+| Unitarias e integración | 35 unitarias y 37 escenarios de integración. Incluyen restricciones de rol y origen, validación de colores y archivos, aislamiento de borradores, fallos parciales, versiones concurrentes, historial, restauración y conservación de cuentas y preferencias. |
+| Persistencia | En una base aislada se publicó una configuración con imagen. Se repitió el seed, se reinició Next.js y se recuperaron el mismo nombre visible y los mismos bytes de la imagen. |
+| Navegador y accesibilidad | Chrome 158 con Playwright completó los recorridos anteriores y el editor. Se verificaron los modos claro y oscuro, el teclado en la vista previa, carga, descarte, publicación, restauración y ausencia de desbordamiento. Las 39 auditorías anteriores y 7 nuevas terminaron sin incidencias. |
+| Capturas | Siete imágenes nuevas de la edición en escritorio y móvil y de la configuración publicada en acceso, administración y participante. Todas usan datos e imágenes ficticios. [Capturas](screenshots) |
+| Servicio local | El acceso devolvió HTTP 200. El editor redirigió al login y la API administrativa devolvió 401 sin sesión. Salud y disponibilidad devolvieron HTTP 200. `git diff --check` correcto. |
+
+Quedan pendientes la identidad oficial, la evaluación manual con lectores de pantalla y la política de retención de archivos. Las referencias retiradas se conservan para restaurar versiones. [Guía y arquitectura de personalización](INSTITUTIONAL_CUSTOMIZATION.md)
+
+## Fase 6 · Biblioteca multimedia
+
+Rama `feat/media-management` basada en `e0f7593`, que incluye la personalización institucional y las fases anteriores. La línea base pasó 35 pruebas unitarias, 37 de integración y 46 auditorías axe. La rama había partido de `main` y se ajustó al commit de la Fase 5 antes de implementar.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Dependencias y compilación | Instalación limpia con Node 24 y auditoría npm sin avisos. Prisma validado y generado. TypeScript estricto, ESLint sin advertencias y compilación de producción mediante Webpack correctos. La validación reutiliza Sharp y los binarios del equipo, sin nuevas dependencias npm. |
+| Migración en desarrollo | `202612180001_media_management` aplicada. Seis migraciones y cero pendientes. Coincidieron las huellas de usuarios, cuentas, sesiones, auditoría, configuración institucional, imágenes e historial. |
+| Unitarias e integración | 52 unitarias y 48 escenarios de integración, incluidos 17 casos unitarios y 11 escenarios nuevos. Se comprobaron formatos, autorización, concurrencia de cargas, archivo parcial, auditoría, descarga y persistencia después de repetir el seed y reiniciar Next.js. |
+| Transmisión local | Se verificaron 200, 206 y 416, tamaño y contenido de los rangos y continuidad del servicio tras desconectar un cliente. Ocho rangos simultáneos entregaron 512 KiB en 70 ms. Una medición adicional entregó 2 MiB en 126 ms, con RSS del proceso de Next.js de 192 364 KiB al comienzo y 196 192 KiB en el máximo observado. Las mediciones son locales con MP4 sintéticos. |
+| Navegador y accesibilidad | 51 auditorías axe sin incidencias, cinco nuevas. Chrome verificó progreso de carga, error, teclado y foco, edición, reproducción y subtítulos. La lista y la cuadrícula se comprobaron a 320, 375, 768, 1024, 1440 y 1920 px. Se revisaron siete capturas nuevas con datos ficticios. [Capturas](screenshots) |
+| Servicio local | En el build de producción, login y ambas sondas devolvieron 200. `/admin/multimedia` redirigió al login sin sesión y las dos API multimedia devolvieron 401 sin sesión. |
+
+Quedan pendientes la prueba de capacidad para 40 usuarios simultáneos en infraestructura representativa, la evaluación manual con lectores de pantalla y la autorización institucional de YouTube y Vimeo. El almacenamiento externo queda preparado mediante una interfaz. La integración de permisos de participantes corresponde a los cursos. [Guía de la biblioteca multimedia](MEDIA_MANAGEMENT.md)
+
+## Actualización de identidad visual
+
+Se comparó el PNG local con el original de la Asociación Hechos y coincidieron byte a byte. Chrome verificó el isotipo a proporción 1:1, los colores azul marino y blanco, el favicon con la transparencia original y la ausencia de desbordamientos en las ocho rutas del recorrido, a seis anchuras y en ambos temas. Las pruebas confirmaron la prioridad del logotipo y del favicon publicados, y la recuperación del nombre y los recursos personalizados después del reinicio.
+
+Pasaron 52 pruebas unitarias, 48 escenarios de integración y 51 auditorías axe. También pasaron TypeScript, ESLint, el build de Webpack y `git diff --check`. La portada, el acceso, ambos archivos de identidad y las sondas de salud devolvieron 200 en el servidor local. La aprobación institucional de la variante monocromática sigue pendiente. [Sistema de diseño](DESIGN_SYSTEM.md)

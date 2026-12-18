@@ -14,3 +14,15 @@ El desarrollo utiliza datos ficticios. La base escucha en loopback. Las credenci
 ## Validación institucional
 
 Antes de incorporar personas reales, la asociación validará las políticas legales y procedimientos de protección de datos. Deberá identificar responsable y encargados, fines y base jurídica por tratamiento, informar a las personas interesadas, limitar recogida y plazos, gestionar ejercicio de derechos y documentar medidas de seguridad. Revisar contratos y transferencias con proveedores de vídeo, correo y alojamiento. Evaluar riesgos y necesidad de evaluación de impacto. Preparar un procedimiento de brechas con valoración de riesgo y notificación a la autoridad cuando proceda, en lo posible dentro de 72 horas desde que se tenga constancia. Aplicar el deber de confidencialidad y valorar el bloqueo de datos cuando corresponda. [RGPD, artículos 5, 6, 13, 25, 28 y 32–35](https://eur-lex.europa.eu/eli/reg/2016/679/oj) · [LOPDGDD, artículos 5 y 32](https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673)
+
+## Gestión de usuarios
+
+Las escrituras de gestión requieren el origen configurado y rol administrativo comprobado en servidor. Cambio de correo, reactivación y renovación verifican la contraseña actual del administrador, bloquean la cuenta afectada y revocan sesiones y verificaciones. El módulo limita escrituras y lotes por administrador. El CSV descargado contiene datos personales: su acceso, entrega, conservación local y eliminación requieren procedimientos aprobados por la asociación. La auditoría omite correos, términos de búsqueda, ficheros y credenciales. La interfaz borra la contraseña temporal al cerrar su ventana. [Procedimiento de uso](USER_MANAGEMENT.md)
+
+## Recursos institucionales
+
+La API administrativa verifica sesión, rol, origen y límites de carga antes de aceptar imágenes. Los IDs se validan como UUID y las imágenes se verifican y recodifican con tamaños de entrada y salida acotados. Las rutas privadas verifican la titularidad del borrador. Las rutas públicas comprueban referencias vigentes y fijan el tipo de contenido. Publicación, historial y auditoría usan la misma transacción. Los enlaces permiten solo HTTP y HTTPS y los tokens reciben hexadecimales de seis dígitos. [Controles de personalización](INSTITUTIONAL_CUSTOMIZATION.md)
+
+## Biblioteca privada
+
+Las mutaciones de la biblioteca comprueban rol, sesión, origen y cuotas. La entrega verifica autorización antes de resolver el UUID de almacenamiento o contestar con metadatos de rangos. Los archivos subidos se validan con límites de espacio, CPU, tiempo y tamaño. Las plantillas de proveedores externos se construyen a partir de identificadores permitidos sin realizar peticiones del servidor a URLs proporcionadas. [Controles de multimedia](MEDIA_MANAGEMENT.md)

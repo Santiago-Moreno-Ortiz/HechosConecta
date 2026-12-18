@@ -1,3 +1,4 @@
+import { registerManagementTests } from "./users.integration";
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as smtp from "../src/modules/auth/mail";
@@ -10,6 +11,7 @@ if (!/^hechos_test_[0-9a-f]{16}$/.test(dbName) || new URL(process.env.DATABASE_U
   throw new Error("Usa npm run test:integration para crear una base aislada.");
 }
 const base = process.env.BETTER_AUTH_URL!;
+const localAlias = base.replace("://127.0.0.1:", "://localhost:");
 const unique = dbName.slice(-16);
 const adminEmail = "admin-" + unique + "@example.test";
 const memberEmail = "joven-" + unique + "@example.test";
@@ -32,6 +34,13 @@ function cookieOf(r: Response) {
   const headers = r.headers.getSetCookie();
   expect(headers.some(value => /HttpOnly/i.test(value) && /Secure/i.test(value) && /SameSite=Lax/i.test(value))).toBe(true);
   return headers.map(value => value.split(";")[0]).join("; ");
+}
+function updateTheme(theme: string, cookie = "", origin = base, extra = {}) {
+  return fetch(base + "/api/preferences/theme", {
+    method: "POST",
+    headers: { origin, cookie, "content-type": "application/json" },
+    body: JSON.stringify({ theme, ...extra }),
+  });
 }
 const requestReset = (email: string) => post("request-password-reset", { email });
 const reset = (token: string, value: string) => post("reset-password", { token, newPassword: value, confirmation: value });
@@ -82,6 +91,27 @@ describe("identidad privada por HTTP", () => {
     expect([a.status, b.status]).toEqual([401, 401]);
     expect(await a.text()).toBe(await b.text());
   });
+  it("normaliza la entrada desde localhost y mantiene el origen estricto en la API", async () => {
+    for (const path of ["/login?referencia=local", "/admin/usuarios", "/restablecer-contrasena"]) {
+      const response = await fetch(localAlias + path, { redirect: "manual" });
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe(base + path);
+      expect(response.headers.get("cache-control")).toContain("no-store");
+    }
+
+    const login = await fetch(localAlias + "/login");
+    expect(login.status).toBe(200);
+    expect(login.url).toBe(base + "/login");
+
+    const direct = await fetch(localAlias + "/api/auth/sign-in/email", {
+      method: "POST",
+      redirect: "manual",
+      headers: { origin: localAlias, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    expect(direct.status).toBe(403);
+    expect(await direct.json()).toEqual({ error: "Origen no permitido." });
+  });
   it("13 • páginas redirigen a login y API devuelve 401", async () => {
     for (const path of ["/inicio", "/admin", "/cambiar-contrasena"]) expect((await get(path)).headers.get("location")).toBe("/login");
     expect((await get("/api/inicio")).status).toBe(401);
@@ -103,6 +133,7 @@ describe("identidad privada por HTTP", () => {
     expect((await get("/admin", memberCookie)).headers.get("location")).toBe("/cambiar-contrasena");
     expect((await get("/api/inicio", memberCookie)).status).toBe(403);
     expect((await get("/api/admin", memberCookie)).status).toBe(403);
+    expect((await updateTheme("dark", memberCookie)).status).toBe(403);
   });
   it("20 • la credencial temporal caducada bloquea login y sesión previa", async () => {
     const where = { id };
@@ -203,4 +234,25 @@ describe("identidad privada por HTTP", () => {
     expect((await post("sign-out", {}, adminCookie, "https://otro.example")).status).toBe(403);
     expect((await post("sign-in/email", { email: adminEmail, password: adminKey, callbackURL: "https://otro.example" })).status).toBe(400);
   });
+  it("restringe la preferencia a la cuenta autenticada y la recupera en una nueva sesión", async () => {
+    expect((await updateTheme("dark")).status).toBe(401);
+    expect((await updateTheme("invalid", adminCookie)).status).toBe(400);
+    expect((await updateTheme("dark", adminCookie, "https://otro.example")).status).toBe(403);
+    expect((await updateTheme("dark", adminCookie, base, { userId: id })).status).toBe(400);
+    const saved = await updateTheme("dark", adminCookie);
+    expect(saved.status).toBe(200);
+    expect(saved.headers.get("cache-control")).toBe("no-store");
+    expect((await db.user.findUniqueOrThrow({ where: { email: adminEmail } })).theme).toBe("dark");
+    expect((await db.user.findUniqueOrThrow({ where: { id } })).theme).toBe("system");
+    const another = cookieOf(await signIn(adminEmail, adminKey));
+    expect(await (await get("/admin", another + "; hc-appearance=light")).text()).toContain('data-theme="dark"');
+    expect((await updateTheme("system", adminCookie)).status).toBe(200);
+  });
+
+  it("aplica la preferencia del visitante al renderizar y descarta valores desconocidos", async () => {
+    for (const [cookie, expected] of [["light", "light"], ["dark", "dark"], ["incorrecto", "system"]]) {
+      expect(await (await get("/login", "hc-appearance=" + cookie)).text()).toContain(`data-theme="${expected}"`);
+    }
+  });
+  registerManagementTests(() => ({ cookie: adminCookie, proof: adminKey, memberPassword: resetKey, base }));
 });

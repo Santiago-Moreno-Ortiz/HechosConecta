@@ -1,0 +1,25 @@
+ README.md                                                   |   4 [32m+[m
+ docs/ARCHITECTURE.md                                        |   4 [32m+[m
+ docs/DATABASE.md                                            |   4 [32m+[m
+ docs/DEVELOPMENT_STATUS.md                                  |  19 [32m++++[m
+ docs/ROADMAP.md                                             |   2 [32m+[m[31m-[m
+ docs/SECURITY.md                                            |   4 [32m+[m
+ docs/USER_MANAGEMENT.md                                     |  49 [32m++++++++++[m
+ package-lock.json                                           |   7 [32m++[m
+ package.json                                                |   3 [32m+[m[31m-[m
+ prisma/migrations/202612160001_audit_metadata/migration.sql |   1 [32m+[m
+ prisma/schema.prisma                                        |   1 [32m+[m
+ scripts/test-users-browser.mjs                              | 108 [32m+++++++++++++++++++++[m
+ src/app/admin/page.tsx                                      |   1 [32m+[m
+ src/app/admin/usuarios/page.tsx                             |   7 [32m++[m
+ src/app/admin/usuarios/users-panel.tsx                      | 608 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ src/app/admin/usuarios/users.css                            | 136 [32m++++++++++++++++++++++++++[m
+ src/app/api/admin/users/[[...parts]]/route.ts               | 129 [32m+++++++++++++++++++++++++[m
+ src/modules/auth/accounts.ts                                |  13 [32m++[m[31m-[m
+ src/modules/users/csv.ts                                    |  61 [32m++++++++++++[m
+ src/modules/users/manage.ts                                 | 135 [32m++++++++++++++++++++++++++[m
+ src/modules/users/query.ts                                  | 156 [32m++++++++++++++++++++++++++++++[m
+ tests/identity.test.ts                                      |   2 [32m+[m
+ tests/users-csv.test.ts                                     |  35 [32m+++++++[m
+ tests/users.integration.ts                                  | 270 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ 24 files changed, 1753 insertions(+), 6 deletions(-)

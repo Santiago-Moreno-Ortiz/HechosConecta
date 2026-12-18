@@ -4,3 +4,6 @@ export const initialSettings = {
   language: "es-ES",
   timeZone: "Europe/Madrid",
 } as const;
+
+export const institutionAttribution = "Asociación Hechos · Burgos";
+export const defaultFavicon = "/identidad/favicon-hechos.svg";

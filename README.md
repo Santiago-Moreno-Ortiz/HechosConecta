@@ -1,6 +1,6 @@
 # Hechos Conecta
 
-Fundamentos de la plataforma privada de formación y empleo de Asociación Hechos (Burgos). La portada es provisional. La fase 2 incorpora identidad privada y recuperación por correo local.
+Plataforma privada de formación y empleo de Asociación Hechos (Burgos). Incluye acceso privado, recuperación por correo, gestión administrativa de participantes y una interfaz con temas claro, oscuro y del sistema.
 
 ## Arranque local
 
@@ -37,6 +37,8 @@ npm run test:integration
 npm start
 ```
 
+Para incluir Chrome y axe, ejecuta `HECHOS_VISUAL_TEST=1 npm run test:integration`. Si Turbopack no puede abrir su puerto interno en un entorno restringido, compila con `npm run build -- --webpack`.
+
 Usa un único servidor en el puerto 3000. Desde otra terminal:
 
 ```bash
@@ -57,6 +59,21 @@ Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal pr
 - [Capas y decisiones técnicas](docs/ARCHITECTURE.md)
 - [Esquema, migración y entidades futuras](docs/DATABASE.md)
 - [Seguridad y protección de datos](docs/SECURITY.md)
-- [Doce fases y entregables](docs/ROADMAP.md)
+- [Fases y entregables](docs/ROADMAP.md)
 - [Resultados comprobados y pendientes](docs/DEVELOPMENT_STATUS.md)
+- [Guía de biblioteca multimedia](docs/MEDIA_MANAGEMENT.md)
+- [Guía de personalización institucional](docs/INSTITUTIONAL_CUSTOMIZATION.md)
+- [Sistema de diseño y temas](docs/DESIGN_SYSTEM.md)
 - [Instrucciones de colaboración](AGENTS.md)
+
+## Gestión de participantes
+
+Con una sesión ADMIN, abre **Administración → Gestión de usuarios** en [/admin/usuarios](http://127.0.0.1:3000/admin/usuarios). Aplica las migraciones al actualizar instalaciones existentes mediante `npm run db:migrate`. El panel permite realizar las altas habituales desde el navegador. [Guía administrativa y procedimientos CSV](docs/USER_MANAGEMENT.md)
+
+## Personalización institucional
+
+Abre **Administración → Personalización** con una sesión administrativa. El editor permite revisar los cambios en una vista previa antes de publicarlos y recuperar versiones del historial. La primera actualización a esta fase requiere `npm run db:migrate`. Mantén el directorio `media/institution/` o la ruta definida en `INSTITUTION_ASSET_DIR` entre reinicios y en las copias de seguridad. [Guía de uso](docs/INSTITUTIONAL_CUSTOMIZATION.md)
+
+## Biblioteca multimedia
+
+Abre **Administración → Multimedia** con una cuenta administrativa. La validación local requiere `ffprobe`, los binarios Poppler `pdfinfo` y `pdftoppm`, y `prlimit`. Guarda `media/library/` o la ruta `MEDIA_ASSET_DIR` entre reinicios. [Guía de administración](docs/MEDIA_MANAGEMENT.md)
