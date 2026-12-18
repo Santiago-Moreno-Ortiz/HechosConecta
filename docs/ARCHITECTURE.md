@@ -27,3 +27,7 @@ La página /admin/usuarios y las rutas /api/admin/users comparten los controles 
 `src/app/tokens.css` define los roles cromáticos, tipografía, escala de espaciado y foco. `src/components/ui` reúne las piezas compartidas y `src/components/layouts` compone los espacios privados. Los layouts y las páginas comprueban la sesión en el servidor. Las páginas y las rutas HTTP mantienen sus propios controles de acceso.
 
 El layout raíz resuelve el tema para el HTML inicial. `src/modules/settings` concentra la validación de la preferencia, su persistencia autenticada y la lectura de la marca institucional. CSS resuelve el modo del sistema. [Sistema de diseño](DESIGN_SYSTEM.md)
+
+## Personalización institucional
+
+El editor mantiene el borrador en React. El módulo de configuración usa el registro único publicado y una lectura memorizada por render para compartir la marca entre metadatos, layouts y páginas. El módulo de escritura aplica concurrencia optimista y publica configuración, historial y auditoría en una transacción. El adaptador de archivos guarda imágenes recodificadas fuera de la compilación y las rutas comprueban si son públicas o si pertenecen al borrador del administrador. [Guía de personalización](INSTITUTIONAL_CUSTOMIZATION.md)

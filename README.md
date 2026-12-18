@@ -61,9 +61,14 @@ Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal pr
 - [Seguridad y protección de datos](docs/SECURITY.md)
 - [Fases y entregables](docs/ROADMAP.md)
 - [Resultados comprobados y pendientes](docs/DEVELOPMENT_STATUS.md)
+- [Guía de personalización institucional](docs/INSTITUTIONAL_CUSTOMIZATION.md)
 - [Sistema de diseño y temas](docs/DESIGN_SYSTEM.md)
 - [Instrucciones de colaboración](AGENTS.md)
 
 ## Gestión de participantes
 
 Con una sesión ADMIN, abre **Administración → Gestión de usuarios** en [/admin/usuarios](http://127.0.0.1:3000/admin/usuarios). Aplica las migraciones al actualizar instalaciones existentes mediante `npm run db:migrate`. El panel permite realizar las altas habituales desde el navegador. [Guía administrativa y procedimientos CSV](docs/USER_MANAGEMENT.md)
+
+## Personalización institucional
+
+Abre **Administración → Personalización** con una sesión administrativa. El editor permite revisar los cambios en una vista previa antes de publicarlos y recuperar versiones del historial. La primera actualización a esta fase requiere `npm run db:migrate`. Mantén el directorio `media/institution/` o la ruta definida en `INSTITUTION_ASSET_DIR` entre reinicios y en las copias de seguridad. [Guía de uso](docs/INSTITUTIONAL_CUSTOMIZATION.md)

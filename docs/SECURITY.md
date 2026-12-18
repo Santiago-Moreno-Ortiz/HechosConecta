@@ -18,3 +18,7 @@ Antes de incorporar personas reales, la asociación validará las políticas leg
 ## Gestión de usuarios
 
 Las escrituras de gestión requieren el origen configurado y rol administrativo comprobado en servidor. Cambio de correo, reactivación y renovación verifican la contraseña actual del administrador, bloquean la cuenta afectada y revocan sesiones y verificaciones. El módulo limita escrituras y lotes por administrador. El CSV descargado contiene datos personales: su acceso, entrega, conservación local y eliminación requieren procedimientos aprobados por la asociación. La auditoría omite correos, términos de búsqueda, ficheros y credenciales. La interfaz borra la contraseña temporal al cerrar su ventana. [Procedimiento de uso](USER_MANAGEMENT.md)
+
+## Recursos institucionales
+
+La API administrativa verifica sesión, rol, origen y límites de carga antes de aceptar imágenes. Los IDs se validan como UUID y las imágenes se verifican y recodifican con tamaños de entrada y salida acotados. Las rutas privadas verifican la titularidad del borrador. Las rutas públicas comprueban referencias vigentes y fijan el tipo de contenido. Publicación, historial y auditoría usan la misma transacción. Los enlaces permiten solo HTTP y HTTPS y los tokens reciben hexadecimales de seis dígitos. [Controles de personalización](INSTITUTIONAL_CUSTOMIZATION.md)

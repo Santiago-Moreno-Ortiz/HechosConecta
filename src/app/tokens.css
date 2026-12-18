@@ -1,4 +1,4 @@
-:root {
+:root, .institution-preview {
   color-scheme: light dark;
   --brand-primary: #142d40;
   --brand-secondary: #28637b;
@@ -6,13 +6,13 @@
   --bg: light-dark(#f8fafc, #0f172a);
   --surface: light-dark(#fff, #18283a);
   --inset: light-dark(#edf3f6, #203449);
-  --text: light-dark(var(--brand-primary), #edf5fa);
+  --text: light-dark(#142d40, #edf5fa);
   --muted: light-dark(#516577, #bac8d4);
   --border: light-dark(#cedae1, #4a5f71);
   --control-border: light-dark(#708798, #829bad);
-  --action: light-dark(var(--brand-secondary), #97d4e9);
-  --on-action: light-dark(#fff, #102b3a);
-  --action-hover: light-dark(#204d61, #b7e5f5);
+  --action: light-dark(var(--action-light, var(--brand-secondary)), var(--action-dark, #97d4e9));
+  --on-action: light-dark(#fff, var(--on-action-dark, #102b3a));
+  --action-hover: light-dark(var(--action-hover-light, #204d61), var(--action-hover-dark, #b7e5f5));
   --hover: light-dark(#dceaf1, #324c60);
   --success: light-dark(#21614d, #8ce1b3);
   --warning: light-dark(#795013, #f4cd8c);
@@ -23,6 +23,7 @@
   --on-hero: #f4fbff;
   --hero-line: #6495ab;
   --hero-selected: var(--brand-secondary);
+  --on-hero-selected: #fff;
   --overlay: #07162299;
   --font: system-ui, sans-serif;
   --display: Georgia, "Times New Roman", serif;
@@ -45,5 +46,5 @@
   --focus-width: 3px;
 }
 
-html[data-theme="light"] { color-scheme: light; }
-html[data-theme="dark"] { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }

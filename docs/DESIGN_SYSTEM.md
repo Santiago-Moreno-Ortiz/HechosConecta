@@ -54,17 +54,7 @@ La zona principal tiene un enlace de salto desde el primer tabulador. Los títul
 
 Ejecuta `HECHOS_VISUAL_TEST=1 npm run test:integration` tras compilar y arrancar PostgreSQL y Mailpit. Requiere Google Chrome. El recorrido verifica las anchuras 320, 375, 768, 1024, 1440 y 1920 en ambos temas, ejecuta axe en móvil y escritorio y guarda capturas ficticias en [docs/screenshots](screenshots). Las capturas `selector-tema-*` muestran el menú abierto en claro y oscuro a 375 y 1440 px. `HECHOS_SCREENSHOTS_DIR` permite elegir otro destino. El árbol de accesibilidad de Chrome, la navegación por teclado y axe aportan comprobaciones parciales de WCAG 2.2 AA. Los resultados ejecutados figuran en el [registro de desarrollo](DEVELOPMENT_STATUS.md). [WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [Pruebas de accesibilidad con Playwright](https://playwright.dev/docs/accessibility-testing)
 
-## Integración con la Fase 5
 
-[brand.ts](../src/modules/settings/brand.ts) reúne los valores institucionales y obtiene nombre y eslogan de la fila única de `SiteSettings`. Los layouts los consumen desde el servidor. Las consultas usan un valor provisional si la fila o la base no están disponibles. La futura configuración ampliará este contrato con propiedades tipadas y recursos identificados.
+## Integración institucional
 
-| Configuración futura | Integración prevista |
-| --- | --- |
-| Logo institucional | Referencia de recurso, dimensiones y texto alternativo en las zonas de marca de acceso y de ambos espacios privados. |
-| Nombre y eslogan | Textos de `SiteSettings` utilizados en cabeceras, bienvenida y metadatos. |
-| Fondo de acceso e imagen de bienvenida | Referencias a recursos autorizados con dimensiones, tratamiento de recorte y alternativa de color. |
-| Títulos de formación y empleo, textos institucionales | Campos de texto validados, entregados como propiedades a cada pantalla y escapados al renderizar. |
-| Colores corporativos | Campos validados con un formato de color limitado, revisión de contraste por tema y mapeo de una lista fija de tokens en el servidor. |
-| Contacto y enlaces institucionales | Campos separados y validados, etiquetas explícitas y esquemas de URL admitidos por cada destino. |
-
-Las propiedades de texto se renderizarán como texto. Los datos de configuración no se interpretarán como HTML ni CSS arbitrario.
+`SiteSettings` aporta la identidad publicada a la portada, layouts, metadatos, favicon y pie de página. El contrato define campos para los futuros portales. El editor usa los mismos tokens y una vista previa aislada con tamaño y modo de color seleccionables. Los roles semánticos de foco, error y estado permanecen definidos en el CSS. [Personalización institucional](INSTITUTIONAL_CUSTOMIZATION.md)

@@ -1,5 +1,8 @@
 import "dotenv/config";
 import { spawn, spawnSync } from "node:child_process";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:net";
@@ -18,25 +21,57 @@ await once(listener, "listening");
 const address = listener.address();
 if (!address || typeof address === "string") throw new Error("Puerto no disponible.");
 await new Promise<void>(resolve => listener.close(() => resolve()));
-const origin = "http://127.0.0.1:" + address.port;
+const port = address.port;
+const origin = "http://127.0.0.1:" + port;
 const env = { ...process.env, DATABASE_URL: source.href, AUTH_TEST_DB: name, BETTER_AUTH_URL: origin,
   BETTER_AUTH_SECRET: randomBytes(48).toString("base64url"), SMTP_HOST: "127.0.0.1", SMTP_PORT: "1025",
-  SMTP_FROM: "pruebas@hechos.test", TEMP_PASSWORD_HOURS: "24" };
+  SMTP_FROM: "pruebas@hechos.test", TEMP_PASSWORD_HOURS: "24",
+  INSTITUTION_ASSET_DIR: await mkdtemp(join(tmpdir(), "hechos-institution-test-")) };
 function run(binary: string, args: string[]) {
   const result = spawnSync("node_modules/.bin/" + binary, args, { env, stdio: "inherit" });
   if (result.status !== 0) throw new Error("Falló " + binary);
 }
 run("prisma", ["migrate", "deploy"]);
 run("prisma", ["db", "seed"]);
-const server = spawn("node_modules/.bin/next", ["start", "-H", "127.0.0.1", "-p", String(address.port)], { env, stdio: "inherit" });
-try {
-  let ready = false;
-  for (let i = 0; i < 80 && !ready; i++) {
-    ready = await fetch(origin + "/api/ready").then(r => r.ok, () => false);
-    if (!ready) await new Promise(r => setTimeout(r, 100));
+async function startServer() {
+  const server = spawn("node_modules/.bin/next", ["start", "-H", "127.0.0.1", "-p", String(port)], { env, stdio: "inherit" });
+  try {
+    for (let i = 0; i < 80; i++) {
+      if (await fetch(origin + "/api/ready").then(r => r.ok, () => false)) return server;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    throw new Error("El servidor de pruebas no arrancó.");
+  } catch (error) {
+    server.kill("SIGTERM");
+    throw error;
   }
-  if (!ready) throw new Error("El servidor de pruebas no arrancó.");
-  run("vitest", ["run", "tests/database.test.ts", "tests/identity.test.ts", "--reporter=verbose"]);
-} finally {
+}
+
+async function stopServer(server: Awaited<ReturnType<typeof startServer>>) {
+  if (server.exitCode !== null || server.signalCode !== null) return;
+  const exited = once(server, "exit");
   server.kill("SIGTERM");
+  await exited;
+}
+
+let server = await startServer();
+try {
+  run("vitest", ["run", "tests/database.test.ts", "tests/identity.test.ts", "--reporter=verbose"]);
+  run("vitest", ["run", "tests/institution.integration.test.ts", "--reporter=verbose"]);
+  const body = await (await fetch(origin + "/login")).text();
+  const logo = /<img[^>]+src="(\/api\/institution\/assets\/[^"]+)"/.exec(body)?.[1];
+  if (!body.includes("Portal de prueba tras reiniciar") || !logo) throw new Error("No se publicó la configuración de prueba.");
+  const assetUrl = origin + logo;
+  const before = Buffer.from(await (await fetch(assetUrl)).arrayBuffer());
+  await stopServer(server);
+  run("prisma", ["db", "seed"]);
+  server = await startServer();
+  const result = await fetch(assetUrl);
+  const current = await (await fetch(origin + "/login")).text();
+  if (result.status !== 200 || !before.equals(Buffer.from(await result.arrayBuffer())) || !current.includes("Portal de prueba tras reiniciar")) {
+    throw new Error("La configuración publicada o la imagen se perdió al repetir el seed y reiniciar.");
+  }
+  console.log("Persistencia institucional verificada después de repetir el seed y reiniciar Next.js.");
+} finally {
+  await stopServer(server);
 }

@@ -291,6 +291,7 @@ main { scroll-margin-top: var(--space-4); }
   overflow: auto;
 }
 
+.rail > a { color: inherit; }
 .rail .wordmark { margin-block: var(--space-2); }
 .compact .rail { align-items: center; padding-inline: var(--space-2); }
 .compact .rail .wordmark { writing-mode: vertical-rl; min-block-size: var(--target); }
@@ -308,8 +309,8 @@ main { scroll-margin-top: var(--space-4); }
 }
 
 .compact .rail nav a { justify-content: center; }
-.rail [aria-current], .drawer [aria-current] { background: var(--hero-selected); font-weight: 650; }
-.rail nav a:hover, .drawer nav a:hover, .rail-toggle:hover { background: var(--hero-selected); }
+.rail [aria-current], .drawer [aria-current] { background: var(--hero-selected); color: var(--on-hero-selected); font-weight: 650; }
+.rail nav a:hover, .drawer nav a:hover, .rail-toggle:hover { background: var(--hero-selected); color: var(--on-hero-selected); }
 .rail-toggle { margin-top: auto; border-color: transparent; background: transparent; }
 .rail :focus-visible, .drawer :focus-visible { outline-color: var(--on-hero); }
 .drawer button:focus-visible { outline-color: var(--on-hero); }
@@ -505,4 +506,33 @@ dialog::backdrop { background: var(--overlay); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
+}
+
+.brand-name { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.brand-name img { flex: none; width: 2.5rem; height: 2.5rem; object-fit: contain; }
+.compact .rail .brand-name img { display: none; }
+.mobile-brand { display: none; }
+.institution-image { object-fit: cover; z-index: -1; }
+.with-institution-image .welcome-copy { background: var(--hero); border-radius: var(--radius); padding: var(--space-4); max-width: fit-content; }
+.welcome-copy > p + p, .institution-copy { margin-top: var(--space-3); }
+.institution-copy, .greeting .welcome-copy p { color: inherit; max-width: 62ch; overflow-wrap: anywhere; }
+.institution-footer { margin-block-start: var(--space-5); border-top: 1px solid var(--border); padding: var(--space-4) var(--pad); overflow-wrap: anywhere; }
+.institution-footer :is(nav, address) { display: flex; flex-wrap: wrap; column-gap: var(--space-4); font-style: normal; }
+.institution-footer a { padding-block: var(--space-2); text-decoration: underline; }
+
+@media (max-width: 800px) {
+  .administrative .toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .administrative .mobile-nav { grid-area: 1 / 1; }
+  .mobile-brand { display: block; grid-area: 1 / 2 / 2 / -1; min-width: 0; }
+  .mobile-brand .brand-name { max-width: 100%; }
+  .mobile-brand .brand-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .administrative .crumb { grid-area: 2 / 1 / 3 / 3; }
+  .administrative .switcher { grid-area: 2 / 3; }
+  .administrative .account { grid-area: 2 / 4; }
+}
+
+@media (max-width: 650px) {
+  .welcome-title, .welcome .institution-copy { display: block; }
+  .welcome-title { font-size: 1.65rem; margin-top: 0; }
+  .participant .toolbar > a { flex: 1 1 9rem; }
 }

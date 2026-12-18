@@ -4,3 +4,5 @@ export const initialSettings = {
   language: "es-ES",
   timeZone: "Europe/Madrid",
 } as const;
+
+export const institutionAttribution = "Asociación Hechos · Burgos";

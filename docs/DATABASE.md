@@ -29,3 +29,7 @@ La migración 202612160001_audit_metadata añade únicamente AuditLog.metadata (
 ## Preferencia visual
 
 La migración incremental `202612160002_theme` añade a `User` una columna `theme` de tipo `TEXT NOT NULL DEFAULT 'system'`. La restricción `User_theme_valid` admite únicamente `system`, `light` y `dark`. Las cuentas existentes empiezan en modo sistema. Cada escritura se limita al usuario de la sesión activa con contraseña personal. El tema de visitantes reside en una cookie local. [Sistema de diseño](DESIGN_SYSTEM.md)
+
+## Identidad institucional
+
+La migración `202612170001_institutional_customization` amplía `SiteSettings` con columnas tipadas, referencias a `InstitutionalAsset`, versión y editor, conservando la restricción de identificador 1. `InstitutionVersion` conserva una instantánea validada y los campos afectados de cada publicación. Las referencias de versiones anteriores se mantienen disponibles en el almacenamiento. Los campos JSON de enlaces e instantáneas siguen el contrato de aplicación. [Campos y almacenamiento](INSTITUTIONAL_CUSTOMIZATION.md)

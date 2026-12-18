@@ -109,3 +109,19 @@ Las comprobaciones de navegador se ejecutaron con Chrome en modo headless en el 
 Se reprodujo el 403 «Origen no permitido» al abrir el formulario en `localhost:3000` con `BETTER_AUTH_URL` configurado en `127.0.0.1:3000`. La navegación desde un alias de loopback en el mismo puerto redirige a la dirección configurada. La API conserva la comprobación exacta del origen.
 
 Pasaron 28 pruebas unitarias y 30 de integración, incluido el nuevo caso de alias local y el recorrido de Chrome iniciado en `localhost`. Pasaron el build con Webpack, TypeScript y ESLint. En el servidor local se comprobó la redirección 307 hacia `127.0.0.1:3000/login` y el estado 200 de login, salud y disponibilidad.
+
+## Fase 5 · Personalización institucional
+
+Rama `feat/institutional-customization` sobre `d5f6acb`, que contiene las fases anteriores y la corrección de origen local. Antes de implementar pasaron las 28 pruebas unitarias, las 30 de integración y las 39 auditorías axe de la línea base.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Dependencias, esquema y compilación | `npm ci` completado y `npm audit` sin avisos. Validación y generación Prisma, TypeScript, ESLint y build de Webpack correctos. |
+| Migración en desarrollo | `202612170001_institutional_customization` aplicada. Cinco migraciones y cero pendientes. La huella previa de usuarios, cuentas, sesiones, auditorías y campos existentes de identidad coincidió después de migrar. Se comprobó una sola versión inicial y la identidad existente quedó publicada. |
+| Unitarias e integración | 35 unitarias y 37 escenarios de integración. Incluyen restricciones de rol y origen, validación de colores y archivos, aislamiento de borradores, fallos parciales, versiones concurrentes, historial, restauración y conservación de cuentas y preferencias. |
+| Persistencia | En una base aislada se publicó una configuración con imagen. Se repitió el seed, se reinició Next.js y se recuperaron el mismo nombre visible y los mismos bytes de la imagen. |
+| Navegador y accesibilidad | Chrome 158 con Playwright completó los recorridos anteriores y el editor. Se verificaron los modos claro y oscuro, el teclado en la vista previa, carga, descarte, publicación, restauración y ausencia de desbordamiento. Las 39 auditorías anteriores y 7 nuevas terminaron sin incidencias. |
+| Capturas | Siete imágenes nuevas de la edición en escritorio y móvil y de la configuración publicada en acceso, administración y participante. Todas usan datos e imágenes ficticios. [Capturas](screenshots) |
+| Servicio local | El acceso devolvió HTTP 200. El editor redirigió al login y la API administrativa devolvió 401 sin sesión. Salud y disponibilidad devolvieron HTTP 200. `git diff --check` correcto. |
+
+Quedan pendientes la identidad oficial, la evaluación manual con lectores de pantalla y la política de retención de archivos. Las referencias retiradas se conservan para restaurar versiones. [Guía y arquitectura de personalización](INSTITUTIONAL_CUSTOMIZATION.md)

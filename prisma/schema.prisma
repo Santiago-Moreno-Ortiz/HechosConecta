@@ -8,13 +8,69 @@ datasource db {
 }
 
 model SiteSettings {
-  id           Int      @id @default(1)
-  platformName String
-  slogan       String?
-  language     String
-  timeZone     String
+  id                Int                 @id @default(1)
+  platformName      String
+  slogan            String?
+  language          String
+  timeZone          String
+  welcomeTitle      String              @default("Formación y empleo")
+  welcomeText       String?
+  trainingTitle     String              @default("Formación")
+  trainingText      String?
+  employmentTitle   String              @default("Empleo")
+  employmentText    String?
+  footerText        String?
+  primaryColor      String              @default("#142d40")
+  secondaryColor    String              @default("#28637b")
+  accentColor       String              @default("#4387a1")
+  contactEmail      String?
+  contactPhone      String?
+  contactAddress    String?
+  officialUrl       String?
+  socialLinks       Json                @default("[]")
+  legalLinks        Json                @default("[]")
+  logoId            String?             @db.Uuid
+  logo              InstitutionalAsset? @relation("SiteLogo", fields: [logoId], references: [id], onDelete: Restrict)
+  faviconId         String?             @db.Uuid
+  favicon           InstitutionalAsset? @relation("SiteFavicon", fields: [faviconId], references: [id], onDelete: Restrict)
+  loginBackgroundId String?             @db.Uuid
+  loginBackground   InstitutionalAsset? @relation("SiteLoginBackground", fields: [loginBackgroundId], references: [id], onDelete: Restrict)
+  welcomeImageId    String?             @db.Uuid
+  welcomeImage      InstitutionalAsset? @relation("SiteWelcomeImage", fields: [welcomeImageId], references: [id], onDelete: Restrict)
+  version           Int                 @default(1)
+  updatedById       String?
+  updatedBy         User?               @relation("SiteEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @db.Timestamptz(3)
+}
+
+model InstitutionalAsset {
+  id               String         @id @db.Uuid
+  slot             String
+  contentType      String
+  bytes            Int
+  width            Int
+  height           Int
+  uploadedById     String?
+  uploadedBy       User?          @relation("AssetUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  publishedAt      DateTime?      @db.Timestamptz(3)
+  logos            SiteSettings[] @relation("SiteLogo")
+  favicons         SiteSettings[] @relation("SiteFavicon")
+  loginBackgrounds SiteSettings[] @relation("SiteLoginBackground")
+  welcomeImages    SiteSettings[] @relation("SiteWelcomeImage")
+}
+
+model InstitutionVersion {
+  version      Int      @id
+  snapshot     Json
+  changed      String[]
+  operation    String
+  restoredFrom Int?
+  actorId      String?
+  actor        User?    @relation("InstitutionPublisher", fields: [actorId], references: [id], onDelete: SetNull)
+  actorName    String?
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 }
 
 model User {
@@ -35,6 +91,9 @@ model User {
   sessions       Session[]
   actions        AuditLog[] @relation("Actor")
   events         AuditLog[] @relation("Subject")
+  siteEdits      SiteSettings[] @relation("SiteEditor")
+  uploads        InstitutionalAsset[] @relation("AssetUploader")
+  brandVersions  InstitutionVersion[] @relation("InstitutionPublisher")
 }
 
 model Account {
