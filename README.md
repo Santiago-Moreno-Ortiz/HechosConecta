@@ -77,3 +77,7 @@ Abre **Administración → Personalización** con una sesión administrativa. El
 ## Biblioteca multimedia
 
 Abre **Administración → Multimedia** con una cuenta administrativa. La validación local requiere `ffprobe`, los binarios Poppler `pdfinfo` y `pdftoppm`, y `prlimit`. Guarda `media/library/` o la ruta `MEDIA_ASSET_DIR` entre reinicios. [Guía de administración](docs/MEDIA_MANAGEMENT.md)
+
+## Formación
+
+La administración de cursos está disponible en [/admin/formacion](http://127.0.0.1:3000/admin/formacion) y el catálogo privado en [/formacion](http://127.0.0.1:3000/formacion). Aplica las migraciones al actualizar una instalación existente. [Guía de formación](docs/TRAINING.md)

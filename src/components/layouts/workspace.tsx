@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
+import { BookOpen, ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
 import { ThemeSwitcher } from "../theme/switcher";
 import { Avatar } from "../ui/elements";
 import { AuthForm } from "../auth-form";
@@ -13,6 +13,7 @@ const adminLinks = [
   { url: "/admin", title: "Resumen", icon: LayoutDashboard },
   { url: "/admin/usuarios", title: "Usuarios", icon: UsersRound },
   { url: "/admin/multimedia", title: "Multimedia", icon: Film },
+  { url: "/admin/formacion", title: "Formación", icon: BookOpen },
   { url: "/admin/personalizacion", title: "Personalización", icon: Palette },
 ];
 
@@ -153,6 +154,7 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
                 <Link aria-current={path === "/inicio" ? "page" : undefined} href="/inicio">
                   <Home size={18} aria-hidden="true" /> Inicio
                 </Link>
+                <Link aria-current={path?.startsWith("/formacion") ? "page" : undefined} href="/formacion"><BookOpen size={18} aria-hidden="true" /> Formación</Link>
               </nav>
             </>
           )}

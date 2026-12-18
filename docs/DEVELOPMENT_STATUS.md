@@ -146,3 +146,23 @@ Quedan pendientes la prueba de capacidad para 40 usuarios simultáneos en infrae
 Se comparó el PNG local con el original de la Asociación Hechos y coincidieron byte a byte. Chrome verificó el isotipo a proporción 1:1, los colores azul marino y blanco, el favicon con la transparencia original y la ausencia de desbordamientos en las ocho rutas del recorrido, a seis anchuras y en ambos temas. Las pruebas confirmaron la prioridad del logotipo y del favicon publicados, y la recuperación del nombre y los recursos personalizados después del reinicio.
 
 Pasaron 52 pruebas unitarias, 48 escenarios de integración y 51 auditorías axe. También pasaron TypeScript, ESLint, el build de Webpack y `git diff --check`. La portada, el acceso, ambos archivos de identidad y las sondas de salud devolvieron 200 en el servidor local. La aprobación institucional de la variante monocromática sigue pendiente. [Sistema de diseño](DESIGN_SYSTEM.md)
+
+## Fase 7 · Formación
+
+En `feat/training-portal` se validó el esquema y Prisma informó de siete migraciones aplicadas y ninguna pendiente en desarrollo. En una base aislada se aplicaron las siete migraciones desde cero. Se añadieron la administración y el catálogo de cursos, categorías y lecciones, la vista previa, el reproductor existente, la autorización de recursos asociados a cursos publicados y la auditoría de operaciones. [Guía](TRAINING.md)
+
+Con Node 24 se ejecutaron TypeScript, ESLint, 52 pruebas unitarias, build de producción Webpack y la integración completa: 30 pruebas de base e identidad, 7 de personalización, 13 de multimedia y formación y una de persistencia tras reinicio. La integración incluye permisos, referencias multimedia, estados, orden y auditoría. Chrome comprobó las tres páginas nuevas a 375 y 1440 píxeles en claro y oscuro, con 12 auditorías axe sin incidencias ni desbordamiento horizontal. `npm audit` informó cero vulnerabilidades. Las capturas de prueba se guardaron en un directorio temporal con datos ficticios.
+
+El propietario facilitó posteriormente los criterios de aceptación; se conservan en [Fase 7: aceptación](FASE_7_ACEPTACION.md). La revisión automatizada de accesibilidad no sustituye una revisión con ayudas técnicas.
+
+En el servidor local con la compilación de producción, `/api/health` y `/api/ready` respondieron 200; `/formacion` y `/admin/formacion` redirigieron al acceso sin sesión (307), y `/api/admin/formacion` respondió 401.
+
+### Revisión final de aceptación
+
+El catálogo incorpora búsqueda por título o resumen, categoría, orden y paginación en servidor. La publicación rechaza cursos sin lecciones o con lecciones sin vídeo ni PDF. La [matriz de los 45 criterios](FASE_7_ACEPTACION.md) enlaza cada resultado con su prueba; incluye comprobaciones de GET, HEAD y Range, bloqueo de cuentas inactivas o con contraseña temporal, recursos ajenos, cambios de estado, concurrencia y persistencia tras reinicio. Las pruebas trabajaron con cuentas, base y almacenamiento aislados.
+
+En la ejecución final pasaron 52 unitarias y 55 de integración (30 de identidad y base, 7 institucionales, 17 de multimedia y formación y una de reinicio), incluidas 63 auditorías axe automatizadas: 39 de identidad, 7 institucionales, 5 de multimedia y 12 de formación. Prisma validó el esquema y confirmó siete migraciones aplicadas y ninguna pendiente. TypeScript, ESLint, build Webpack, `git diff --check` y `npm audit` (cero vulnerabilidades) finalizaron correctamente. Las capturas se guardaron fuera del repositorio en `/tmp/hechos-fase7-aceptacion`.
+
+La traza del aviso de `pg` apuntó a consultas anidadas de Prisma en transacciones interactivas. La lectura de recursos y la validación de publicación se dividieron en consultas secuenciales. La ejecución final con `NODE_OPTIONS=--trace-deprecation` no mostró el aviso. Una prueba institucional también presentó un cierre intermitente de socket al reutilizar conexiones tras ejecutar Chrome mediante `spawnSync`; su cliente HTTP de pruebas utiliza ahora conexiones independientes y la ejecución final pasó.
+
+El servidor local de producción quedó en `127.0.0.1:3000`: `/login`, `/api/health` y `/api/ready` respondieron 200; los dos portales de formación redirigieron sin sesión y la API administrativa respondió 401. No se modificó la configuración institucional publicada de desarrollo.

@@ -1,0 +1,13 @@
+.training-admin { display: grid; gap: 1.5rem; }
+.training-form { display: grid; gap: 1rem; max-width: 48rem; }
+.training-form label { display: grid; gap: .3rem; }
+.training-form fieldset label { display: block; }
+.training-form input:not([type=checkbox]), .training-form textarea, .training-form select { width: 100%; }
+.training-form textarea { min-height: 6rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.training-form label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; }
+.training-course > * + * { margin-block-start: 1rem; }
+.training-course nav ol, .training-course ul { padding-inline-start: 1.5rem; }
+.training-course article > * + * { margin-block-start: 1rem; }
+.training-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.training-cover { width: 100%; max-height: 14rem; object-fit: cover; }
+.training-filters { margin-block: 1.5rem; }

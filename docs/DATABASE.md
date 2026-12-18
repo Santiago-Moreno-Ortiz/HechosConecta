@@ -37,3 +37,7 @@ La migración `202612170001_institutional_customization` amplía `SiteSettings` 
 ## Multimedia
 
 `202612180001_media_management` incorpora `MediaResource` y `MediaTrack`, con relaciones a portada, pistas y administrador. El UUID se usa como referencia del almacenamiento. Una reserva temporal protege las cargas; PostgreSQL conserva únicamente los metadatos. Los recursos permanecen privados y el archivado preserva filas y archivos. [Modelo y almacenamiento](MEDIA_MANAGEMENT.md)
+
+## Formación
+
+La migración incremental `202612190001_training` añade categorías, cursos, lecciones ordenadas y relaciones con documentos multimedia. Las claves foráneas restringen la eliminación de recursos referenciados. Los cambios administrativos de formación registran eventos en `AuditLog`; el historial individual de progreso queda fuera de esta fase. [Guía](TRAINING.md)

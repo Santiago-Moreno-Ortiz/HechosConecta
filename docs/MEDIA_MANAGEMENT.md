@@ -57,7 +57,7 @@ El reproductor local usa vídeo HTML5 con controles nativos, portada, subtítulo
 | Reproducir, leer metadatos HTTP o abrir imagen | GET / HEAD `/api/media/{id}` |
 | Primera página de PDF | GET `/api/media/{id}?preview=1` |
 
-La sesión, contraseña personal y rol ADMIN se verifican antes de servir archivos y metadatos. El acceso de participantes queda por conectar a cursos publicados en la Fase 7. Los recursos institucionales de la Fase 5 mantienen su política. Las mutaciones validan origen y cuotas. Los archivos se sirven con un MIME fijo y `nosniff`. Los PDFs originales se descargan como adjuntos.
+La sesión, contraseña personal y rol ADMIN se verifican antes de servir archivos y metadatos. El acceso de participantes se limita a recursos asociados a cursos publicados; consulta la [guía de formación](TRAINING.md). Los recursos institucionales de la Fase 5 mantienen su política. Las mutaciones validan origen y cuotas. Los archivos se sirven con un MIME fijo y `nosniff`. Los PDFs originales se descargan como adjuntos.
 
 La entrega local soporta 200 y rangos simples con 206 y `Content-Range`. Admite rangos cerrados, de final abierto y de sufijo, y responde 416 con `bytes */tamaño` si el intervalo es inválido o múltiple. Cada flujo usa bloques de lectura de 64 KiB y cierra su descriptor al finalizar o desconectarse. Esta ruta usa Pages API para conservar `Content-Length` en las respuestas transmitidas. Con un proxy inverso, comprueba que permita el tamaño de carga configurado, transmita las solicitudes sin almacenarlas enteras y preserve los encabezados de rango. [HTTP Range](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests) · [Next.js API Routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes)
 

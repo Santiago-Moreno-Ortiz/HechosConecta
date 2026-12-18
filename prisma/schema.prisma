@@ -95,6 +95,7 @@ model User {
   uploads        InstitutionalAsset[] @relation("AssetUploader")
   brandVersions  InstitutionVersion[] @relation("InstitutionPublisher")
   media          MediaResource[] @relation("MediaActor")
+  courses        Course[] @relation("CourseActor")
 }
 
 model Account {
@@ -218,6 +219,9 @@ model MediaResource {
   createdAt   DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
   archivedAt  DateTime?      @db.Timestamptz(3)
+  courseCovers Course[] @relation("CourseCover")
+  lessonVideos Lesson[] @relation("LessonVideo")
+  lessonDocuments LessonDocument[]
 
   @@index([status, leaseUntil])
   @@index([kind, origin, status])
@@ -238,4 +242,74 @@ model MediaTrack {
 
   @@id([videoId, language])
   @@index([resourceId])
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model CourseCategory {
+  id          String   @id @db.Uuid
+  name        String
+  normalizedName String @unique
+  slug        String   @unique
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  courses     Course[]
+}
+
+model Course {
+  id          String @id @db.Uuid
+  title       String
+  slug        String @unique
+  summary     String
+  description String
+  objectives  String[]
+  status      CourseStatus @default(DRAFT)
+  version     Int @default(1)
+  categoryId  String? @db.Uuid
+  category    CourseCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  coverId     String? @db.Uuid
+  cover       MediaResource? @relation("CourseCover", fields: [coverId], references: [id], onDelete: Restrict)
+  actorId     String?
+  actor       User? @relation("CourseActor", fields: [actorId], references: [id], onDelete: SetNull)
+  lessons     Lesson[]
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  publishedAt DateTime? @db.Timestamptz(3)
+  archivedAt  DateTime? @db.Timestamptz(3)
+
+  @@index([status, publishedAt, id])
+  @@index([categoryId, status])
+}
+
+model Lesson {
+  id          String @id @db.Uuid
+  courseId    String @db.Uuid
+  course      Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  title       String
+  description String?
+  position    Int
+  videoId     String? @db.Uuid
+  video       MediaResource? @relation("LessonVideo", fields: [videoId], references: [id], onDelete: Restrict)
+  documents   LessonDocument[]
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([courseId, position])
+  @@index([videoId])
+}
+
+model LessonDocument {
+  lessonId String @db.Uuid
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  mediaId  String @db.Uuid
+  media    MediaResource @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([lessonId, mediaId])
+  @@index([mediaId])
 }
