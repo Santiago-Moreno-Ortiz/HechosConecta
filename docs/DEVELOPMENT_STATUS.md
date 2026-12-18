@@ -125,3 +125,24 @@ Rama `feat/institutional-customization` sobre `d5f6acb`, que contiene las fases 
 | Servicio local | El acceso devolvió HTTP 200. El editor redirigió al login y la API administrativa devolvió 401 sin sesión. Salud y disponibilidad devolvieron HTTP 200. `git diff --check` correcto. |
 
 Quedan pendientes la identidad oficial, la evaluación manual con lectores de pantalla y la política de retención de archivos. Las referencias retiradas se conservan para restaurar versiones. [Guía y arquitectura de personalización](INSTITUTIONAL_CUSTOMIZATION.md)
+
+## Fase 6 · Biblioteca multimedia
+
+Rama `feat/media-management` basada en `e0f7593`, que incluye la personalización institucional y las fases anteriores. La línea base pasó 35 pruebas unitarias, 37 de integración y 46 auditorías axe. La rama había partido de `main` y se ajustó al commit de la Fase 5 antes de implementar.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Dependencias y compilación | Instalación limpia con Node 24 y auditoría npm sin avisos. Prisma validado y generado. TypeScript estricto, ESLint sin advertencias y compilación de producción mediante Webpack correctos. La validación reutiliza Sharp y los binarios del equipo, sin nuevas dependencias npm. |
+| Migración en desarrollo | `202612180001_media_management` aplicada. Seis migraciones y cero pendientes. Coincidieron las huellas de usuarios, cuentas, sesiones, auditoría, configuración institucional, imágenes e historial. |
+| Unitarias e integración | 52 unitarias y 48 escenarios de integración, incluidos 17 casos unitarios y 11 escenarios nuevos. Se comprobaron formatos, autorización, concurrencia de cargas, archivo parcial, auditoría, descarga y persistencia después de repetir el seed y reiniciar Next.js. |
+| Transmisión local | Se verificaron 200, 206 y 416, tamaño y contenido de los rangos y continuidad del servicio tras desconectar un cliente. Ocho rangos simultáneos entregaron 512 KiB en 70 ms. Una medición adicional entregó 2 MiB en 126 ms, con RSS del proceso de Next.js de 192 364 KiB al comienzo y 196 192 KiB en el máximo observado. Las mediciones son locales con MP4 sintéticos. |
+| Navegador y accesibilidad | 51 auditorías axe sin incidencias, cinco nuevas. Chrome verificó progreso de carga, error, teclado y foco, edición, reproducción y subtítulos. La lista y la cuadrícula se comprobaron a 320, 375, 768, 1024, 1440 y 1920 px. Se revisaron siete capturas nuevas con datos ficticios. [Capturas](screenshots) |
+| Servicio local | En el build de producción, login y ambas sondas devolvieron 200. `/admin/multimedia` redirigió al login sin sesión y las dos API multimedia devolvieron 401 sin sesión. |
+
+Quedan pendientes la prueba de capacidad para 40 usuarios simultáneos en infraestructura representativa, la evaluación manual con lectores de pantalla y la autorización institucional de YouTube y Vimeo. El almacenamiento externo queda preparado mediante una interfaz. La integración de permisos de participantes corresponde a los cursos. [Guía de la biblioteca multimedia](MEDIA_MANAGEMENT.md)
+
+## Actualización de identidad visual
+
+Se comparó el PNG local con el original de la Asociación Hechos y coincidieron byte a byte. Chrome verificó el isotipo a proporción 1:1, los colores azul marino y blanco, el favicon con la transparencia original y la ausencia de desbordamientos en las ocho rutas del recorrido, a seis anchuras y en ambos temas. Las pruebas confirmaron la prioridad del logotipo y del favicon publicados, y la recuperación del nombre y los recursos personalizados después del reinicio.
+
+Pasaron 52 pruebas unitarias, 48 escenarios de integración y 51 auditorías axe. También pasaron TypeScript, ESLint, el build de Webpack y `git diff --check`. La portada, el acceso, ambos archivos de identidad y las sondas de salud devolvieron 200 en el servidor local. La aprobación institucional de la variante monocromática sigue pendiente. [Sistema de diseño](DESIGN_SYSTEM.md)

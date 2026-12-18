@@ -6,7 +6,7 @@ import { Check, ImagePlus, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { BrandName, InstitutionalFooter } from "@/components/institutional-identity";
-import { institutionAttribution } from "@/modules/settings/defaults";
+import { defaultFavicon, institutionAttribution } from "@/modules/settings/defaults";
 import { Button, EmptyState, PageHeader } from "@/components/ui/elements";
 import {
   assetLabels, colorIssues, defaultInstitution, institutionSchema, palette, publicAsset,
@@ -304,8 +304,8 @@ export function SettingsEditor({ initial, history }: { initial: Published; histo
             <Fields title="Identidad institucional">
               {editText("platformName", 100, { required: true })}
               {editText("slogan", 140)}
-              {editImage("logoId", "PNG, JPEG o WebP. Hasta 2 MB.")}
-              {editImage("faviconId", "Icono de la pestaña. PNG, JPEG o WebP. Hasta 2 MB.")}
+              {editImage("logoId", "PNG, JPEG o WebP. Hasta 2 MB. Si no subes un logotipo, se muestra el isotipo predeterminado.")}
+              {editImage("faviconId", "Icono de la pestaña. PNG, JPEG o WebP. Hasta 2 MB. Si no subes uno, se usa el icono predeterminado.")}
             </Fields>
             <Fields title="Apariencia">
               <p>El selector visual y el código editan el mismo color. Revisa el contraste en claro y oscuro.</p>
@@ -350,7 +350,7 @@ export function SettingsEditor({ initial, history }: { initial: Published; histo
           <div className="institution-preview" role="region" aria-label="Muestra de la interfaz" tabIndex={0} data-theme={theme} data-viewport={viewport} style={palette(previewColors) as CSSProperties}>
             <div className="preview-brand">
               <BrandName name={draft.platformName || defaultInstitution.platformName} logo={assetSource(draft.logoId)} />
-              {draft.faviconId && <Image src={assetSource(draft.faviconId)!} alt="Icono de pestaña" width={24} height={24} unoptimized />}
+              <Image src={assetSource(draft.faviconId) ?? defaultFavicon} alt="Icono de pestaña" width={24} height={24} unoptimized />
             </div>
             <div className="preview-welcome">
               {draft.loginBackgroundId && <Image src={assetSource(draft.loginBackgroundId)!} alt="Fondo del login" width={500} height={190} unoptimized />}

@@ -185,6 +185,16 @@ async function testPage(page, path, slug, capture = false, waitForRows = false) 
       await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         slug + " desborda a " + width + " en " + theme);
+      const identity = page.locator(".brand-name:visible").first();
+      assert.equal(await identity.locator(".brand-title").textContent(), "Hechos Conecta");
+      const rendered = await identity.evaluate(element => {
+        const symbol = element.querySelector(".brand-symbol-default");
+        const { width, height } = symbol.getBoundingClientRect();
+        return { square: width === height && width > 0, paint: getComputedStyle(symbol).backgroundColor,
+          text: getComputedStyle(element).color, hasMask: getComputedStyle(symbol).maskImage.endsWith('/identidad/isotipo-hechos.png")') };
+      });
+      const ink = theme === "dark" ? "rgb(255, 255, 255)" : "rgb(20, 32, 51)";
+      assert.deepEqual(rendered, { square: true, paint: ink, text: ink, hasMask: true }, `${slug} ${width} ${theme}`);
       if (width !== 375 && width !== 1440) continue;
       await audit(page, `${slug} ${width} ${theme}`);
       if (capture) {
@@ -197,6 +207,31 @@ async function testPage(page, path, slug, capture = false, waitForRows = false) 
     await assertTheme(page, theme);
     if (waitForRows) await page.locator("tbody tr").nth(19).waitFor();
   }
+}
+
+async function checkFavicon(page, colorScheme) {
+  const { paint, matchesAlpha } = await page.evaluate(async () => {
+    const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+    const original = document.querySelector('link[rel="icon"][type="image/png"]');
+    async function pixels(source) {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 192;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      return context.getImageData(0, 0, 192, 192).data;
+    }
+    const [monochrome, source] = await Promise.all([pixels(icon.href), pixels(original.href)]);
+    const opaque = monochrome.findIndex((value, index) => index % 4 === 3 && value === 255);
+    return {
+      paint: [...monochrome.slice(opaque - 3, opaque)],
+      matchesAlpha: monochrome.every((value, index) => index % 4 !== 3 || value === source[index]),
+    };
+  });
+  assert.deepEqual(paint, colorScheme === "dark" ? [255, 255, 255] : [20, 32, 51]);
+  assert.equal(matchesAlpha, true);
 }
 
 async function assertCopiedPassword(page, credentials) {
@@ -288,6 +323,7 @@ try {
     await guest.emulateMedia({ colorScheme });
     const expected = colorScheme === "dark" ? "rgb(15, 23, 42)" : "rgb(248, 250, 252)";
     await guest.waitForFunction(color => getComputedStyle(document.body).backgroundColor === color, expected);
+    await checkFavicon(guest, colorScheme);
   }
   await guest.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await guest.getByRole("button", { name: "Entrar" }).evaluate(el => getComputedStyle(el).transitionDuration), "0s");

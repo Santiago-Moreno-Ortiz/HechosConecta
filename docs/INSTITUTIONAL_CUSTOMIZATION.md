@@ -5,7 +5,7 @@
 1. Abre **Administración → Personalización**. La versión publicada se indica en la parte superior.
 2. Edita el nombre, el eslogan, los textos, el contacto y los enlaces. Deja vacíos los datos pendientes de confirmación por la asociación.
 3. Selecciona los colores con las muestras visuales o introduce un código hexadecimal. Revisa las advertencias de contraste y compara **Claro** y **Oscuro** en la vista previa.
-4. Selecciona las imágenes desde tu dispositivo. La vista previa carga copias privadas. **Quitar** retira la imagen del borrador y la publicación confirma la retirada de la página.
+4. Selecciona las imágenes desde tu dispositivo. La vista previa carga copias privadas. **Quitar** retira la imagen del borrador. Al publicar, el logotipo y el favicon vuelven a sus variantes predeterminadas si se retiró su personalización.
 5. Pulsa **Publicar cambios** y confirma. Las nuevas cargas muestran la versión publicada. **Descartar cambios** recupera la última versión conocida por el editor.
 6. Para recuperar una versión, elige **Restaurar versión** en el historial. **Restaurar valores predeterminados** recupera los textos y la paleta provisionales. Ambas acciones publican otra versión y mantienen el historial.
 7. Si otra persona publicó mientras editabas, el servidor te pedirá cargar la versión reciente. Al cargarla, se reemplaza el borrador que tenías abierto.

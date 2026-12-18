@@ -9,7 +9,7 @@ El horizonte de la primera versión es de unos 12 días. Cada fase requiere vali
 | 3. Gestión administrativa de usuarios | Panel protegido, altas y ciclo de vida de participantes, consulta paginada, auditoría e intercambio CSV. |
 | 4. Sistema de diseño y experiencia de usuario | Tokens, temas persistentes, layouts, renovación visual y pruebas de accesibilidad y navegador. |
 | 5. Personalización institucional | Edición persistente, vista previa, recursos de imagen, publicación, historial y restauración. |
-| 6. Multimedia | Biblioteca, carga directa privada y reproducción segura mediante almacenamiento sustituible y proveedores autorizados. |
+| 6. Multimedia | Biblioteca, carga privada, reproducción por rangos, subtítulos y proveedores autorizados. |
 | 7. Formación | Administración y consulta de cursos y contenidos ordenados. |
 | 8. Cuestionarios | Editor de preguntas, evaluación reproducible y vínculo al contenido. |
 | 9. Progreso e historial | Reanudación de vídeos y consulta individual autorizada de cursos, respuestas y resultados. |

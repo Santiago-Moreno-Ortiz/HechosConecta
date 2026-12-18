@@ -1,5 +1,6 @@
 import { mkdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { resolve } from "node:path";
+import { privateStorageDirectory } from "../../lib/private-storage-directory";
 import { assetId } from "./institution";
 
 export interface InstitutionalStorage {
@@ -29,11 +30,5 @@ export function localStorage(directory: string): InstitutionalStorage {
 }
 
 export function institutionalStorage() {
-  const directory = resolve(process.env.INSTITUTION_ASSET_DIR ?? "media/institution");
-  const withinProject = relative(process.cwd(), directory);
-  const outside = isAbsolute(withinProject) || withinProject === ".." || withinProject.startsWith(".." + sep);
-  if (!outside && withinProject !== "media" && !withinProject.startsWith("media" + sep)) {
-    throw new Error("Usa media/ o una carpeta externa para las imágenes institucionales.");
-  }
-  return localStorage(directory);
+  return localStorage(privateStorageDirectory(process.env.INSTITUTION_ASSET_DIR ?? "media/institution"));
 }

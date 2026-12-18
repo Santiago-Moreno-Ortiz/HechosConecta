@@ -22,3 +22,7 @@ Las escrituras de gestión requieren el origen configurado y rol administrativo 
 ## Recursos institucionales
 
 La API administrativa verifica sesión, rol, origen y límites de carga antes de aceptar imágenes. Los IDs se validan como UUID y las imágenes se verifican y recodifican con tamaños de entrada y salida acotados. Las rutas privadas verifican la titularidad del borrador. Las rutas públicas comprueban referencias vigentes y fijan el tipo de contenido. Publicación, historial y auditoría usan la misma transacción. Los enlaces permiten solo HTTP y HTTPS y los tokens reciben hexadecimales de seis dígitos. [Controles de personalización](INSTITUTIONAL_CUSTOMIZATION.md)
+
+## Biblioteca privada
+
+Las mutaciones de la biblioteca comprueban rol, sesión, origen y cuotas. La entrega verifica autorización antes de resolver el UUID de almacenamiento o contestar con metadatos de rangos. Los archivos subidos se validan con límites de espacio, CPU, tiempo y tamaño. Las plantillas de proveedores externos se construyen a partir de identificadores permitidos sin realizar peticiones del servidor a URLs proporcionadas. [Controles de multimedia](MEDIA_MANAGEMENT.md)

@@ -2,7 +2,7 @@
 
 ## Dirección visual
 
-Hechos Conecta usa una identidad provisional para la Asociación Hechos de Burgos. La tipografía Georgia se reserva para los títulos principales y la marca tipográfica. La interfaz usa la familia de sistema para textos, formularios y tablas. Ambas funcionan con las fuentes del dispositivo. La composición de acceso reserva el encabezado para una futura marca institucional y combina el formulario con una superficie editorial de arcos decorativos en CSS. En móvil, el formulario se sitúa primero. Los iconos de controles con etiqueta son decorativos para el lector de pantalla.
+Hechos Conecta presenta el isotipo de la Asociación Hechos de Burgos junto al nombre publicado. La identidad usa tipografía de sistema seminegrita. Los títulos editoriales conservan Georgia y la interfaz usa la familia de sistema para textos, formularios y tablas. La composición de acceso combina la marca y el formulario con una superficie editorial de arcos decorativos en CSS. En móvil, el formulario se sitúa antes de la bienvenida. Los iconos de controles con etiqueta son decorativos para el lector de pantalla.
 
 | Base provisional | Color |
 | --- | --- |
@@ -19,7 +19,7 @@ Define los cambios visuales globales en [tokens.css](../src/app/tokens.css). Los
 | Función | Tokens |
 | --- | --- |
 | Superficies | `--bg`, `--surface`, `--inset`, `--hero`, `--overlay` |
-| Texto y límites | `--text`, `--muted`, `--border`, `--control-border`, `--on-hero` |
+| Texto y límites | `--text`, `--muted`, `--border`, `--control-border`, `--on-hero`, `--identity-ink` |
 | Acciones y estados | `--action`, `--on-action`, `--action-hover`, `--hover`, `--success`, `--warning`, `--error`, `--error-surface` |
 | Tipografía | `--font`, `--display`, `--sm`, `--body`, `--headline` |
 | Ritmo y forma | `--space-1` a `--space-6` (4, 8, 12, 16, 24 y 32 px con tamaño base de 16 px), `--pad`, `--target`, `--radius`, `--radius-panel` |
@@ -58,3 +58,9 @@ Ejecuta `HECHOS_VISUAL_TEST=1 npm run test:integration` tras compilar y arrancar
 ## Integración institucional
 
 `SiteSettings` aporta la identidad publicada a la portada, layouts, metadatos, favicon y pie de página. El contrato define campos para los futuros portales. El editor usa los mismos tokens y una vista previa aislada con tamaño y modo de color seleccionables. Los roles semánticos de foco, error y estado permanecen definidos en el CSS. [Personalización institucional](INSTITUTIONAL_CUSTOMIZATION.md)
+
+La [identidad reutilizable](../src/components/institutional-identity.tsx) coloca el símbolo encima del nombre en portada, pantallas de acceso, encabezado amplio del participante y sidebar. Las barras estrechas usan una composición horizontal y el sidebar contraído muestra el símbolo con el nombre accesible. El nombre sigue siendo texto de `SiteSettings`.
+
+El [PNG oficial](../public/identidad/isotipo-hechos.png) se conserva localmente con sus dimensiones de 192 × 192 px y su transparencia original. CSS usa su canal alfa como máscara y pinta símbolo y nombre con `--identity-ink`, azul marino `#142033` en claro y blanco en oscuro. El [favicon SVG](../public/identidad/favicon-hechos.svg) incorpora el mismo PNG como máscara y usa la preferencia de color del navegador. El PNG sirve también como respaldo para navegadores que no admiten favicon SVG. [Recurso original de la Asociación Hechos](https://hechos.eu/wp-content/uploads/2023/03/cropped-isotipo_hechos-192x192.png)
+
+El logotipo y el favicon publicados desde **Personalización** tienen prioridad en sus respectivos campos. Los archivos personalizados conservan sus colores. Quitar una personalización y publicar vuelve a mostrar el recurso predeterminado de ese campo. La variante monocromática está aprobada para el proyecto y queda pendiente de aprobación institucional por parte de la Asociación Hechos.

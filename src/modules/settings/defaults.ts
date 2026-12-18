@@ -6,3 +6,4 @@ export const initialSettings = {
 } as const;
 
 export const institutionAttribution = "Asociación Hechos · Burgos";
+export const defaultFavicon = "/identidad/favicon-hechos.svg";

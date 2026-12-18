@@ -94,6 +94,7 @@ model User {
   siteEdits      SiteSettings[] @relation("SiteEditor")
   uploads        InstitutionalAsset[] @relation("AssetUploader")
   brandVersions  InstitutionVersion[] @relation("InstitutionPublisher")
+  media          MediaResource[] @relation("MediaActor")
 }
 
 model Account {
@@ -161,4 +162,80 @@ model AuditLog {
 
   @@index([subjectId, createdAt])
   @@index([createdAt])
+}
+
+enum MediaKind {
+  VIDEO
+  IMAGE
+  PDF
+  SUBTITLE
+}
+
+enum MediaOrigin {
+  LOCAL
+  EXTERNAL
+}
+
+enum MediaProvider {
+  YOUTUBE
+  VIMEO
+}
+
+enum MediaStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+  ARCHIVED
+}
+
+model MediaResource {
+  id          String         @id @db.Uuid
+  title       String
+  description String?
+  kind        MediaKind
+  origin      MediaOrigin
+  provider    MediaProvider?
+  externalId  String?
+  mime        String?
+  bytes       Int?
+  previewBytes Int?
+  durationMs  Int?
+  width       Int?
+  height      Int?
+  pages       Int?
+  status      MediaStatus
+  coverId     String?        @db.Uuid
+  cover       MediaResource? @relation("MediaCover", fields: [coverId], references: [id], onDelete: Restrict)
+  covered     MediaResource[] @relation("MediaCover")
+  tracks      MediaTrack[]   @relation("MediaVideo")
+  trackUses   MediaTrack[]   @relation("MediaCaption")
+  actorId     String?
+  actor       User?          @relation("MediaActor", fields: [actorId], references: [id], onDelete: SetNull)
+  reservedBytes Int?
+  leaseUntil  DateTime?      @db.Timestamptz(3)
+  failure     String?
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
+  archivedAt  DateTime?      @db.Timestamptz(3)
+
+  @@index([status, leaseUntil])
+  @@index([kind, origin, status])
+  @@index([createdAt, id])
+  @@index([title, id])
+  @@index([bytes, id])
+  @@index([coverId])
+}
+
+model MediaTrack {
+  videoId    String        @db.Uuid
+  video      MediaResource @relation("MediaVideo", fields: [videoId], references: [id], onDelete: Restrict)
+  resourceId String        @db.Uuid
+  resource   MediaResource @relation("MediaCaption", fields: [resourceId], references: [id], onDelete: Restrict)
+  language   String
+  label      String
+  isDefault  Boolean       @default(false)
+
+  @@id([videoId, language])
+  @@index([resourceId])
 }

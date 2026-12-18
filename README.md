@@ -61,6 +61,7 @@ Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal pr
 - [Seguridad y protección de datos](docs/SECURITY.md)
 - [Fases y entregables](docs/ROADMAP.md)
 - [Resultados comprobados y pendientes](docs/DEVELOPMENT_STATUS.md)
+- [Guía de biblioteca multimedia](docs/MEDIA_MANAGEMENT.md)
 - [Guía de personalización institucional](docs/INSTITUTIONAL_CUSTOMIZATION.md)
 - [Sistema de diseño y temas](docs/DESIGN_SYSTEM.md)
 - [Instrucciones de colaboración](AGENTS.md)
@@ -72,3 +73,7 @@ Con una sesión ADMIN, abre **Administración → Gestión de usuarios** en [/ad
 ## Personalización institucional
 
 Abre **Administración → Personalización** con una sesión administrativa. El editor permite revisar los cambios en una vista previa antes de publicarlos y recuperar versiones del historial. La primera actualización a esta fase requiere `npm run db:migrate`. Mantén el directorio `media/institution/` o la ruta definida en `INSTITUTION_ASSET_DIR` entre reinicios y en las copias de seguridad. [Guía de uso](docs/INSTITUTIONAL_CUSTOMIZATION.md)
+
+## Biblioteca multimedia
+
+Abre **Administración → Multimedia** con una cuenta administrativa. La validación local requiere `ffprobe`, los binarios Poppler `pdfinfo` y `pdftoppm`, y `prlimit`. Guarda `media/library/` o la ruta `MEDIA_ASSET_DIR` entre reinicios. [Guía de administración](docs/MEDIA_MANAGEMENT.md)

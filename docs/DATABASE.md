@@ -33,3 +33,7 @@ La migración incremental `202612160002_theme` añade a `User` una columna `them
 ## Identidad institucional
 
 La migración `202612170001_institutional_customization` amplía `SiteSettings` con columnas tipadas, referencias a `InstitutionalAsset`, versión y editor, conservando la restricción de identificador 1. `InstitutionVersion` conserva una instantánea validada y los campos afectados de cada publicación. Las referencias de versiones anteriores se mantienen disponibles en el almacenamiento. Los campos JSON de enlaces e instantáneas siguen el contrato de aplicación. [Campos y almacenamiento](INSTITUTIONAL_CUSTOMIZATION.md)
+
+## Multimedia
+
+`202612180001_media_management` incorpora `MediaResource` y `MediaTrack`, con relaciones a portada, pistas y administrador. El UUID se usa como referencia del almacenamiento. Una reserva temporal protege las cargas; PostgreSQL conserva únicamente los metadatos. Los recursos permanecen privados y el archivado preserva filas y archivos. [Modelo y almacenamiento](MEDIA_MANAGEMENT.md)

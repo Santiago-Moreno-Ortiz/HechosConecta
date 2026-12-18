@@ -99,7 +99,7 @@ try {
   ]) {
     await admin.getByLabel(label).setInputFiles({ name: "muestra-ficticia.png", mimeType: "image/png", buffer: image });
     const thumb = admin.getByRole("img", { name: imageName });
-    await thumb.waitFor();
+    await thumb.scrollIntoViewIfNeeded();
     await thumb.evaluate(img => img.decode());
   }
   await preview.getByText("Bienvenida a la demostración").waitFor();

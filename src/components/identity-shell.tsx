@@ -6,13 +6,14 @@ import { ThemeSwitcher } from "@/components/theme/switcher";
 import { Arches } from "@/components/ui/elements";
 import { BrandName, InstitutionalFooter, WelcomeImage } from "@/components/institutional-identity";
 
-export async function IdentityShell({ children }: { children: ReactNode }) {
+export async function IdentityShell({ children, brandAsHeading = false }: { children: ReactNode; brandAsHeading?: boolean }) {
   const settings = await brand();
   const { platformName, slogan, welcomeTitle, welcomeText, logoId, loginBackgroundId } = settings;
+  const identity = <BrandName name={platformName} logo={publicAsset(logoId)} />;
   return (
     <div className="access-page">
-      <header className="masthead">
-        <BrandName name={platformName} logo={publicAsset(logoId)} />
+      <header className={`masthead${brandAsHeading ? " masthead-theme-only" : ""}`}>
+        {!brandAsHeading && identity}
         <ThemeSwitcher />
       </header>
       <main id="contenido" tabIndex={-1} className="access-layout">
@@ -25,7 +26,10 @@ export async function IdentityShell({ children }: { children: ReactNode }) {
           </div>
           {!loginBackgroundId && <Arches />}
         </div>
-        <section className="form-pane">{children}</section>
+        <section className="form-pane">
+          {brandAsHeading && <h1 className="page-brand">{identity}</h1>}
+          {children}
+        </section>
       </main>
       <InstitutionalFooter settings={settings} />
     </div>

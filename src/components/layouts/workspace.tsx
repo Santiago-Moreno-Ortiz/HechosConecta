@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
+import { ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
 import { ThemeSwitcher } from "../theme/switcher";
 import { Avatar } from "../ui/elements";
 import { AuthForm } from "../auth-form";
@@ -12,6 +12,7 @@ import { BrandName } from "../institutional-identity";
 const adminLinks = [
   { url: "/admin", title: "Resumen", icon: LayoutDashboard },
   { url: "/admin/usuarios", title: "Usuarios", icon: UsersRound },
+  { url: "/admin/multimedia", title: "Multimedia", icon: Film },
   { url: "/admin/personalizacion", title: "Personalización", icon: Palette },
 ];
 
@@ -106,7 +107,7 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
     <div className={`workspace ${admin ? "administrative" : "participant"}${compact ? " compact" : ""}`}>
       {admin && (
         <aside className="rail">
-          <Link href="/admin"><BrandName name={platform} logo={logo} /></Link>
+          <Link href="/admin" className="rail-brand"><BrandName name={platform} logo={logo} /></Link>
           {navigation("secciones")}
           <button
             type="button"
@@ -125,7 +126,7 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
         <header className="toolbar">
           {admin ? (
             <>
-              <Link href="/admin" className="mobile-brand"><BrandName name={platform} logo={logo} /></Link>
+              <Link href="/admin" className="mobile-brand"><BrandName name={platform} logo={logo} inline /></Link>
               <button
                 type="button"
                 className="icon-button mobile-nav"
@@ -147,7 +148,7 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
             </>
           ) : (
             <>
-              <Link href="/inicio"><BrandName name={platform} logo={logo} /></Link>
+              <Link href="/inicio" className="participant-brand"><BrandName name={platform} logo={logo} /></Link>
               <nav className="participant-nav" aria-label="Secciones del participante">
                 <Link aria-current={path === "/inicio" ? "page" : undefined} href="/inicio">
                   <Home size={18} aria-hidden="true" /> Inicio
@@ -164,7 +165,7 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
       {admin && (
         <dialog ref={drawer} className="drawer" aria-label="Navegación administrativa">
           <header>
-            <BrandName name={platform} logo={logo} />
+            <div className="drawer-brand"><BrandName name={platform} logo={logo} inline /></div>
             <button type="button" className="icon-button" aria-label="Cerrar navegación" onClick={() => drawer.current?.close()}>
               <X size={20} aria-hidden="true" />
             </button>

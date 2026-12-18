@@ -7,6 +7,7 @@
   --surface: light-dark(#fff, #18283a);
   --inset: light-dark(#edf3f6, #203449);
   --text: light-dark(#142d40, #edf5fa);
+  --identity-ink: light-dark(#142033, #fff);
   --muted: light-dark(#516577, #bac8d4);
   --border: light-dark(#cedae1, #4a5f71);
   --control-border: light-dark(#708798, #829bad);

@@ -26,7 +26,9 @@ const origin = "http://127.0.0.1:" + port;
 const env = { ...process.env, DATABASE_URL: source.href, AUTH_TEST_DB: name, BETTER_AUTH_URL: origin,
   BETTER_AUTH_SECRET: randomBytes(48).toString("base64url"), SMTP_HOST: "127.0.0.1", SMTP_PORT: "1025",
   SMTP_FROM: "pruebas@hechos.test", TEMP_PASSWORD_HOURS: "24",
-  INSTITUTION_ASSET_DIR: await mkdtemp(join(tmpdir(), "hechos-institution-test-")) };
+  INSTITUTION_ASSET_DIR: await mkdtemp(join(tmpdir(), "hechos-institution-test-")),
+  MEDIA_ASSET_DIR: await mkdtemp(join(tmpdir(), "hechos-media-test-")), MEDIA_VIDEO_MAX_MIB: "4",
+  MEDIA_IMAGE_MAX_MIB: "10", MEDIA_PDF_MAX_MIB: "20", MEDIA_VTT_MAX_MIB: "1", MEDIA_LIBRARY_MAX_MIB: "10240" };
 function run(binary: string, args: string[]) {
   const result = spawnSync("node_modules/.bin/" + binary, args, { env, stdio: "inherit" });
   if (result.status !== 0) throw new Error("Falló " + binary);
@@ -58,6 +60,7 @@ let server = await startServer();
 try {
   run("vitest", ["run", "tests/database.test.ts", "tests/identity.test.ts", "--reporter=verbose"]);
   run("vitest", ["run", "tests/institution.integration.test.ts", "--reporter=verbose"]);
+  run("vitest", ["run", "tests/media.integration.test.ts", "--reporter=verbose"]);
   const body = await (await fetch(origin + "/login")).text();
   const logo = /<img[^>]+src="(\/api\/institution\/assets\/[^"]+)"/.exec(body)?.[1];
   if (!body.includes("Portal de prueba tras reiniciar") || !logo) throw new Error("No se publicó la configuración de prueba.");
@@ -72,6 +75,7 @@ try {
     throw new Error("La configuración publicada o la imagen se perdió al repetir el seed y reiniciar.");
   }
   console.log("Persistencia institucional verificada después de repetir el seed y reiniciar Next.js.");
+  run("vitest", ["run", "tests/media-restart.integration.test.ts", "--reporter=verbose"]);
 } finally {
   await stopServer(server);
 }

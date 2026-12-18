@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getSessionCookie } from "better-auth/cookies";
 import { getCurrentUser } from "@/modules/auth/access";
 import { canonicalLocalUrl, localNavigationHeader } from "@/modules/auth/config";
-import { initialSettings } from "@/modules/settings/defaults";
+import { defaultFavicon, initialSettings } from "@/modules/settings/defaults";
 import { brand } from "@/modules/settings/brand";
 import { palette, publicAsset } from "@/modules/settings/institution";
 import { Appearance } from "@/components/theme/switcher";
@@ -17,7 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: settings.platformName,
     description: settings.slogan ?? settings.welcomeText ?? undefined,
-    icons: settings.faviconId ? [{ url: publicAsset(settings.faviconId)!, type: "image/png" }] : undefined,
+    icons: settings.faviconId
+      ? [{ url: publicAsset(settings.faviconId)!, type: "image/png" }]
+      : [
+        { url: "/identidad/isotipo-hechos.png", type: "image/png", sizes: "192x192" },
+        { url: defaultFavicon, type: "image/svg+xml", sizes: "any" },
+      ],
   };
 }
 

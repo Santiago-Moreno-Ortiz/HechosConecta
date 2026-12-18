@@ -1,11 +1,12 @@
 import Image from "next/image";
 import { publicAsset, type Institution } from "@/modules/settings/institution";
 
-export function BrandName({ name, logo }: { name: string; logo?: string }) {
+export function BrandName({ name, logo, inline = false }: { name: string; logo?: string; inline?: boolean }) {
   return (
-    <span className="wordmark brand-name">
-      {logo && <Image src={logo} width={40} height={40} alt="" unoptimized />}
-      <span>{name}</span>
+    <span className={`brand-name${inline ? " brand-name-inline" : ""}`}>
+      {logo ? <Image className="brand-symbol" src={logo} width={64} height={64} alt="" unoptimized />
+        : <span className="brand-symbol brand-symbol-default" aria-hidden="true" />}
+      <span className="brand-title">{name}</span>
     </span>
   );
 }

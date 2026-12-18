@@ -31,3 +31,7 @@ El layout raíz resuelve el tema para el HTML inicial. `src/modules/settings` co
 ## Personalización institucional
 
 El editor mantiene el borrador en React. El módulo de configuración usa el registro único publicado y una lectura memorizada por render para compartir la marca entre metadatos, layouts y páginas. El módulo de escritura aplica concurrencia optimista y publica configuración, historial y auditoría en una transacción. El adaptador de archivos guarda imágenes recodificadas fuera de la compilación y las rutas comprueban si son públicas o si pertenecen al borrador del administrador. [Guía de personalización](INSTITUTIONAL_CUSTOMIZATION.md)
+
+## Biblioteca multimedia
+
+`src/modules/media` separa catálogo, reserva de cargas, inspección de formatos, almacenamiento y entrega privada. Los Route Handlers aplican los permisos de identidad existentes. El navegador usa el reproductor HTML5 y una carga binaria por flujo. El almacenamiento privado reutiliza la política de directorios e imágenes institucionales y mantiene archivos y referencias independientes. [Arquitectura multimedia](MEDIA_MANAGEMENT.md)

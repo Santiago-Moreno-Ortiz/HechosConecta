@@ -19,7 +19,7 @@ secrets/
 .codex/
 .agents/
 uploads/
-media/
+/media/
 backups/
 *.sql.gz
 *.dump
