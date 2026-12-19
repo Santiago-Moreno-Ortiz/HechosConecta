@@ -33,7 +33,9 @@ let image: Buffer;
 afterAll(() => db.$disconnect());
 
 function call(path: string, cookie = adminCookie, init: RequestInit = {}, origin = base) {
-  return fetch(base + path, { redirect: "manual", ...init, headers: { origin, cookie, ...init.headers } });
+  // Chrome se ejecuta con spawnSync: una conexión inactiva puede caducar mientras
+  // el bucle de eventos está bloqueado. Cada solicitud usa una conexión nueva.
+  return fetch(base + path, { redirect: "manual", ...init, headers: { connection: "close", origin, cookie, ...init.headers } });
 }
 
 function jsonCall(path: string, method: string, body: object, cookie = adminCookie, origin = base) {

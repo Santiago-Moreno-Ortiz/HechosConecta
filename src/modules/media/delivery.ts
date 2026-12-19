@@ -1,6 +1,6 @@
 import type { Readable } from "node:stream";
 import { database } from "../../lib/database";
-import { requireAdmin } from "../auth/access";
+import { requirePasswordChanged } from "../auth/access";
 import { AccessError } from "../auth/policy";
 import { byteRange } from "./range";
 import { mediaStorage } from "./storage";
@@ -9,7 +9,19 @@ export async function deliverMedia(headers: Headers, method: string, id: string,
   status: number; headers: Headers; stream?: Readable;
 }> {
   const db = database();
-  await requireAdmin(headers, db);
+  const user = await requirePasswordChanged(headers, db);
+  if (user.role !== "admin") {
+    const accessible = await db.mediaResource.findFirst({
+      where: { id, OR: [
+        { courseCovers: { some: { status: "PUBLISHED" } } },
+        { lessonVideos: { some: { course: { status: "PUBLISHED" } } } },
+        { lessonDocuments: { some: { lesson: { course: { status: "PUBLISHED" } } } } },
+        { covered: { some: { status: "READY", lessonVideos: { some: { course: { status: "PUBLISHED" } } } } } },
+        { trackUses: { some: { video: { status: "READY", lessonVideos: { some: { course: { status: "PUBLISHED" } } } } } } },
+      ] }, select: { id: true },
+    });
+    if (!accessible) throw new AccessError(403, "Archivo no disponible.");
+  }
   const asset = await db.mediaResource.findFirst({
     where: { id, status: "READY", origin: "LOCAL" },
     select: { mime: true, bytes: true, kind: true, previewBytes: true },

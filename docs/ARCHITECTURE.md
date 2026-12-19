@@ -35,3 +35,7 @@ El editor mantiene el borrador en React. El módulo de configuración usa el reg
 ## Biblioteca multimedia
 
 `src/modules/media` separa catálogo, reserva de cargas, inspección de formatos, almacenamiento y entrega privada. Los Route Handlers aplican los permisos de identidad existentes. El navegador usa el reproductor HTML5 y una carga binaria por flujo. El almacenamiento privado reutiliza la política de directorios e imágenes institucionales y mantiene archivos y referencias independientes. [Arquitectura multimedia](MEDIA_MANAGEMENT.md)
+
+## Formación
+
+Las validaciones y operaciones de formación residen en `src/modules/training`, las rutas administrativas comprueban sesión, rol y origen, y las páginas de servidor consultan cursos publicados. La entrega multimedia comprueba las relaciones publicadas antes de permitir acceso a participantes. La gestión de referencias comparte el bloqueo transaccional con la biblioteca. [Guía](TRAINING.md)

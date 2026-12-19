@@ -318,6 +318,8 @@ try {
   assert.equal(await guest.getByLabel("Repite la contraseña nueva").getAttribute("aria-invalid"), "true");
   assert.ok(await guest.getByLabel("Repite la contraseña nueva").evaluate(input => input === document.activeElement));
   await testPage(guest, "/login", "login", true);
+  assert.equal(await guest.locator(".welcome .arches i").count(), 6);
+  assert.equal(await guest.locator(".welcome .arches").isVisible(), true);
   await setTheme(guest, "system");
   for (const colorScheme of ["dark", "light"]) {
     await guest.emulateMedia({ colorScheme });

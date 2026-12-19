@@ -26,3 +26,7 @@ La API administrativa verifica sesión, rol, origen y límites de carga antes de
 ## Biblioteca privada
 
 Las mutaciones de la biblioteca comprueban rol, sesión, origen y cuotas. La entrega verifica autorización antes de resolver el UUID de almacenamiento o contestar con metadatos de rangos. Los archivos subidos se validan con límites de espacio, CPU, tiempo y tamaño. Las plantillas de proveedores externos se construyen a partir de identificadores permitidos sin realizar peticiones del servidor a URLs proporcionadas. [Controles de multimedia](MEDIA_MANAGEMENT.md)
+
+## Recursos de formación
+
+La entrega de archivos a participantes requiere una sesión activa sin contraseña temporal y una relación con un curso publicado: portada del curso, vídeo o documento de lección, o portada o subtítulo del vídeo referenciado. Los borradores y cursos archivados no conceden acceso. El servidor verifica los permisos administrativos en cada mutación y registra auditoría. [Guía](TRAINING.md)

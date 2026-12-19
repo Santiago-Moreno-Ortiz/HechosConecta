@@ -44,9 +44,13 @@ export async function mediaDirectory(query: z.infer<typeof mediaQuery>): Promise
   return database().$transaction(async db => {
     const total = await db.mediaResource.count({ where });
     const page = Math.min(query.page, Math.max(1, Math.ceil(total / query.size)));
-    const rows = await db.mediaResource.findMany({
-      where, include, orderBy: [order, { id: "asc" }], skip: (page - 1) * query.size, take: query.size,
+    const resources = await db.mediaResource.findMany({
+      where, orderBy: [order, { id: "asc" }], skip: (page - 1) * query.size, take: query.size,
     });
+    // Resolver la relación por separado evita consultas simultáneas del cliente Prisma
+    // sobre la misma conexión de la transacción interactiva.
+    const tracks = await db.mediaTrack.findMany({ where: { videoId: { in: resources.map(row => row.id) } }, orderBy: { language: "asc" } });
+    const rows = resources.map(row => ({ ...row, tracks: tracks.filter(track => track.videoId === row.id) }));
     const counts = await db.mediaResource.groupBy({
       by: ["kind", "origin"], where: { status: "READY" }, _count: { _all: true },
     });
@@ -133,6 +137,14 @@ export async function archiveMedia(headers: Headers, id: string) {
       select: { id: true },
     });
     if (used) throw new AccessError(409, "El recurso está asociado a un vídeo disponible. Retira esa asociación antes de archivar.");
+    const trainingUse = await db.mediaResource.findFirst({
+      where: { id, OR: [
+        { courseCovers: { some: {} } },
+        { lessonVideos: { some: {} } },
+        { lessonDocuments: { some: {} } },
+      ] }, select: { id: true },
+    });
+    if (trainingUse) throw new AccessError(409, "El recurso está asociado a un curso. Retira esa asociación antes de archivar.");
     await db.mediaResource.update({ where: { id }, data: { status: "ARCHIVED", archivedAt: new Date(), actorId: actor.id } });
     await mediaAudit(db, id, actor.id, "archived");
     return { id };
