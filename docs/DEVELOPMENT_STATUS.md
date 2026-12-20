@@ -1,5 +1,11 @@
 # Estado de desarrollo
 
+## Fase 9.3 · integración y validación final del portal de empleo
+
+Se verificó en Chrome el ciclo unido con cuentas aisladas de ADMIN y participante: el participante encuentra una oferta cuando se publica, abre el detalle y deja de ver el resultado tras retirar o archivar. La confirmación de retirada se completó con Tab y Enter; el foco inicial del participante cae en el enlace para saltar al contenido. Los formularios, estados de guardado y diálogos se observaron con sus etiquetas/mensajes. El destino externo fue simulado. No se modificaron ofertas ni configuraciones habituales y no se incorporó migración.
+
+La repetición final pasó `npm test` (85), la integración completa (67 aprobadas; 6 escenarios Chrome ajenos al grupo omitidos en modo no visual), seis pruebas de persistencia tras reinicio y el grupo F Chrome (6/6). Chrome ejecutó 12 auditorías axe sin incidencias (cuatro administrativas y ocho catálogo/detalle a 375/1440 px en claro/oscuro). Prisma, TypeScript, ESLint y build Webpack pasaron. `git diff --check` también pasó. La matriz y los límites están en [FASE_9_CIERRE.md](FASE_9_CIERRE.md).
+
 ## Fase 9.2 · portal de empleo para participantes
 
 Se añadieron `/empleo` y `/empleo/{uuid}` para participantes autenticados, búsqueda y filtros desde PostgreSQL, orden por fecha y paginación de 12 filas. El catálogo y detalle solo seleccionan ofertas publicadas y vigentes; el detalle presenta los datos guardados y abre la URL HTTPS en pestaña nueva con `noopener noreferrer` y sin referer. La interfaz advierte que el participante sale del portal, que no se enviarán sus datos y que abrir el enlace no se registra como candidatura. Se añadió Empleo a la navegación existente. No fue necesaria una migración: se reutiliza `EmploymentOffer` de la Fase 9.1 y se conservan las diez migraciones.

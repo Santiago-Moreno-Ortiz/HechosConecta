@@ -17,7 +17,7 @@
 | 11 | Catálogo responde a filtros sin resultados | Verificado | Integración comprueba el estado vacío y su mensaje. |
 | 12 | Tema claro/oscuro, móvil/escritorio y axe | Verificado | Chrome catálogo y detalle en 375 y 1440 px, claro y oscuro; 8 auditorías axe sin incidencias ni desbordamiento horizontal. No equivale a evaluación manual WCAG integral. |
 | 13 | Persistencia tras reiniciar | Verificado para el modelo de ofertas | La Fase 9.1 verificó persistencia/reinicio de `EmploymentOffer`; esta fase no modifica la base ni añade migración. |
-| 14 | Regresión de administración | Verificado en integración F | Se repitió el recorrido Chrome de administración (crear/publicar/retirar/archivar) junto con las seis pruebas del grupo de empleo. |
+| 14 | Recorrido Chrome integrado de administrador y participante, desaparición tras retirar/archivar | Verificado en Fase 9.3 | El mismo participante vio el detalle publicado; al retirarla desaparecieron la tarjeta y el acceso de postulación; después del archivo tampoco se renderizó información sensible. |
 | 15 | Validación Prisma, TypeScript, ESLint y build Webpack de esta revisión | Verificado | `npm run db:validate`, `npm run typecheck`, `npm run lint` y `npm run build -- --webpack` completados correctamente. |
 | 16 | Suite integral de integración y regresión de módulos anteriores | Verificado | `npm run test:integration`: 67 pruebas aprobadas, 6 verificaciones de navegador omitidas en modo no visual; 6 pruebas de reinicio aprobadas. El grupo F visual separado pasó 6/6. |
 | 17 | `git diff --check` final | Verificado | Ejecutado después de los cambios documentales y de pruebas; sin salida ni errores. |
@@ -30,3 +30,7 @@
 - Chrome real: integración administrativa regresiva y recorrido participante completo; catálogo y detalle en 375/1440 px, claro/oscuro; 8 auditorías axe del portal sin incidencias.
 - Build de producción con Webpack: aprobado; incluye `/empleo` y `/empleo/[id]`.
 - El enlace de postulación usó destino ficticio interceptado. No se realizó una postulación real ni se contactó a un proveedor externo.
+
+## Revalidación integrada · Fase 9.3
+
+Chrome recorrió el estado de la oferta desde una sesión administrativa y otra participante en el entorno aislado. El participante pudo consultar la publicación, y dejó de verla al retirarse; el detalle archivado no mostró datos de la oferta ni enlace. Se verificó el primer foco de acceso al contenido y que Tab/Enter enfocan y activan la confirmación de retirada. La limitación de HTTP status por streaming Next está documentada en [EMPLOYMENT.md](EMPLOYMENT.md).

@@ -39,3 +39,7 @@ La evidencia solo se actualizará a **Verificado** después de observar el resul
 - `npm run db:validate`, `npm run typecheck`, `npm run lint` y build Webpack: completados correctamente.
 - Axe de la interfaz de empleo: 4 auditorías sin incidencias.
 - Capturas de Chrome se guardaron bajo un directorio temporal fuera del repositorio; `docs/screenshots/` no se usa para esta prueba.
+
+## Revalidación integrada · Fase 9.3
+
+En una base aislada y mediante Chrome se repitió el ciclo de administración junto con una cuenta participante: la oferta publicada apareció en el catálogo y su detalle; después de retirarla dejó de aparecer y el detalle dejó de ofrecer postulación; al archivarla siguió fuera del catálogo. También se verificaron de nuevo autenticación/rol, rechazo de URLs no HTTPS y entradas inválidas, validación de fecha, auditoría y persistencia de estados tras reinicio. Se conserva la evidencia anterior de 9.1; el recorrido integrado de la Fase 9.3 se registra en [cierre de la Fase 9](FASE_9_CIERRE.md).

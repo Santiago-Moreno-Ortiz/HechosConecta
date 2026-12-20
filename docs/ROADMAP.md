@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-El horizonte de la primera versión es de unos 12 días. La Fase 8 fue redefinida para el MVP: enlazar cuestionarios externos y conservar el historial simple. El backend de cuestionarios internos se reserva a versión 2. La Fase 9 no comienza hasta cerrar la evidencia pendiente de paleta indicada en la matriz de aceptación. La distribución de días dependerá de las decisiones de la asociación.
+El horizonte de la primera versión es de unos 12 días. La Fase 8 fue redefinida para el MVP: enlazar cuestionarios externos y conservar el historial simple. El backend de cuestionarios internos se reserva a versión 2. El portal de empleo MVP se implementa y valida en las subfases 9.1–9.3; la distribución de días depende de las decisiones de la asociación.
 
 | Fase | Entregable y criterio de salida |
 | --- | --- |
@@ -12,7 +12,7 @@ El horizonte de la primera versión es de unos 12 días. La Fase 8 fue redefinid
 | 6. Multimedia | Biblioteca, carga privada, reproducción por rangos, subtítulos y proveedores autorizados. |
 | 7. Formación | Administración y consulta de cursos y contenidos ordenados. |
 | 8. Formación MVP | Cursos, vídeos y enlace HTTPS a cuestionario externo. Historial individual de reproducción. Las evaluaciones internas versionadas se conservan para una versión futura. |
-| 9. Portal de empleo | 9.1 Administración y 9.2 catálogo autenticado, filtros/paginación en servidor y detalle con enlace HTTPS externo. 9.3 permanece pendiente; no hay candidaturas internas. |
+| 9. Portal de empleo | 9.1 administración, 9.2 catálogo autenticado con filtros y detalle, 9.3 integración y validación final. El MVP abre enlaces externos y no gestiona candidaturas. |
 | 10. Panel administrativo | Flujos autogestionables integrados, confirmaciones y auditoría de operaciones sensibles. |
 | 11. Calidad integral | Pruebas Playwright, accesibilidad, responsive, seguridad y carga representativa. |
 | 12. Entrega | Despliegue aprobado, restauración probada, manual operativo y validación institucional y legal previa al alta real. |

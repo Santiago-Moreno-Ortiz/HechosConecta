@@ -146,13 +146,13 @@ it("muestra solo ofertas públicas vigentes, protege el detalle y filtra desde P
 });
 
 it.runIf(process.env.HECHOS_VISUAL_TEST === "1")("Chrome completa la gestión responsive de oferta, temas y axe", async () => {
-  const admin = await account("admin", "Administración Empleo Chrome");
+  const admin = await account("admin", "Administración Empleo Chrome"), participant = await account("user", "Participante Empleo Chrome");
   const result = spawnSync(process.execPath, ["scripts/test-employment-browser.mjs"], {
-    input: JSON.stringify({ base: origin, email: admin.email, password: admin.password }), encoding: "utf8", timeout: 120_000,
+    input: JSON.stringify({ base: origin, email: admin.email, password: admin.password, participantEmail: participant.email, participantPassword: participant.password }), encoding: "utf8", timeout: 120_000,
     env: { ...process.env, HECHOS_SCREENSHOTS_DIR: mkdtempSync(join(tmpdir(), "hechos-employment-shots-")) },
   });
   expect(result.status, result.stderr || result.stdout).toBe(0);
-});
+}, 120_000);
 
 it.runIf(process.env.HECHOS_VISUAL_TEST === "1")("Chrome recorre Empleo participante, búsqueda, detalle y postulación externa", async () => {
   const admin = await account("admin", "Administrador catálogo ficticio"), participant = await account("user", "Participante catálogo ficticio");
