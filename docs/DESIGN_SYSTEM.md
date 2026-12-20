@@ -2,6 +2,16 @@
 
 ## Dirección visual
 
+### Entrega A · Superficies de acceso
+
+Las pantallas de acceso usan tokens estructurales `--access-*` para cabecera oscura, paneles, contornos, curvas, luz decorativa y sombra. Los modos claro y oscuro comparten la misma estructura. Las acciones se derivan de la paleta institucional publicada; el logotipo y las imágenes personalizadas conservan su prioridad. La decoración no recibe interacción. Cuando existe fondo institucional para el login se conserva su tratamiento y contraste anterior. Estos tokens están limitados al acceso: la extensión visual al resto de módulos corresponde a entregas posteriores.
+
+La validación de esta entrega incluyó 95 unitarias, TypeScript, ESLint y build Webpack; Chrome recorrió ocho páginas en seis anchuras y dos temas con 39 auditorías axe sin incidencias, y el editor institucional aislado completó siete auditorías axe y su flujo de publicación y restauración. Las comprobaciones automatizadas no sustituyen una revisión manual integral de accesibilidad.
+
+### Navegación y superficies compartidas
+
+La barra, la navegación y los accesos rápidos emplean elevación y reflejos estructurales `--workspace-*`, conservando los colores y el contraste derivados de la marca publicada. Los iconos del panel utilizan `--action` para adaptarse al tema. Chrome comprobó el panel y el portal de formación en claro y oscuro, con datos aislados; el primer intento de apertura de un cuestionario simulado agotó el tiempo de espera y el recorrido completo pasó al repetirlo. Axe no sustituye la evaluación manual de accesibilidad.
+
 Hechos Conecta presenta el isotipo de la Asociación Hechos de Burgos junto al nombre publicado. La identidad usa tipografía de sistema seminegrita. Los títulos editoriales conservan Georgia y la interfaz usa la familia de sistema para textos, formularios y tablas. La composición de acceso combina la marca y el formulario con una superficie editorial de arcos decorativos en CSS. En móvil, el formulario se sitúa antes de la bienvenida. Los iconos de controles con etiqueta son decorativos para el lector de pantalla.
 
 | Rol de marca | Color |

@@ -101,11 +101,21 @@ function textOn(color: string) {
 
 export function palette(colors: Colors) {
   const { primaryColor, secondaryColor, accentColor } = colors;
-  const darkAction = mix(secondaryColor, "#eaf5fc", 0.65);
-  // Brand colors stay exact; functional text needs contrast on hover surfaces too.
+  // Las superficies actuales son el contrato compartido con tokens.css y la vista previa.
+  // La marca publicada permanece intacta; solo se adaptan los colores funcionales derivados.
+  let darkAction = mix(secondaryColor, "#eaf5fc", 0.65);
   let lightAction = secondaryColor;
-  for (let step = 1; contrast(lightAction, "#dceaf1") < 4.5 && step <= 20; step++) {
-    lightAction = mix(secondaryColor, "#000000", step / 20);
+  for (let step = 1; (contrast(lightAction, "#dceaf1") < 4.5 || contrast(lightAction, "#ffffff") < 4.5) && step <= 100; step++) {
+    lightAction = mix(secondaryColor, "#000000", step / 100);
+  }
+  for (let step = 1; contrast(darkAction, "#324c60") < 4.5 && step <= 100; step++) {
+    darkAction = mix(mix(secondaryColor, "#eaf5fc", 0.65), "#ffffff", step / 100);
+  }
+  const darkText = textOn(darkAction);
+  const selectionTarget = contrast(primaryColor, "#000000") >= contrast(primaryColor, "#ffffff") ? "#000000" : "#ffffff";
+  let selection = secondaryColor;
+  for (let step = 1; contrast(selection, primaryColor) < 3 && step <= 100; step++) {
+    selection = mix(secondaryColor, selectionTarget, step / 100);
   }
   return {
     "--brand-primary": primaryColor,
@@ -114,11 +124,12 @@ export function palette(colors: Colors) {
     "--hero": primaryColor,
     "--on-hero": contrast(primaryColor, "#142b40") >= 4.5 ? "#142b40" : textOn(primaryColor),
     "--hero-line": secondaryColor,
-    "--hero-selected": secondaryColor,
-    "--on-hero-selected": textOn(secondaryColor),
+    "--hero-selected": selection,
+    "--on-hero-selected": textOn(selection),
     "--action-light": lightAction,
     "--action-dark": darkAction,
-    "--on-action-dark": textOn(darkAction),
+    "--on-action-light": "#ffffff",
+    "--on-action-dark": darkText,
     "--action-hover-light": mix(lightAction, "#000000", 0.18),
     "--action-hover-dark": mix(darkAction, "#ffffff", 0.18),
   };

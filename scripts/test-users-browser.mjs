@@ -175,6 +175,8 @@ async function checkOpenThemeMenu(page, theme, width, capture = true) {
 }
 
 async function testPage(page, path, slug, capture = false, waitForRows = false) {
+  // Axe evalúa los colores finales sin capturar fotogramas intermedios del cambio de tema.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(base + path);
   assert.equal(response?.status(), 200);
   assert.equal(new URL(page.url()).pathname, path);
@@ -213,6 +215,7 @@ async function testPage(page, path, slug, capture = false, waitForRows = false) 
     await assertTheme(page, theme);
     if (waitForRows) await page.locator("tbody tr").nth(19).waitFor();
   }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 }
 
 async function checkFavicon(page, colorScheme) {

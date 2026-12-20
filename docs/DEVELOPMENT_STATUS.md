@@ -1,5 +1,20 @@
 # Estado de desarrollo
 
+## Fase 11.1 · Auditoría de seguridad del MVP
+
+Se revisaron identidad y sesiones, autorizaciones, multimedia, formación e historial, ofertas, informes/CSV, configuración local, Docker, dependencias, cabeceras, secretos y errores. La inspección HTTP detectó que páginas carecían de cabeceras generales contra encuadre, sniffing MIME y envío amplio de referente, y exponían `X-Powered-By`. Se añadieron cabeceras globales compatibles con el reproductor; CSP bloquea framing, objetos, bases y formularios externos, sin restringir `script-src` hasta diseñar nonces compatibles con Next. Pruebas HTTP cubren una página, sondas y endpoint de medios.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Unitarias | 94 aprobadas. |
+| Integración HTTP | 71 aprobadas en PostgreSQL aislado, nueve casos de navegador omitidos en modo no visual. Incluye autenticación, roles, origen, revocación, contexto multimedia, uploads, Range, historial, ofertas, CSV, cabeceras y persistencia. |
+| Prisma | Esquema válido; diez migraciones aplicadas en DB aislada. Sin cambios de esquema ni migraciones nuevas. |
+| TypeScript / ESLint / Webpack | Correctos. |
+| npm audit | Cero vulnerabilidades conocidas el 20-12-2026. |
+| Secretos locales | `.env` modo 600, ignorado y no versionado. Comparación local de valores no vacíos con el proyecto y artefactos compilados: ninguna coincidencia; los valores no se mostraron. |
+
+Pendientes antes de producción: TLS/HSTS en proxy, MFA de ADMIN, SMTP institucional, límites de acceso/retención de logs y copias, revisión manual con tecnologías de asistencia y evaluación de carga. No se declara que la aplicación esté libre de vulnerabilidades. Ver [Auditoría](SECURITY_AUDIT.md) y [matriz](FASE_11_1_ACEPTACION.md).
+
 ## Fase 9.3 · integración y validación final del portal de empleo
 
 Se verificó en Chrome el ciclo unido con cuentas aisladas de ADMIN y participante: el participante encuentra una oferta cuando se publica, abre el detalle y deja de ver el resultado tras retirar o archivar. La confirmación de retirada se completó con Tab y Enter; el foco inicial del participante cae en el enlace para saltar al contenido. Los formularios, estados de guardado y diálogos se observaron con sus etiquetas/mensajes. El destino externo fue simulado. No se modificaron ofertas ni configuraciones habituales y no se incorporó migración.

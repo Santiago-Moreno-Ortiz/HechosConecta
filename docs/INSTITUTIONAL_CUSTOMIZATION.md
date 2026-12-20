@@ -32,7 +32,11 @@ El módulo de escritura valida sesión, rol, origen, contenido y recursos. Actua
 
 ## Colores
 
-Los valores se normalizan a hexadecimal de seis dígitos. El servidor exige 3:1 entre acento y superficie principal, y 4,5:1 para las acciones respecto a las superficies de interacción claro y oscuro. El sistema deriva los fondos de acción oscuros y el color del texto de las superficies personalizadas, restringiendo los estilos que genera a los tokens ya definidos. Éxito, advertencia, error y foco conservan sus roles. [WCAG sobre contraste](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+Los valores se normalizan a hexadecimal de seis dígitos. El editor valida el color secundario y presenta advertencias cuando no cumple las condiciones de la paleta; el color de acento es decorativo y no debe utilizarse como único indicador de estado. El sistema deriva colores de acción y texto a partir de la marca publicada. Éxito, advertencia, error y foco conservan sus roles. [WCAG sobre contraste](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+
+La arquitectura distingue tres grupos: los colores institucionales publicados (`--brand-*` y `--hero*`), los estructurales definidos en `tokens.css` (fondos, superficies, texto y bordes) y los funcionales (éxito, advertencia, error e información). `palette()` conserva los valores de marca y deriva `--action-light`, `--action-dark` y sus textos y variantes hover. Los derivados se ajustan para alcanzar al menos 4,5:1 frente a las superficies actuales y el texto del botón; no se escriben en la base de datos. La vista previa usa la misma función y muestra ejemplos de acción y enlace en cada tema. Las pruebas cubren también colores extremos; no equivalen a evaluar todos los controles o todas las combinaciones de futuros fondos. Si cambian los fondos estructurales se deben actualizar las referencias de contraste y repetir las pruebas antes de publicarlos.
+
+El fondo seleccionado de las superficies de marca también se deriva para mantener al menos 3:1 frente al color principal, y su texto mantiene al menos 4,5:1. El color secundario original continúa disponible en `--brand-secondary`: los módulos que lo usan directamente para iconos o bordes deben revisarse al aplicar una nueva paleta estructural. La etapa preparatoria no cambia los valores guardados, las imágenes ni el historial de versiones.
 
 ## Imágenes y almacenamiento
 

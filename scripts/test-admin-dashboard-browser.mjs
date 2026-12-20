@@ -34,6 +34,7 @@ try {
   assert.equal((await page.locator("body").innerText()).includes(email), false);
 
   await page.addScriptTag({ content: axe.source });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [375, 1440]) for (const theme of ["light", "dark"]) {
     await page.setViewportSize({ width, height: 900 });
     const trigger = page.getByRole("button", { name: /^Tema de la interfaz:/ });
@@ -43,6 +44,16 @@ try {
     }
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--brand-primary").trim()), "#69b2e6");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}px ${theme}: overflow`);
+    const shortcut = page.locator("a.feature-link").first();
+    await shortcut.hover();
+    assert.equal(await shortcut.evaluate(element => getComputedStyle(element).textDecorationLine), "none", `hover de acceso ${width}px ${theme}`);
+    await shortcut.focus();
+    assert.equal(await shortcut.evaluate(element => getComputedStyle(element).textDecorationLine), "none", `foco de acceso ${width}px ${theme}`);
+    if (width === 1440) {
+      const navigation = page.locator(".rail nav a").first();
+      await navigation.hover();
+      assert.equal(await navigation.evaluate(element => getComputedStyle(element).textDecorationLine), "none", `hover de navegación ${theme}`);
+    }
     const report = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } })).violations.map(item => `${item.id}: ${item.nodes.map(node => node.target.join(" ")).join(", ")}`));
     violations.push(...report.map(item => `${width}px ${theme}: ${item}`));
     await page.screenshot({ path: `${output}/panel-admin-${width}-${theme}.png`, fullPage: true });

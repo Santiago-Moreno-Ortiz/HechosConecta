@@ -34,6 +34,24 @@ it("valida contraste en fondos claros y oscuros y calcula el color de texto del 
   }
 });
 
+it("mantiene contraste de acciones y hover con colores institucionales extremos sin alterar la marca", () => {
+  for (const secondaryColor of ["#000000", "#ffffff", "#ffcc00", "#ff00ff", "#17628f", "#353535", "#008000"]) {
+    const result = palette({ ...defaultInstitution, secondaryColor });
+    expect(result["--brand-secondary"]).toBe(secondaryColor);
+    for (const surface of ["#ffffff", "#eaf5fc", "#dceaf1"]) expect(contrast(result["--action-light"], surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(result["--action-light"], result["--on-action-light"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(result["--action-hover-light"], result["--on-action-light"])).toBeGreaterThanOrEqual(4.5);
+    for (const surface of ["#142b40", "#213d54", "#1a344b", "#324c60"]) expect(contrast(result["--action-dark"], surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(result["--action-dark"], result["--on-action-dark"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(result["--action-hover-dark"], result["--on-action-dark"])).toBeGreaterThanOrEqual(4.5);
+    for (const primaryColor of ["#000000", "#ffffff", "#69b2e6", secondaryColor]) {
+      const selected = palette({ ...defaultInstitution, primaryColor, secondaryColor });
+      expect(contrast(selected["--hero-selected"], primaryColor)).toBeGreaterThanOrEqual(3);
+      expect(contrast(selected["--hero-selected"], selected["--on-hero-selected"])).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
 it.each(["jpeg", "png", "webp"] as const)("decodifica y recodifica %s, elimina metadatos y prepara un favicon PNG", async format => {
   const original = await sharp({ create: { width: 110, height: 70, channels: 3, background: "#28637b" } })
     .withExif({ IFD0: { Artist: "Prueba ficticia" } }).toFormat(format).toBuffer();

@@ -10,9 +10,10 @@ const issues = [];
 let played = false;
 let providerTested = false;
 let editorTested = false;
+let navigationTested = false;
 try {
   for (const [role, cookie, paths] of [["admin", admin, ["/admin/formacion"]], ["participante", member, ["/inicio", "/formacion", "/formacion/curso-visual", "/historial"]]]) {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ reducedMotion: "reduce" });
     await context.addCookies(cookie.split("; ").map(part => { const i = part.indexOf("="); return { url: base.replace("http:", "https:") + "/", name: part.slice(0, i), value: part.slice(i + 1), secure: true, httpOnly: true }; }));
     let questionnaireRequests = 0;
     await context.route("https://questionnaire.example.test/**", route => { questionnaireRequests++; return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Cuestionario de prueba</title><h1>Cuestionario externo simulado</h1>" }); });
@@ -25,6 +26,27 @@ try {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(base + path);
       await page.getByRole("heading", { level: 1 }).waitFor();
+      if (role === "participante" && path === "/inicio" && !navigationTested) {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        for (const viewport of [360, 390, 768, 1024, 1440]) {
+          await page.setViewportSize({ width: viewport, height: 900 });
+          const mobile = viewport <= 900;
+          if (mobile) await page.getByRole("button", { name: "Abrir navegación" }).click();
+          const nav = mobile ? page.locator("dialog[open] nav") : page.locator(".participant-nav");
+          for (const [label, href] of [["Inicio", "/inicio"], ["Formación", "/formacion"], ["Empleo", "/empleo"], ["Historial", "/historial"]]) {
+            const link = nav.getByRole("link", { name: label });
+            assert.equal(await link.getAttribute("href"), href);
+            assert.equal(await link.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
+            await link.hover();
+            assert.equal(await link.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
+          }
+          assert.equal(await nav.getByRole("link", { name: "Inicio" }).getAttribute("aria-current"), "page");
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `overflow ${viewport}`);
+          if (mobile) { await page.keyboard.press("Escape"); assert.equal(await page.locator("dialog[open]").count(), 0); }
+        }
+        await page.setViewportSize({ width, height: 900 });
+        navigationTested = true;
+      }
       if (path === "/admin/formacion") await page.getByRole("heading", { name: "Categorías" }).waitFor();
       if (path === "/admin/formacion" && !editorTested) {
         await page.getByRole("button", { name: "Curso visual ficticio", exact: true }).click();

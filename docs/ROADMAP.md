@@ -14,5 +14,5 @@ El horizonte de la primera versión es de unos 12 días. La Fase 8 fue redefinid
 | 8. Formación MVP | Cursos, vídeos y enlace HTTPS a cuestionario externo. Historial individual de reproducción. Las evaluaciones internas versionadas se conservan para una versión futura. |
 | 9. Portal de empleo | 9.1 administración, 9.2 catálogo autenticado con filtros y detalle, 9.3 integración y validación final. El MVP abre enlaces externos y no gestiona candidaturas. |
 | 10. Panel administrativo | 10.1 resumen con indicadores agregados reales. 10.2 informes de usuarios, formación, multimedia y empleo con filtros y CSV autenticado. Cierre documentado; Excel instalado y revisión manual WCAG pendientes. BI y analítica avanzada permanecen fuera del alcance. |
-| 11. Calidad integral | Pruebas Playwright, accesibilidad, responsive, seguridad y carga representativa. |
+| 11. Calidad integral | 11.1 auditoría del MVP y correcciones locales completadas. TLS/HSTS, MFA, revisión manual de accesibilidad y evaluación de carga siguen pendientes; no se inició 11.2. |
 | 12. Entrega | Despliegue aprobado, restauración probada, manual operativo y validación institucional y legal previa al alta real. |

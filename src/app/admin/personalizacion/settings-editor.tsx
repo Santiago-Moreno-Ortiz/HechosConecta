@@ -366,6 +366,10 @@ export function SettingsEditor({ initial, history }: { initial: Published; histo
               {draft.welcomeImageId && <Image src={assetSource(draft.welcomeImageId)!} alt="Imagen de bienvenida" width={500} height={180} unoptimized />}
               <h3>{draft.trainingTitle}</h3>{draft.trainingText && <p>{draft.trainingText}</p>}
               <h3>{draft.employmentTitle}</h3>{draft.employmentText && <p>{draft.employmentText}</p>}
+              <div className="preview-actions" aria-label="Ejemplo de colores de acciones">
+                <span className="button primary">Acción principal</span>
+                <span className="preview-link">Ejemplo de enlace</span>
+              </div>
             </div>
             {(draft.contactEmail || draft.contactPhone || draft.officialUrl || draft.socialLinks.length > 0 || draft.legalLinks.length > 0) && (
               <div className="preview-portals">

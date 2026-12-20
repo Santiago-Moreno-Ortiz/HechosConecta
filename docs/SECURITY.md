@@ -4,6 +4,8 @@
 
 El desarrollo utiliza datos ficticios. La base escucha en loopback. Las credenciales individuales del entorno de desarrollo se guardan en .env local con acceso restringido. Git y Docker excluyen secretos, medios y copias. Evitar volcar Compose interpolado o el entorno en incidencias. Las sondas públicas solo devuelven un estado y desactivan la caché. La consulta de disponibilidad tiene límites de espera.
 
+La Fase 11.1 añadió en Next.js `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, una CSP para encuadre, objetos, origen base y formularios, y `Permissions-Policy` que deniega cámara, micrófono y geolocalización. Se ocultó `X-Powered-By`. Se comprobaron páginas y endpoints por HTTP. La CSP no restringe scripts: Next usa scripts inline para hidratar la aplicación y una política de nonce requiere diseño y pruebas separados. No se configura HSTS en Next porque la terminación TLS depende del proxy de producción.
+
 ## Controles previstos antes de abrir el servicio
 
 - Se verificaron alta privada, permisos ADMIN/USER, hash, expiración de temporales, cookies, revocación, límites persistentes, origen y recuperación de un solo uso. Auditoría guarda tipo, resultado, fecha y referencias internas. Los fallos de login se registran sin correo y con cuota temporal.
@@ -30,3 +32,7 @@ Las mutaciones de la biblioteca comprueban rol, sesión, origen y cuotas. La ent
 ## Recursos de formación
 
 La entrega de archivos a participantes requiere una sesión activa sin contraseña temporal y una relación con un curso publicado: portada del curso, vídeo o documento de lección, o portada o subtítulo del vídeo referenciado. Los borradores y cursos archivados no conceden acceso. El servidor verifica los permisos administrativos en cada mutación y registra auditoría. [Guía](TRAINING.md)
+
+## Límites antes de producción
+
+La prueba de dependencias ejecutada el 20-12-2026 devolvió cero avisos conocidos en el lockfile. Es una fotografía temporal y debe repetirse antes del despliegue. La aplicación local no configura proxy TLS, HSTS, DNS, retención y acceso a logs/copias ni SMTP institucional. Mailpit se limita a loopback en Compose, pero no es un servicio de producción. MFA administrativa y revisión institucional/legal siguen pendientes. No se inspeccionaron ni cambiaron sistemas externos. Ver [evidencia de Fase 11.1](SECURITY_AUDIT.md).
