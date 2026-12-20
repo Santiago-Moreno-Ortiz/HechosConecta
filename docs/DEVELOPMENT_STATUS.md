@@ -1,5 +1,58 @@
 # Estado de desarrollo
 
+## Fase 11.1 · Auditoría de seguridad del MVP
+
+Se revisaron identidad y sesiones, autorizaciones, multimedia, formación e historial, ofertas, informes/CSV, configuración local, Docker, dependencias, cabeceras, secretos y errores. La inspección HTTP detectó que páginas carecían de cabeceras generales contra encuadre, sniffing MIME y envío amplio de referente, y exponían `X-Powered-By`. Se añadieron cabeceras globales compatibles con el reproductor; CSP bloquea framing, objetos, bases y formularios externos, sin restringir `script-src` hasta diseñar nonces compatibles con Next. Pruebas HTTP cubren una página, sondas y endpoint de medios.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Unitarias | 94 aprobadas. |
+| Integración HTTP | 71 aprobadas en PostgreSQL aislado, nueve casos de navegador omitidos en modo no visual. Incluye autenticación, roles, origen, revocación, contexto multimedia, uploads, Range, historial, ofertas, CSV, cabeceras y persistencia. |
+| Prisma | Esquema válido; diez migraciones aplicadas en DB aislada. Sin cambios de esquema ni migraciones nuevas. |
+| TypeScript / ESLint / Webpack | Correctos. |
+| npm audit | Cero vulnerabilidades conocidas el 20-12-2026. |
+| Secretos locales | `.env` modo 600, ignorado y no versionado. Comparación local de valores no vacíos con el proyecto y artefactos compilados: ninguna coincidencia; los valores no se mostraron. |
+
+Pendientes antes de producción: TLS/HSTS en proxy, MFA de ADMIN, SMTP institucional, límites de acceso/retención de logs y copias, revisión manual con tecnologías de asistencia y evaluación de carga. No se declara que la aplicación esté libre de vulnerabilidades. Ver [Auditoría](SECURITY_AUDIT.md) y [matriz](FASE_11_1_ACEPTACION.md).
+
+## Fase 9.3 · integración y validación final del portal de empleo
+
+Se verificó en Chrome el ciclo unido con cuentas aisladas de ADMIN y participante: el participante encuentra una oferta cuando se publica, abre el detalle y deja de ver el resultado tras retirar o archivar. La confirmación de retirada se completó con Tab y Enter; el foco inicial del participante cae en el enlace para saltar al contenido. Los formularios, estados de guardado y diálogos se observaron con sus etiquetas/mensajes. El destino externo fue simulado. No se modificaron ofertas ni configuraciones habituales y no se incorporó migración.
+
+La repetición final pasó `npm test` (85), la integración completa (67 aprobadas; 6 escenarios Chrome ajenos al grupo omitidos en modo no visual), seis pruebas de persistencia tras reinicio y el grupo F Chrome (6/6). Chrome ejecutó 12 auditorías axe sin incidencias (cuatro administrativas y ocho catálogo/detalle a 375/1440 px en claro/oscuro). Prisma, TypeScript, ESLint y build Webpack pasaron. `git diff --check` también pasó. La matriz y los límites están en [FASE_9_CIERRE.md](FASE_9_CIERRE.md).
+
+## Fase 9.2 · portal de empleo para participantes
+
+Se añadieron `/empleo` y `/empleo/{uuid}` para participantes autenticados, búsqueda y filtros desde PostgreSQL, orden por fecha y paginación de 12 filas. El catálogo y detalle solo seleccionan ofertas publicadas y vigentes; el detalle presenta los datos guardados y abre la URL HTTPS en pestaña nueva con `noopener noreferrer` y sin referer. La interfaz advierte que el participante sale del portal, que no se enviarán sus datos y que abrir el enlace no se registra como candidatura. Se añadió Empleo a la navegación existente. No fue necesaria una migración: se reutiliza `EmploymentOffer` de la Fase 9.1 y se conservan las diez migraciones.
+
+En esta revisión, `npm test` pasó 85 pruebas unitarias. La integración específica F aplicó las 10 migraciones en una base aislada y pasó 6 pruebas: permisos, catálogo publicado/vigente, búsqueda por puesto/organización/ubicación, filtros, orden, paginación, detalle, protección de datos no públicos y dos recorridos Chrome (administración en regresión y portal del participante). Chrome verificó sesión, navegación, filtros, postulación simulada, 375/1440 px, claro/oscuro y 8 auditorías axe del portal sin incidencias. Se probó enlace con un dominio ficticio interceptado; proveedores reales no se invocaron. En la validación final también pasaron TypeScript, ESLint, `prisma validate`, build Webpack y `git diff --check`. La suite integral aprobó 67 pruebas de integración, omitió seis escenarios de Chrome de otros grupos por no usar modo visual y pasó las seis comprobaciones de persistencia tras reinicio; el grupo F visual separado pasó sus 6/6 pruebas.
+
+## Fase 9.1 · Administración de ofertas laborales
+
+Trabajo en `feat/employment-portal` sobre el cierre de Fase 8. Se añadieron una migración Prisma aditiva, un modelo `EmploymentOffer`, servicios y API administrativa, navegación y una interfaz para crear, guardar borradores, previsualizar, publicar, editar, retirar y archivar ofertas. La búsqueda, filtros y paginación ocurren en PostgreSQL. Solo se acepta un enlace HTTPS sin credenciales; el servidor no lo solicita. La postulación sigue siendo externa. No se implementan catálogo público, CV, candidaturas ni seguimiento de personas.
+
+La validación específica está en [FASE_9_1_ACEPTACION.md](FASE_9_1_ACEPTACION.md). Prisma aplicó las diez migraciones en PostgreSQL temporal y también se aplicó `202612220001_employment_offers` a la base local que tenía las nueve previas; después, `prisma migrate status` informó esquema actualizado. Una prueba independiente aplicó la décima sobre las primeras nueve y comparó sin cambios las filas previas de `SiteSettings`, `User` y `AuditLog`. Pasaron las pruebas unitarias, HTTP de ofertas, concurrencia, autorización, filtros, orden y paginación, y recuperación de oferta/auditoría después de reiniciar Next. Chrome completó el ciclo crear→borrador→previsualizar→publicar→editar→retirar→archivar a 375/1440 px, claro/oscuro, con cuatro auditorías axe sin incidencias. La suite completa de integración de regresión también pasó. Los conteos exactos están en la matriz. No se hizo commit ni push.
+
+## Fase 8 MVP · alcance aprobado y evidencia
+
+El MVP de Formación permite crear y editar cursos y lecciones, elegir videos de la biblioteca, guardar un enlace HTTPS opcional por lección, personalizar el nombre del botón y mostrar una previsualización. El participante reproduce el video dentro del portal y abre el cuestionario externo en otra pestaña. El enlace no depende del 95 % de reproducción. Abrirlo no acredita entrega ni aprobación y no se guardan respuestas ni notas del proveedor. `/historial` presenta únicamente actividad propia, progreso persistente y continuación cuando el recurso sigue autorizado.
+
+La evidencia de implementación acumulada reporta 74 pruebas unitarias, 62 integraciones y 63 auditorías axe. En esta revisión se ejecutaron grupos de integración aislados A–E: A 30, B 29, C 7, D 17 y E 21 pruebas aprobadas (una prueba de biblioteca omitida intencionalmente en E). A y B comparten el recorrido de identidad; no se deben sumar como casos únicos. Chrome verificó la identidad final, el botón del preset, vistas previas, publicación/relectura, multimedia, formación, inicio e historial. El reproductor externo y los enlaces de cuestionario se simularon; no se verificaron proveedores reales. Prisma tiene nueve migraciones aplicadas.
+
+El preset de Personalización aplica al borrador la paleta azul del isotipo: `#69B2E6`, `#17628F` y `#EAF5FC`. Chrome comprobó los valores, la vista previa en ambos temas, escritorio/móvil, publicación y persistencia al recargar en una base y almacenamiento aislados. La personalización publicada habitual no se modificó. El isotipo claro usa el PNG original y el oscuro un derivado con el mismo tamaño y transparencia, disco azul oscuro y llama blanca; ambos se comprobaron en Chrome sin deformación.
+
+En la ejecución registrada pasaron Prisma, TypeScript, ESLint y build Webpack. La migración de enlaces es aditiva. Los resultados históricos detallados de la Fase 7, las subfases técnicas 8.1–8.3A y sus limitaciones permanecen más abajo y en [la matriz MVP](FASE_8_ACEPTACION.md).
+
+El sistema interno de cuestionarios, intentos y calificación se conserva en la base y el código como trabajo de una versión 2. Su existencia técnica no significa que el MVP incluya un editor, flujo completo de participante o revisión administrativa. No se eliminaron datos ni migraciones, y no se hicieron commits, push o merges.
+
+## Progreso multimedia · evidencia técnica previa
+
+La subfase 8.2B incorpora eventos de proveedores, almacenamiento de información no verificada y cola de intervalos confirmados. YouTube y Vimeo mantienen bloqueada la evaluación porque el servidor no verifica su duración independientemente. Pasaron 64 unitarias y 61 integraciones, con 63 auditorías axe de regresión. Chrome reprodujo un MP4 sintético y utilizó proveedores simulados, incluidos eventos de YouTube, eventos y error de Vimeo. Las pruebas también cubrieron reintento simulado de 200 intervalos, solicitudes concurrentes de fragmentos diferentes y persistencia del progreso tras reiniciar. No se probó la conexión con proveedores reales ni dos pestañas reales simultáneas. TypeScript, ESLint, Prisma y build Webpack pasaron. Los intentos estaban pendientes en esa validación y ahora se documentan en la subfase 8.3A. [Progreso y límites](LEARNING_PROGRESS.md).
+
+## Fase 8.1 · evidencia histórica del desarrollo interno anterior
+
+La subfase 8.1 incorpora persistencia y API administrativa de cuestionarios, sin interfaces ni operaciones de participantes. La migración incremental `202612200001_assessments` se aplicó en la base local: ocho migraciones y ninguna pendiente. En una base aislada se verificó que seis tablas anteriores conservaron sus filas tras aplicar la migración. Pasaron 58 unitarias y 57 pruebas de integración, incluyendo 63 auditorías axe de regresión y una comprobación de versiones tras reiniciar. Prisma validate y generate, TypeScript, ESLint y build Webpack finalizaron correctamente. [API y límites](ASSESSMENTS.md) · [matriz provisional](FASE_8_ACEPTACION.md).
+
 ## Histórico de fase 1
 
 Fase 1 validada en Fedora Linux 44 KDE, x86_64. El repositorio inicial estaba vacío, en main y sin commits. Los puertos 3000 y 5433 estaban disponibles. Git 2.56.1, Docker Engine 29.10.2 y Compose 5.8.1. No se realizó ningún commit ni publicación.
@@ -146,3 +199,60 @@ Quedan pendientes la prueba de capacidad para 40 usuarios simultáneos en infrae
 Se comparó el PNG local con el original de la Asociación Hechos y coincidieron byte a byte. Chrome verificó el isotipo a proporción 1:1, los colores azul marino y blanco, el favicon con la transparencia original y la ausencia de desbordamientos en las ocho rutas del recorrido, a seis anchuras y en ambos temas. Las pruebas confirmaron la prioridad del logotipo y del favicon publicados, y la recuperación del nombre y los recursos personalizados después del reinicio.
 
 Pasaron 52 pruebas unitarias, 48 escenarios de integración y 51 auditorías axe. También pasaron TypeScript, ESLint, el build de Webpack y `git diff --check`. La portada, el acceso, ambos archivos de identidad y las sondas de salud devolvieron 200 en el servidor local. La aprobación institucional de la variante monocromática sigue pendiente. [Sistema de diseño](DESIGN_SYSTEM.md)
+
+## Fase 7 · Formación
+
+En `feat/training-portal` se validó el esquema y Prisma informó de siete migraciones aplicadas y ninguna pendiente en desarrollo. En una base aislada se aplicaron las siete migraciones desde cero. Se añadieron la administración y el catálogo de cursos, categorías y lecciones, la vista previa, el reproductor existente, la autorización de recursos asociados a cursos publicados y la auditoría de operaciones. [Guía](TRAINING.md)
+
+Con Node 24 se ejecutaron TypeScript, ESLint, 52 pruebas unitarias, build de producción Webpack y la integración completa: 30 pruebas de base e identidad, 7 de personalización, 13 de multimedia y formación y una de persistencia tras reinicio. La integración incluye permisos, referencias multimedia, estados, orden y auditoría. Chrome comprobó las tres páginas nuevas a 375 y 1440 píxeles en claro y oscuro, con 12 auditorías axe sin incidencias ni desbordamiento horizontal. `npm audit` informó cero vulnerabilidades. Las capturas de prueba se guardaron en un directorio temporal con datos ficticios.
+
+El propietario facilitó posteriormente los criterios de aceptación; se conservan en [Fase 7: aceptación](FASE_7_ACEPTACION.md). La revisión automatizada de accesibilidad no sustituye una revisión con ayudas técnicas.
+
+En el servidor local con la compilación de producción, `/api/health` y `/api/ready` respondieron 200; `/formacion` y `/admin/formacion` redirigieron al acceso sin sesión (307), y `/api/admin/formacion` respondió 401.
+
+### Revisión final de aceptación
+
+El catálogo incorpora búsqueda por título o resumen, categoría, orden y paginación en servidor. La publicación rechaza cursos sin lecciones o con lecciones sin vídeo ni PDF. La [matriz de los 45 criterios](FASE_7_ACEPTACION.md) enlaza cada resultado con su prueba; incluye comprobaciones de GET, HEAD y Range, bloqueo de cuentas inactivas o con contraseña temporal, recursos ajenos, cambios de estado, concurrencia y persistencia tras reinicio. Las pruebas trabajaron con cuentas, base y almacenamiento aislados.
+
+En la ejecución final pasaron 52 unitarias y 55 de integración (30 de identidad y base, 7 institucionales, 17 de multimedia y formación y una de reinicio), incluidas 63 auditorías axe automatizadas: 39 de identidad, 7 institucionales, 5 de multimedia y 12 de formación. Prisma validó el esquema y confirmó siete migraciones aplicadas y ninguna pendiente. TypeScript, ESLint, build Webpack, `git diff --check` y `npm audit` (cero vulnerabilidades) finalizaron correctamente. Las capturas se guardaron fuera del repositorio en `/tmp/hechos-fase7-aceptacion`.
+
+La traza del aviso de `pg` apuntó a consultas anidadas de Prisma en transacciones interactivas. La lectura de recursos y la validación de publicación se dividieron en consultas secuenciales. La ejecución final con `NODE_OPTIONS=--trace-deprecation` no mostró el aviso. Una prueba institucional también presentó un cierre intermitente de socket al reutilizar conexiones tras ejecutar Chrome mediante `spawnSync`; su cliente HTTP de pruebas utiliza ahora conexiones independientes y la ejecución final pasó.
+
+El servidor local de producción quedó en `127.0.0.1:3000`: `/login`, `/api/health` y `/api/ready` respondieron 200; los dos portales de formación redirigieron sin sesión y la API administrativa respondió 401. No se modificó la configuración institucional publicada de desarrollo.
+
+## Fase 10.1 · Panel administrativo con indicadores reales
+
+En la rama `feat/employment-portal`, partiendo de `d783d25`, se sustituyó el resumen anterior de `/admin` por indicadores agregados de usuarios, cursos y progreso, multimedia y empleo. Las métricas consultan PostgreSQL con conteos, agrupaciones y suma de metadatos; la vista no carga listados ni devuelve datos personales. El esquema conserva sus diez migraciones; no fue necesario crear otra.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Unitarias | 90/90, incluidas cinco comprobaciones de formato del tamaño. |
+| Integración | 68 escenarios aprobados en la suite completa. Se comprobó cada grupo de métricas con filas ficticias en PostgreSQL aislado, rechazo de acceso sin sesión y del rol participante, ausencia de campos personales y regresión de las fases anteriores. |
+| Chrome y responsive | Grupo aislado de dashboard: 2/2 pruebas. Chrome inició sesión como administrador de prueba, cotejó las cifras con el resumen PostgreSQL, probó 375 y 1440 px en claro y oscuro y no encontró desbordamiento horizontal. Se verificó el foco en el enlace de salto. |
+| Accesibilidad | Cuatro auditorías axe en el panel (dos anchuras por dos temas), sin incidencias. Esto no sustituye una revisión WCAG integral ni una prueba con lector de pantalla. |
+| Persistencia | La prueba adicional de reinicio recuperó las filas de cursos, progreso, multimedia y empleo. El runner completo tuvo 7 pruebas de persistencia correctas. |
+| Esquema y compilación | Prisma válido; TypeScript, ESLint y build de producción con Webpack correctos. Las diez migraciones se aplicaron en la base de integración aislada. |
+| Evidencia | Cuatro capturas generadas en `/tmp/hechos-dashboard-shots-*` (claro/oscuro y 375/1440 px), fuera del repositorio. `git diff --check` correcto. |
+
+El estado de cuentas activas representa `banned = false`, no sesiones conectadas. El progreso cuenta participantes distintos y filas con finalización; no significa que el curso se haya aprobado. La disponibilidad de recursos no implica uso. La oferta publicada y la vigencia se muestran por separado. Véanse las fórmulas y limitaciones en [Panel administrativo](ADMIN_DASHBOARD.md) y el detalle criterio por criterio en [aceptación de Fase 10.1](FASE_10_1_ACEPTACION.md).
+
+La prueba de error del panel se completó después: Chrome vio el estado genérico en una falla controlada de una dependencia de PostgreSQL aislado, sin datos internos; tras restaurar la tabla, la recarga recuperó los indicadores. El botón Reintentar apareció, pero la evidencia de recuperación se obtuvo mediante recarga. Sigue pendiente la evaluación manual con tecnologías de asistencia. No se verificó accesibilidad integral WCAG.
+
+## Fase 10.2 · Informes administrativos y CSV
+
+Se añadió `/admin/informes` con informes de Usuarios, Formación, Multimedia y Empleo; los filtros, los conteos y la paginación consultan PostgreSQL. `/api/admin/informes` genera CSV solo para administradores y audita exportaciones con sus filtros no textuales, sin registrar filas ni términos de búsqueda. La exportación conserva exactamente los filtros visibles, excluye la paginación y queda limitada a 5000 filas, 20 MiB y 12 descargas por minuto por administrador. No hay migraciones ni servicios externos.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Unitarias | 94/94. Incluyen BOM/UTF-8, separador, CRLF, comillas, saltos, inyección de fórmulas y límites de filas/bytes. |
+| Integración completa | 70 escenarios aprobados con PostgreSQL aislado, incluidos autenticación, los cuatro informes, filtros, paginación, exportación vacía, auditoría y regresión. Nueve comprobaciones de navegador quedaron omitidas en la ejecución general (grupos de navegador se ejecutan por separado). |
+| Grupo de informes | 2/2 pruebas de HTTP y Chrome. Se descargó `informe-usuarios.csv`, se verificaron BOM y contenido, se recorrieron los cuatro informes y se comprobaron filtros, 375/1440 px y ambos temas. |
+| Accesibilidad | Cuatro auditorías axe del informe en Chrome, dos anchuras por dos temas, sin incidencias. No es una declaración de conformidad WCAG global. |
+| Persistencia y migraciones | Siete pruebas de reinicio de la suite completa pasaron. Las diez migraciones se aplicaron en PostgreSQL aislado; la base habitual informa esquema actualizado y no recibió migraciones. |
+| Calidad | Prisma, TypeScript, ESLint, build de producción Webpack y `git diff --check` correctos. |
+
+El caso de error del panel también se probó por separado en Chrome con la base efímera: consulta fallida, mensaje sin detalles internos, restauración de la tabla y recuperación del panel tras recarga. La aplicación habitual no se detuvo ni sus datos se tocaron. Excel instalado y revisión manual WCAG siguen pendientes.
+
+Las capturas y el archivo CSV ficticio descargado por Chrome se conservaron como evidencia temporal en `/tmp/hechos-reports-shots-AybXjf/` (no se añadieron al repositorio).
+
+Las definiciones, columnas y filtros están en [ADMIN_REPORTS.md](ADMIN_REPORTS.md); la evidencia criterio por criterio está en [FASE_10_2_ACEPTACION.md](FASE_10_2_ACEPTACION.md). Queda pendiente abrir el archivo con Microsoft Excel instalado y una revisión manual de accesibilidad con ayudas técnicas. No se implementaron BI ni dashboards externos y no se inició la Fase 11.

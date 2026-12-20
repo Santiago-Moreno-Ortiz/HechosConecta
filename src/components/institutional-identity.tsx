@@ -5,7 +5,10 @@ export function BrandName({ name, logo, inline = false }: { name: string; logo?:
   return (
     <span className={`brand-name${inline ? " brand-name-inline" : ""}`}>
       {logo ? <Image className="brand-symbol" src={logo} width={64} height={64} alt="" unoptimized />
-        : <span className="brand-symbol brand-symbol-default" aria-hidden="true" />}
+        : <span className="brand-symbol brand-symbol-default" aria-hidden="true">
+          <Image className="brand-symbol-light" src="/identidad/isotipo-hechos.png" width={192} height={192} alt="" unoptimized />
+          <Image className="brand-symbol-dark" src="/identidad/isotipo-hechos-oscuro.png" width={192} height={192} alt="" unoptimized />
+        </span>}
       <span className="brand-title">{name}</span>
     </span>
   );

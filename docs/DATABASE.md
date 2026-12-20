@@ -37,3 +37,11 @@ La migración `202612170001_institutional_customization` amplía `SiteSettings` 
 ## Multimedia
 
 `202612180001_media_management` incorpora `MediaResource` y `MediaTrack`, con relaciones a portada, pistas y administrador. El UUID se usa como referencia del almacenamiento. Una reserva temporal protege las cargas; PostgreSQL conserva únicamente los metadatos. Los recursos permanecen privados y el archivado preserva filas y archivos. [Modelo y almacenamiento](MEDIA_MANAGEMENT.md)
+
+## Formación
+
+La migración incremental `202612190001_training` añade categorías, cursos, lecciones ordenadas y relaciones con documentos multimedia. Las claves foráneas restringen la eliminación de recursos referenciados. Los cambios administrativos de formación registran eventos en `AuditLog`; el historial individual de progreso queda fuera de esta fase. [Guía](TRAINING.md)
+
+## Administración de empleo · Fase 9.1
+
+La migración aditiva `202612220001_employment_offers` añade `EmploymentOffer` y los enums `EmploymentMode`, `EmploymentSchedule` y `EmploymentOfferStatus`. Cada fila guarda el contenido de la vacante, el enlace de postulación HTTPS, fechas UTC, estado y la cuenta administradora responsable. `deadline` es una fecha civil opcional. Índices de estado/fecha, modalidad/jornada y responsable sirven las consultas administrativas; la clave foránea conserva la relación con `User` y restringe su borrado. Las transiciones y ediciones se anotan en `AuditLog` con el identificador de oferta y el cambio de estado, sin copiar el contenido personal de la oferta. No hay candidaturas, CV ni cuentas de postulantes en esta fase. Las nueve migraciones anteriores permanecen intactas.

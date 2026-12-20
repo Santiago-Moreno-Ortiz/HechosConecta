@@ -20,12 +20,35 @@ it("normaliza los tres colores, rechaza claves ajenas y valida enlaces web", () 
 it("valida contraste en fondos claros y oscuros y calcula el color de texto del fondo", () => {
   expect(colorIssues(defaultInstitution)).toEqual([]);
   expect(colorIssues({ ...defaultInstitution, secondaryColor: "#fefefe" }).map(issue => issue.field)).toContain("secondaryColor");
-  expect(colorIssues({ ...defaultInstitution, accentColor: defaultInstitution.primaryColor }).map(issue => issue.field)).toContain("accentColor");
+  expect(defaultInstitution).toMatchObject({ primaryColor: "#69b2e6", secondaryColor: "#17628f", accentColor: "#eaf5fc" });
+  expect(palette(defaultInstitution)["--brand-primary"]).toBe("#69b2e6");
+  expect(palette(defaultInstitution)["--brand-secondary"]).toBe("#17628f");
+  expect(palette(defaultInstitution)["--brand-accent"]).toBe("#eaf5fc");
+  expect(contrast(palette(defaultInstitution)["--hero"], palette(defaultInstitution)["--on-hero"])).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(palette(defaultInstitution)["--action-light"], "#eaf5fc")).toBeGreaterThanOrEqual(4.5);
   for (const primaryColor of ["#fafafa", "#000034", "#789abc"]) {
     const tokens = palette({ ...defaultInstitution, primaryColor });
     expect(contrast(tokens["--hero"], tokens["--on-hero"])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens["--action-dark"], tokens["--on-action-dark"])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens["--action-hover-dark"], tokens["--on-action-dark"])).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+it("mantiene contraste de acciones y hover con colores institucionales extremos sin alterar la marca", () => {
+  for (const secondaryColor of ["#000000", "#ffffff", "#ffcc00", "#ff00ff", "#17628f", "#353535", "#008000"]) {
+    const result = palette({ ...defaultInstitution, secondaryColor });
+    expect(result["--brand-secondary"]).toBe(secondaryColor);
+    for (const surface of ["#ffffff", "#eaf5fc", "#dceaf1"]) expect(contrast(result["--action-light"], surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(result["--action-light"], result["--on-action-light"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(result["--action-hover-light"], result["--on-action-light"])).toBeGreaterThanOrEqual(4.5);
+    for (const surface of ["#142b40", "#213d54", "#1a344b", "#324c60"]) expect(contrast(result["--action-dark"], surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(result["--action-dark"], result["--on-action-dark"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(result["--action-hover-dark"], result["--on-action-dark"])).toBeGreaterThanOrEqual(4.5);
+    for (const primaryColor of ["#000000", "#ffffff", "#69b2e6", secondaryColor]) {
+      const selected = palette({ ...defaultInstitution, primaryColor, secondaryColor });
+      expect(contrast(selected["--hero-selected"], primaryColor)).toBeGreaterThanOrEqual(3);
+      expect(contrast(selected["--hero-selected"], selected["--on-hero-selected"])).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 

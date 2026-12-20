@@ -33,4 +33,9 @@ it("recupera tras reiniciar el vídeo, subtítulos asociados, portada e historia
     expect(Buffer.from(await result.arrayBuffer())).toEqual(original);
   }
   expect(await db.institutionVersion.count()).toBeGreaterThan(1);
+  const course = await db.course.findUniqueOrThrow({ where: { slug: "curso-concurrente" }, include: { lessons: true } });
+  expect(course.status).toBe("PUBLISHED");
+  expect(course.lessons).toHaveLength(1);
+  expect(course.lessons[0].videoId).toBeTruthy();
+  expect((await fetch(base + "/formacion/curso-concurrente", { headers: { cookie } })).status).toBe(200);
 });

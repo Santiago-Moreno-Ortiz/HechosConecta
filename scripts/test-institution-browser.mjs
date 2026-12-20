@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
 import axe from "axe-core";
 
 const { base, adminCookie, memberCookie, sample } = JSON.parse(await new Response(process.stdin).text());
 const image = Buffer.from(sample, "base64");
-const output = process.env.HECHOS_SCREENSHOTS_DIR ?? "docs/screenshots";
+const output = process.env.HECHOS_SCREENSHOTS_DIR ?? await mkdtemp(join(tmpdir(), "hechos-institution-shots-"));
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", chromiumSandbox: true });
 const failures = [];
@@ -90,8 +92,10 @@ try {
   await admin.getByLabel("Eslogan", { exact: true }).fill("Identidad de demostración");
   await admin.getByLabel("Título de bienvenida", { exact: false }).fill("Bienvenida a la demostración");
   await admin.getByLabel("Texto de bienvenida", { exact: true }).fill("Información institucional ficticia.");
-  await admin.getByLabel("Color principal", { exact: true }).fill("#233a4d");
-  await admin.getByLabel("Color de acento", { exact: true }).fill("#6aabc0");
+  await admin.getByRole("button", { name: "Aplicar paleta azul del isotipo", exact: true }).click();
+  assert.equal(await admin.getByLabel("Color principal", { exact: true }).inputValue(), "#69b2e6");
+  assert.equal(await admin.getByLabel("Color secundario", { exact: true }).inputValue(), "#17628f");
+  assert.equal(await admin.getByLabel("Color de acento", { exact: true }).inputValue(), "#eaf5fc");
   await admin.getByLabel("Texto del pie de página", { exact: true }).fill("Contacto de prueba");
   for (const [label, imageName] of [
     [/^Logotipo/, "Logotipo seleccionado"], [/^Fondo del login/, "Fondo del login seleccionado"],
@@ -107,6 +111,11 @@ try {
   for (const value of ["light", "dark"]) {
     await theme(admin, value);
     await preview.getByRole("button", { name: value === "light" ? "Claro" : "Oscuro", exact: true }).click();
+    const previewColors = await preview.evaluate(element => {
+      const style = getComputedStyle(element);
+      return ["--brand-primary", "--brand-secondary", "--brand-accent"].map(name => style.getPropertyValue(name).trim());
+    });
+    assert.deepEqual(previewColors, ["#69b2e6", "#17628f", "#eaf5fc"]);
     await preview.getByRole("button", { name: "Escritorio", exact: true }).click();
     await noOverflow(admin, 1440);
     await audit(admin, "editor escritorio " + value);
@@ -126,6 +135,20 @@ try {
   await admin.setViewportSize({ width: 1440, height: 940 });
   await activate(admin, "Publicar cambios");
   await admin.getByText("Configuración publicada.", { exact: true }).waitFor();
+  await admin.reload();
+  assert.equal(await admin.getByLabel("Color principal", { exact: true }).inputValue(), "#69b2e6");
+  assert.equal(await admin.getByLabel("Color secundario", { exact: true }).inputValue(), "#17628f");
+  assert.equal(await admin.getByLabel("Color de acento", { exact: true }).inputValue(), "#eaf5fc");
+  for (const value of ["light", "dark"]) {
+    await theme(admin, value);
+    await preview.getByRole("button", { name: value === "light" ? "Claro" : "Oscuro", exact: true }).click();
+    const colors = await admin.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      const sample = getComputedStyle(document.querySelector(".institution-preview"));
+      return ["--action", "--on-action", "--surface", "--text"].map(key => [root.getPropertyValue(key).trim(), sample.getPropertyValue(key).trim()]);
+    });
+    for (const [published, sample] of colors) assert.equal(sample, published, `Vista previa ${value}: ${JSON.stringify(colors)}`);
+  }
   for (const [page, path, slug] of [[guest, "/login", "login"], [admin, "/admin", "administracion"], [member, "/inicio", "participante"]]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(base + path);
@@ -152,7 +175,7 @@ try {
   await admin.getByText("Configuración restaurada y publicada.", { exact: true }).waitFor();
 
   assert.deepEqual(failures, []);
-  console.log(`Personalización en Chrome: ${audits} auditorías axe sin incidencias y ${captures} capturas.`);
+  console.log(`Personalización en Chrome: ${audits} auditorías axe sin incidencias y ${captures} capturas en ${output}.`);
 } finally {
   await browser.close();
 }

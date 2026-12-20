@@ -2,15 +2,28 @@
 
 ## Dirección visual
 
+### Entrega A · Superficies de acceso
+
+Las pantallas de acceso usan tokens estructurales `--access-*` para cabecera oscura, paneles, contornos, curvas, luz decorativa y sombra. Los modos claro y oscuro comparten la misma estructura. Las acciones se derivan de la paleta institucional publicada; el logotipo y las imágenes personalizadas conservan su prioridad. La decoración no recibe interacción. Cuando existe fondo institucional para el login se conserva su tratamiento y contraste anterior. Estos tokens están limitados al acceso: la extensión visual al resto de módulos corresponde a entregas posteriores.
+
+La validación de esta entrega incluyó 95 unitarias, TypeScript, ESLint y build Webpack; Chrome recorrió ocho páginas en seis anchuras y dos temas con 39 auditorías axe sin incidencias, y el editor institucional aislado completó siete auditorías axe y su flujo de publicación y restauración. Las comprobaciones automatizadas no sustituyen una revisión manual integral de accesibilidad.
+
+### Navegación y superficies compartidas
+
+La barra, la navegación y los accesos rápidos emplean elevación y reflejos estructurales `--workspace-*`, conservando los colores y el contraste derivados de la marca publicada. Los iconos del panel utilizan `--action` para adaptarse al tema. Chrome comprobó el panel y el portal de formación en claro y oscuro, con datos aislados; el primer intento de apertura de un cuestionario simulado agotó el tiempo de espera y el recorrido completo pasó al repetirlo. Axe no sustituye la evaluación manual de accesibilidad.
+
 Hechos Conecta presenta el isotipo de la Asociación Hechos de Burgos junto al nombre publicado. La identidad usa tipografía de sistema seminegrita. Los títulos editoriales conservan Georgia y la interfaz usa la familia de sistema para textos, formularios y tablas. La composición de acceso combina la marca y el formulario con una superficie editorial de arcos decorativos en CSS. En móvil, el formulario se sitúa antes de la bienvenida. Los iconos de controles con etiqueta son decorativos para el lector de pantalla.
 
-| Base provisional | Color |
+| Rol de marca | Color |
 | --- | --- |
-| Principal | `#142D40` |
-| Secundario | `#28637B` |
-| Acento | `#4387A1` |
-| Fondo claro | `#F8FAFC` |
-| Fondo oscuro | `#0F172A` |
+| Principal, extraído del isotipo | `#69B2E6` |
+| Enlaces y texto de acción en claro | `#17628F` |
+| Marino / fondo oscuro | `#142B40` |
+| Acento suave | `#EAF5FC` |
+| Fondo claro | `#F7FAFC` |
+| Superficie oscura | `#213D54` |
+
+El RGB dominante extraído del PNG oficial es `(105, 178, 230)`, `#69B2E6`. El color principal sobre blanco no alcanza contraste AA para texto normal; se reserva para superficies y acentos con texto marino. Enlaces y acciones claras usan el derivado oscuro `#17628F`. En oscuro, las acciones usan un celeste derivado y texto marino. Error, éxito y advertencia conservan tokens semánticos separados de la marca.
 
 ## Tokens y componentes
 
@@ -28,7 +41,7 @@ Define los cambios visuales globales en [tokens.css](../src/app/tokens.css). Los
 - [Componentes compartidos](../src/components/ui/elements.tsx) ofrece Button, PageHeader, Avatar, Badge, StatCard, LoadingState con esqueleto, EmptyState y ErrorState. Los campos, etiquetas, filtros, casillas y tablas conservan sus elementos nativos. Los mensajes de estado y error usan regiones vivas.
 - [Diálogos](../src/components/ui/dialog.tsx) usa `showModal()`, nombra el contenido, mueve el foco al encabezado al cambiar de paso y lo devuelve al control de origen al cerrar. La baja usa un diálogo de alerta con una descripción. El menú móvil también usa un diálogo nativo. [Contrato de dialog](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)
 - [Formulario de acceso](../src/components/auth-form.tsx) comparte los campos de contraseña, la visualización temporal, los estados de envío y las alertas. La validación de negocio reside en el servidor.
-- [Layouts](../src/components/layouts/workspace.tsx) concentra barra, rutas vigentes, menú de cuenta y cierre de sesión. Administración incluye sidebar desde 801 px, modo contraído, ruta de navegación y menú lateral móvil. Participantes muestra Inicio y el perfil real. Formación, empleo e historial se incorporarán al existir destinos propios. El [layout de acceso](../src/components/identity-shell.tsx) se comparte entre las cuatro pantallas públicas y de cambio de contraseña.
+- [Layouts](../src/components/layouts/workspace.tsx) concentra barra, rutas vigentes, menú de cuenta y cierre de sesión. Administración incluye sidebar desde 801 px, modo contraído, ruta de navegación y menú lateral móvil. El menú de participantes enlaza Inicio, Formación, Empleo e Historial. El [layout de acceso](../src/components/identity-shell.tsx) se comparte entre las cuatro pantallas públicas y de cambio de contraseña.
 - [Gestión de usuarios](../src/app/admin/usuarios/users-panel.tsx) mantiene filtros, paginación, detalle, operaciones y CSV. Las tablas anchas se desplazan en regiones con nombre y foco. Las contraseñas temporales solo aparecen en su diálogo y se descartan al cerrar.
 - [Tema](../src/components/theme/switcher.tsx) comparte un botón con menú accesible y una notificación de fallo. Lucide React 1.93.0 aporta iconos. La suite usa Playwright Core 1.66.0 y axe-core 4.14.1. Las primitivas HTML cubren los patrones actuales. shadcn/ui y Radix se evaluaron para la composición. Sonner se evaluó para notificaciones. [Lucide React](https://lucide.dev/guide/react/) · [shadcn/ui con Tailwind 4](https://ui.shadcn.com/docs/tailwind-v4) · [Radix Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) · [Sonner](https://sonner.emilkowal.ski/)
 
@@ -61,6 +74,8 @@ Ejecuta `HECHOS_VISUAL_TEST=1 npm run test:integration` tras compilar y arrancar
 
 La [identidad reutilizable](../src/components/institutional-identity.tsx) coloca el símbolo encima del nombre en portada, pantallas de acceso, encabezado amplio del participante y sidebar. Las barras estrechas usan una composición horizontal y el sidebar contraído muestra el símbolo con el nombre accesible. El nombre sigue siendo texto de `SiteSettings`.
 
-El [PNG oficial](../public/identidad/isotipo-hechos.png) se conserva localmente con sus dimensiones de 192 × 192 px y su transparencia original. CSS usa su canal alfa como máscara y pinta símbolo y nombre con `--identity-ink`, azul marino `#142033` en claro y blanco en oscuro. El [favicon SVG](../public/identidad/favicon-hechos.svg) incorpora el mismo PNG como máscara y usa la preferencia de color del navegador. El PNG sirve también como respaldo para navegadores que no admiten favicon SVG. [Recurso original de la Asociación Hechos](https://hechos.eu/wp-content/uploads/2023/03/cropped-isotipo_hechos-192x192.png)
+En tema claro se usa el [PNG oficial](../public/identidad/isotipo-hechos.png), preservado con sus dimensiones de 192 × 192 px y transparencia. En tema oscuro se usa [un PNG derivado](../public/identidad/isotipo-hechos-oscuro.png), con la misma geometría, disco azul oscuro y llama blanca; el original no se modifica. El [favicon SVG](../public/identidad/favicon-hechos.svg) se conserva por separado para el icono de pestaña y mantiene su adaptación a la preferencia de color del navegador. [Recurso original de la Asociación Hechos](https://hechos.eu/wp-content/uploads/2023/03/cropped-isotipo_hechos-192x192.png)
 
-El logotipo y el favicon publicados desde **Personalización** tienen prioridad en sus respectivos campos. Los archivos personalizados conservan sus colores. Quitar una personalización y publicar vuelve a mostrar el recurso predeterminado de ese campo. La variante monocromática está aprobada para el proyecto y queda pendiente de aprobación institucional por parte de la Asociación Hechos.
+El logotipo y el favicon publicados desde **Personalización** tienen prioridad en sus respectivos campos. Los archivos personalizados conservan sus colores. Quitar una personalización y publicar vuelve a mostrar el recurso predeterminado de ese campo.
+
+La paleta predeterminada usa el azul `#69B2E6` del isotipo; enlaces y texto de acción claros usan el derivado `#17628F`. Personalización aplica la paleta al borrador y conserva vista previa, publicación, restauración e historial. Una personalización publicada previa se conserva hasta que una persona administradora publique explícitamente otra. Los estados semánticos de error, éxito y advertencia no se sustituyen por colores de marca. Chrome verificó ambos isotipos en los dos temas; los logos personalizados se probaron como prioritarios en la personalización aislada.

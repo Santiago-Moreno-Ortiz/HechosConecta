@@ -1,28 +1,42 @@
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-action: var(--action);
+}
+
 :root, .institution-preview {
   color-scheme: light dark;
-  --brand-primary: #142d40;
-  --brand-secondary: #28637b;
-  --brand-accent: #4387a1;
-  --bg: light-dark(#f8fafc, #0f172a);
-  --surface: light-dark(#fff, #18283a);
-  --inset: light-dark(#edf3f6, #203449);
-  --text: light-dark(#142d40, #edf5fa);
+  /* Marca editable: palette() reemplaza estos valores en la página y la vista previa. */
+  --brand-primary: #69b2e6;
+  --brand-secondary: #17628f;
+  --brand-accent: #eaf5fc;
+  --brand-navy: #142b40;
+  --brand-primary-hover: #4b9bd5;
+  --brand-primary-active: #317eb8;
+  /* Estructura: superficies y texto independientes de la marca publicada. */
+  --bg: light-dark(#f7fafc, #142b40);
+  --surface: light-dark(#fff, #213d54);
+  --inset: light-dark(#eaf5fc, #1a344b);
+  --text: light-dark(#142b40, #f0f7fc);
   --identity-ink: light-dark(#142033, #fff);
-  --muted: light-dark(#516577, #bac8d4);
-  --border: light-dark(#cedae1, #4a5f71);
-  --control-border: light-dark(#708798, #829bad);
-  --action: light-dark(var(--action-light, var(--brand-secondary)), var(--action-dark, #97d4e9));
-  --on-action: light-dark(#fff, var(--on-action-dark, #102b3a));
-  --action-hover: light-dark(var(--action-hover-light, #204d61), var(--action-hover-dark, #b7e5f5));
-  --hover: light-dark(#dceaf1, #324c60);
+  --muted: light-dark(#4b6071, #c3d7e5);
+  --border: light-dark(#c9d8e3, #49657b);
+  --control-border: light-dark(#637f94, #8aa9bf);
+  --action: light-dark(var(--action-light, #17628f), var(--action-dark, #8cc8f0));
+  --on-action: light-dark(var(--on-action-light, #fff), var(--on-action-dark, #142b40));
+  --action-hover: light-dark(var(--action-hover-light, #124d72), var(--action-hover-dark, #b0dcf8));
+  --hover: light-dark(#eaf5fc, #294b65);
+  /* Estados funcionales: no dependen de los colores institucionales. */
   --success: light-dark(#21614d, #8ce1b3);
   --warning: light-dark(#795013, #f4cd8c);
+  --info: light-dark(#17628f, #a8d8f6);
   --error: light-dark(#9c3341, #ffb4b7);
   --error-surface: light-dark(#faeaec, #3d2635);
-  --focus: light-dark(#245e96, #a4dfff);
+  --focus: light-dark(#17628f, #a8d8f6);
   --hero: var(--brand-primary);
-  --on-hero: #f4fbff;
-  --hero-line: #6495ab;
+  --on-hero: #142b40;
+  --hero-line: var(--brand-secondary);
   --hero-selected: var(--brand-secondary);
   --on-hero-selected: #fff;
   --overlay: #07162299;
@@ -45,6 +59,24 @@
   --shadow-float: 0 14px 32px #051e3238;
   --speed: 150ms;
   --focus-width: 3px;
+  /* Superficies estructurales del acceso; la marca y acciones siguen siendo editables. */
+  --access-bg: light-dark(#f5faff, #080f19);
+  --access-panel: light-dark(#f4faff, #111e30);
+  --access-feature: light-dark(#e7f5ff, #102641);
+  --access-feature-text: light-dark(#102a40, #eef7ff);
+  --access-curve: light-dark(#287eb4, #83d8ff);
+  --access-glow: light-dark(#68c9f24a, #218ae05c);
+  --access-nav: #0c1723;
+  --access-nav-text: #f4f9fc;
+  --access-nav-hover: #294b65;
+  --access-nav-border: #8aa9bf;
+  --access-nav-focus: #a8d8f6;
+  --access-edge: light-dark(#bbd5e5, #416582);
+  --access-shadow: light-dark(0 24px 70px #16385422, 0 24px 80px #00000070);
+  /* Elevación de componentes compartidos: independiente de los colores publicados. */
+  --workspace-shadow: light-dark(0 10px 32px #173c5912, 0 12px 34px #00000038);
+  --workspace-shadow-hover: light-dark(0 16px 38px #173c5920, 0 16px 40px #00000052);
+  --workspace-highlight: light-dark(#ffffffa6, #ffffff0d);
 }
 
 [data-theme="light"] { color-scheme: light; }

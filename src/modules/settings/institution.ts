@@ -16,9 +16,9 @@ export const defaultInstitution = {
   employmentTitle: "Empleo",
   employmentText: null,
   footerText: null,
-  primaryColor: "#142d40",
-  secondaryColor: "#28637b",
-  accentColor: "#4387a1",
+  primaryColor: "#69b2e6",
+  secondaryColor: "#17628f",
+  accentColor: "#eaf5fc",
   contactEmail: null,
   contactPhone: null,
   contactAddress: null,
@@ -101,20 +101,36 @@ function textOn(color: string) {
 
 export function palette(colors: Colors) {
   const { primaryColor, secondaryColor, accentColor } = colors;
-  const darkAction = mix(secondaryColor, "#e0f7ff", 0.7);
+  // Las superficies actuales son el contrato compartido con tokens.css y la vista previa.
+  // La marca publicada permanece intacta; solo se adaptan los colores funcionales derivados.
+  let darkAction = mix(secondaryColor, "#eaf5fc", 0.65);
+  let lightAction = secondaryColor;
+  for (let step = 1; (contrast(lightAction, "#dceaf1") < 4.5 || contrast(lightAction, "#ffffff") < 4.5) && step <= 100; step++) {
+    lightAction = mix(secondaryColor, "#000000", step / 100);
+  }
+  for (let step = 1; contrast(darkAction, "#324c60") < 4.5 && step <= 100; step++) {
+    darkAction = mix(mix(secondaryColor, "#eaf5fc", 0.65), "#ffffff", step / 100);
+  }
+  const darkText = textOn(darkAction);
+  const selectionTarget = contrast(primaryColor, "#000000") >= contrast(primaryColor, "#ffffff") ? "#000000" : "#ffffff";
+  let selection = secondaryColor;
+  for (let step = 1; contrast(selection, primaryColor) < 3 && step <= 100; step++) {
+    selection = mix(secondaryColor, selectionTarget, step / 100);
+  }
   return {
     "--brand-primary": primaryColor,
     "--brand-secondary": secondaryColor,
     "--brand-accent": accentColor,
     "--hero": primaryColor,
-    "--on-hero": textOn(primaryColor),
-    "--hero-line": mix(primaryColor, textOn(primaryColor), 0.42),
-    "--hero-selected": secondaryColor,
-    "--on-hero-selected": textOn(secondaryColor),
-    "--action-light": secondaryColor,
+    "--on-hero": contrast(primaryColor, "#142b40") >= 4.5 ? "#142b40" : textOn(primaryColor),
+    "--hero-line": secondaryColor,
+    "--hero-selected": selection,
+    "--on-hero-selected": textOn(selection),
+    "--action-light": lightAction,
     "--action-dark": darkAction,
-    "--on-action-dark": textOn(darkAction),
-    "--action-hover-light": mix(secondaryColor, "#000000", 0.18),
+    "--on-action-light": "#ffffff",
+    "--on-action-dark": darkText,
+    "--action-hover-light": mix(lightAction, "#000000", 0.18),
     "--action-hover-dark": mix(darkAction, "#ffffff", 0.18),
   };
 }
@@ -122,12 +138,10 @@ export function palette(colors: Colors) {
 export function colorIssues(colors: Colors) {
   if (colorKeys.some(key => !/^#[0-9a-f]{6}$/i.test(colors[key]))) return [];
   const result: { field: keyof Colors; message: string }[] = [];
-  if (contrast(colors.primaryColor, colors.accentColor) < 3) {
-    result.push({ field: "accentColor", message: "El acento debe distinguirse del color principal (contraste de 3:1)." });
-  }
+  // Accent is decorative, never text or a sole status indicator on the primary color.
   const dark = palette(colors)["--action-dark"];
-  if (contrast(colors.secondaryColor, "#dceaf1") < 4.5 || contrast(dark, "#324c60") < 4.5) {
-    result.push({ field: "secondaryColor", message: "Elige un color secundario que permita leer enlaces y botones en ambos temas (4,5:1)." });
+  if (contrast(colors.secondaryColor, "#dceaf1") < 3 || contrast(dark, "#324c60") < 4.5) {
+    result.push({ field: "secondaryColor", message: "Elige un color secundario distinguible en claro y oscuro. Los tonos de enlaces y botones se ajustan para mantener 4,5:1." });
   }
   return result;
 }

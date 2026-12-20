@@ -20,9 +20,9 @@ model SiteSettings {
   employmentTitle   String              @default("Empleo")
   employmentText    String?
   footerText        String?
-  primaryColor      String              @default("#142d40")
-  secondaryColor    String              @default("#28637b")
-  accentColor       String              @default("#4387a1")
+  primaryColor      String              @default("#1b7895")
+  secondaryColor    String              @default("#007fad")
+  accentColor       String              @default("#ffa630")
   contactEmail      String?
   contactPhone      String?
   contactAddress    String?
@@ -95,6 +95,11 @@ model User {
   uploads        InstitutionalAsset[] @relation("AssetUploader")
   brandVersions  InstitutionVersion[] @relation("InstitutionPublisher")
   media          MediaResource[] @relation("MediaActor")
+  courses        Course[] @relation("CourseActor")
+  assessmentAttempts AssessmentAttempt[]
+  lessonProgress LessonProgress[]
+  assessmentReviews AssessmentReview[]
+  employmentOffers EmploymentOffer[] @relation("EmploymentOfferResponsible")
 }
 
 model Account {
@@ -218,6 +223,9 @@ model MediaResource {
   createdAt   DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
   archivedAt  DateTime?      @db.Timestamptz(3)
+  courseCovers Course[] @relation("CourseCover")
+  lessonVideos Lesson[] @relation("LessonVideo")
+  lessonDocuments LessonDocument[]
 
   @@index([status, leaseUntil])
   @@index([kind, origin, status])
@@ -238,4 +246,255 @@ model MediaTrack {
 
   @@id([videoId, language])
   @@index([resourceId])
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model CourseCategory {
+  id          String   @id @db.Uuid
+  name        String
+  normalizedName String @unique
+  slug        String   @unique
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  courses     Course[]
+}
+
+model Course {
+  id          String @id @db.Uuid
+  title       String
+  slug        String @unique
+  summary     String
+  description String
+  objectives  String[]
+  status      CourseStatus @default(DRAFT)
+  version     Int @default(1)
+  categoryId  String? @db.Uuid
+  category    CourseCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  coverId     String? @db.Uuid
+  cover       MediaResource? @relation("CourseCover", fields: [coverId], references: [id], onDelete: Restrict)
+  actorId     String?
+  actor       User? @relation("CourseActor", fields: [actorId], references: [id], onDelete: SetNull)
+  lessons     Lesson[]
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  publishedAt DateTime? @db.Timestamptz(3)
+  archivedAt  DateTime? @db.Timestamptz(3)
+
+  @@index([status, publishedAt, id])
+  @@index([categoryId, status])
+}
+
+model Lesson {
+  id          String @id @db.Uuid
+  courseId    String @db.Uuid
+  course      Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  title       String
+  description String?
+  position    Int
+  externalQuestionnaireUrl String?
+  externalQuestionnaireLabel String?
+  videoId     String? @db.Uuid
+  video       MediaResource? @relation("LessonVideo", fields: [videoId], references: [id], onDelete: Restrict)
+  documents   LessonDocument[]
+  questionnaire Questionnaire?
+  progress LessonProgress[]
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([courseId, position])
+  @@index([videoId])
+}
+
+model LessonDocument {
+  lessonId String @db.Uuid
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  mediaId  String @db.Uuid
+  media    MediaResource @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([lessonId, mediaId])
+  @@index([mediaId])
+}
+
+enum AssessmentVersionStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum AssessmentAttemptStatus {
+  IN_PROGRESS
+  PENDING_REVIEW
+  PASSED
+  FAILED
+}
+
+model Questionnaire {
+  id String @id @db.Uuid
+  lessonId String @unique @db.Uuid
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  versions AssessmentVersion[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model AssessmentVersion {
+  id String @id @db.Uuid
+  questionnaireId String @db.Uuid
+  questionnaire Questionnaire @relation(fields: [questionnaireId], references: [id], onDelete: Restrict)
+  number Int
+  status AssessmentVersionStatus @default(DRAFT)
+  title String
+  instructions String
+  passingPercent Int @default(80)
+  maxAttempts Int?
+  questions AssessmentQuestion[]
+  attempts AssessmentAttempt[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  publishedAt DateTime? @db.Timestamptz(3)
+
+  @@unique([questionnaireId, number])
+  @@index([questionnaireId, status])
+}
+
+model AssessmentQuestion {
+  id String @id @db.Uuid
+  logicalId String @db.Uuid
+  versionId String @db.Uuid
+  version AssessmentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  position Int
+  text String
+  type String
+  points Int
+  required Boolean
+  options AssessmentOption[]
+  answers AssessmentAnswer[]
+
+  @@unique([versionId, logicalId])
+  @@unique([versionId, position])
+}
+
+model AssessmentOption {
+  id String @id @db.Uuid
+  logicalId String @db.Uuid
+  questionId String @db.Uuid
+  question AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  position Int
+  text String
+  correct Boolean
+
+  @@unique([questionId, logicalId])
+  @@unique([questionId, position])
+}
+
+model AssessmentAttempt {
+  id String @id @db.Uuid
+  versionId String @db.Uuid
+  version AssessmentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status AssessmentAttemptStatus @default(IN_PROGRESS)
+  startedAt DateTime @default(now()) @db.Timestamptz(3)
+  submittedAt DateTime? @db.Timestamptz(3)
+  earnedPoints Int?
+  maximumPoints Int?
+  percent Float?
+  answers AssessmentAnswer[]
+
+  @@index([userId, versionId, startedAt])
+}
+
+model AssessmentAnswer {
+  id String @id @db.Uuid
+  attemptId String @db.Uuid
+  attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  questionId String @db.Uuid
+  question AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  optionIds String[] @db.Uuid
+  text String?
+  points Int?
+  reviews AssessmentReview[]
+
+  @@unique([attemptId, questionId])
+}
+
+model AssessmentReview {
+  id String @id @db.Uuid
+  answerId String @db.Uuid
+  answer AssessmentAnswer @relation(fields: [answerId], references: [id], onDelete: Restrict)
+  reviewerId String
+  reviewer User @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+  points Int
+  feedback String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([answerId, createdAt])
+}
+
+model LessonProgress {
+  id String @id @db.Uuid
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  lessonId String @db.Uuid
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  contentRef String
+  positionMs Int @default(0)
+  durationMs Int?
+  intervals Json
+  completedAt DateTime? @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([userId, lessonId, contentRef])
+  @@index([userId, updatedAt])
+}
+
+enum EmploymentMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum EmploymentSchedule {
+  FULL_TIME
+  PART_TIME
+  OTHER
+}
+
+enum EmploymentOfferStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model EmploymentOffer {
+  id                  String               @id @db.Uuid
+  title               String
+  organization        String
+  location            String
+  mode                EmploymentMode
+  schedule            EmploymentSchedule
+  contractType        String?
+  description         String
+  requirements        String
+  benefits            String?
+  applicationUrl      String
+  deadline            DateTime?            @db.Date
+  status              EmploymentOfferStatus @default(DRAFT)
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  publishedAt         DateTime?            @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
+  archivedAt          DateTime?            @db.Timestamptz(3)
+  responsibleAdminId  String
+  responsibleAdmin    User                 @relation("EmploymentOfferResponsible", fields: [responsibleAdminId], references: [id], onDelete: Restrict)
+
+  @@index([status, updatedAt, id])
+  @@index([status, publishedAt, id])
+  @@index([mode, schedule, status])
+  @@index([deadline])
+  @@index([responsibleAdminId, createdAt])
 }

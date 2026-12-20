@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, FileSpreadsheet, History, ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
 import { ThemeSwitcher } from "../theme/switcher";
 import { Avatar } from "../ui/elements";
 import { AuthForm } from "../auth-form";
@@ -13,7 +13,16 @@ const adminLinks = [
   { url: "/admin", title: "Resumen", icon: LayoutDashboard },
   { url: "/admin/usuarios", title: "Usuarios", icon: UsersRound },
   { url: "/admin/multimedia", title: "Multimedia", icon: Film },
+  { url: "/admin/formacion", title: "Formación", icon: BookOpen },
+  { url: "/admin/empleo", title: "Empleo", icon: BriefcaseBusiness },
+  { url: "/admin/informes", title: "Informes", icon: FileSpreadsheet },
   { url: "/admin/personalizacion", title: "Personalización", icon: Palette },
+];
+const participantLinks = [
+  { url: "/inicio", title: "Inicio", icon: Home },
+  { url: "/formacion", title: "Formación", icon: BookOpen },
+  { url: "/empleo", title: "Empleo", icon: BriefcaseBusiness },
+  { url: "/historial", title: "Historial", icon: History },
 ];
 
 function AccountMenu({ name, admin }: { name: string; admin: boolean }) {
@@ -74,7 +83,8 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
   const path = usePathname();
   const [compact, setCompact] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
-  const current = adminLinks.find(item => item.url === path)?.title;
+  const isCurrent = (url: string) => path === url || (url !== "/admin" && url !== "/inicio" && Boolean(path?.startsWith(`${url}/`)));
+  const current = adminLinks.find(item => isCurrent(item.url))?.title;
 
   function closeDrawer(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
@@ -92,7 +102,7 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
             key={url}
             title={title}
             aria-label={title}
-            aria-current={path === url ? "page" : undefined}
+            aria-current={isCurrent(url) ? "page" : undefined}
             href={url}
             onClick={id === "secciones-movil" ? closeDrawer : undefined}
           >
@@ -101,6 +111,14 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
         ))}
       </nav>
     );
+  }
+
+  function participantNavigation(mobile = false) {
+    return <nav className={mobile ? "participant-drawer-nav" : "participant-nav"} aria-label="Secciones del participante">
+      {participantLinks.map(({ url, title, icon: Icon }) => <Link key={url} href={url} aria-current={isCurrent(url) ? "page" : undefined} onClick={mobile ? closeDrawer : undefined}>
+        <Icon size={18} aria-hidden="true" /><span>{title}</span>
+      </Link>)}
+    </nav>;
   }
 
   return (
@@ -148,12 +166,9 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
             </>
           ) : (
             <>
-              <Link href="/inicio" className="participant-brand"><BrandName name={platform} logo={logo} /></Link>
-              <nav className="participant-nav" aria-label="Secciones del participante">
-                <Link aria-current={path === "/inicio" ? "page" : undefined} href="/inicio">
-                  <Home size={18} aria-hidden="true" /> Inicio
-                </Link>
-              </nav>
+              <Link href="/inicio" className="participant-brand"><BrandName name={platform} logo={logo} inline /></Link>
+              {participantNavigation()}
+              <button type="button" className="icon-button participant-menu" aria-label="Abrir navegación" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}><Menu size={22} aria-hidden="true" /></button>
             </>
           )}
           <ThemeSwitcher />
@@ -162,17 +177,15 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
         <main id="contenido" tabIndex={-1} className="canvas">{children}</main>
         {footer}
       </div>
-      {admin && (
-        <dialog ref={drawer} className="drawer" aria-label="Navegación administrativa">
+      <dialog ref={drawer} className="drawer" aria-label={admin ? "Navegación administrativa" : "Navegación del participante"}>
           <header>
             <div className="drawer-brand"><BrandName name={platform} logo={logo} inline /></div>
             <button type="button" className="icon-button" aria-label="Cerrar navegación" onClick={() => drawer.current?.close()}>
               <X size={20} aria-hidden="true" />
             </button>
           </header>
-          {navigation("secciones-movil")}
+          {admin ? navigation("secciones-movil") : participantNavigation(true)}
         </dialog>
-      )}
     </div>
   );
 }
