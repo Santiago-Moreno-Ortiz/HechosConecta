@@ -11,7 +11,7 @@ Estados: **Verificado** significa que la comprobación se ejecutó; **Pendiente*
 | 5 | Ofertas por estado y vigencia temporal | Verificado | Publicadas vencida y vigente, borrador y archivada; vencer no cambia el estado publicado. |
 | 6 | Resumen sin datos privados ni valores simulados | Verificado | La respuesta del servicio solo contiene fecha y agregados; prueba rechaza emails e IDs de fixtures. Chrome compara cifras mostradas con PostgreSQL. |
 | 7 | Sesión, cuenta activa, contraseña inicial y rol ADMIN | Verificado | HTTP sin sesión redirige; participante redirige a `/inicio`; consulta del servicio rechaza rol no administrativo. La puerta de página usa `pageUser("admin")`. |
-| 8 | Estado de datos vacíos, carga y error | Pendiente | Grupo G verificó mensajes de ausencia en cursos, recursos y ofertas. `loading.tsx` y `error.tsx` se compilaron, pero no se provocó una caída de base ni una transición de carga para recorrer esos estados en navegador. |
+| 8 | Estado de datos vacíos, carga y error | Verificado | Grupo G verificó vacíos. En grupo I, Chrome vio el mensaje genérico al fallar una consulta de PostgreSQL aislado (tabla `Course` renombrada temporalmente); sin detalles internos en el cuerpo. Tras restaurar la tabla, una recarga recuperó los indicadores. No se detuvo la base habitual. El control «Reintentar» se mostró, pero la recuperación que se registra como evidencia fue con recarga completa. |
 | 9 | Responsive, claro/oscuro, paleta e isotipo compartido | Verificado | Chrome a 375 y 1440 px, temas claro y oscuro, token `#69b2e6`, sin desbordamiento horizontal. Capturas temporales en `/tmp/hechos-dashboard-shots-*`. |
 | 10 | Accesibilidad automatizada y foco | Verificado parcialmente | Cuatro auditorías axe (375/1440 × claro/oscuro), sin incidencias; foco inicial llega al enlace de salto. No equivale a revisión WCAG integral. |
 | 11 | Persistencia tras reiniciar | Verificado | Runner completo reinició Next.js en PostgreSQL aislado; la prueba de dashboard recuperó las filas de cursos, progreso, multimedia y empleo. |
@@ -30,4 +30,4 @@ Estados: **Verificado** significa que la comprobación se ejecutó; **Pendiente*
 - Esquema Prisma válido; las diez migraciones existentes se aplicaron a la base aislada. No se cambió ni se migró la base habitual.
 - TypeScript, ESLint y build de producción Webpack correctos.
 
-Pendientes: probar el boundary de error forzando un fallo de PostgreSQL y revisión manual con tecnologías de asistencia. Las comprobaciones axe y la navegación inicial por teclado no constituyen conformidad global WCAG.
+Pendiente: revisión manual con tecnologías de asistencia. La prueba del boundary de error se completó en grupo I; axe y la navegación inicial por teclado no constituyen conformidad global WCAG.

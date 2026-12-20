@@ -34,3 +34,7 @@ No se cambia el esquema ni se crean migraciones. Los indicadores leen los modelo
 Las tarjetas se organizan por Usuarios, Formación, Multimedia y Empleo, seguidas de accesos directos. El texto junto a cada cifra declara su alcance. Los valores cero se muestran como cero y las áreas vacías tienen un mensaje de estado; se incluyen límites de error/reintento y estado de carga. Claro/oscuro usan tokens del sistema, con rejilla adaptativa.
 
 La auditoría automática axe complementa, pero no reemplaza, una comprobación manual completa con lectores de pantalla y otras tecnologías de asistencia.
+
+## Estado de error y recuperación
+
+En una base PostgreSQL efímera de integración se renombró temporalmente `Course` para provocar un fallo de una consulta agregada. En Chrome, un administrador autenticado vio únicamente el mensaje «No se pudieron consultar los indicadores. Vuelve a intentarlo.»; el cuerpo no expuso códigos Prisma, SQL, URL de base ni nombres internos. Se restauró la tabla, Prisma volvió a consultar la base y una recarga completa recuperó los indicadores. La prueba no detuvo ni modificó la base habitual. El control «Reintentar» está presente; la recuperación automatizada observada se verificó tras recargar, no se declara que el botón haya recuperado por sí solo este fallo de renderizado servidor.

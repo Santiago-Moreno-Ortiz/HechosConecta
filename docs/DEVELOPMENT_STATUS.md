@@ -221,4 +221,23 @@ En la rama `feat/employment-portal`, partiendo de `d783d25`, se sustituyó el re
 
 El estado de cuentas activas representa `banned = false`, no sesiones conectadas. El progreso cuenta participantes distintos y filas con finalización; no significa que el curso se haya aprobado. La disponibilidad de recursos no implica uso. La oferta publicada y la vigencia se muestran por separado. Véanse las fórmulas y limitaciones en [Panel administrativo](ADMIN_DASHBOARD.md) y el detalle criterio por criterio en [aceptación de Fase 10.1](FASE_10_1_ACEPTACION.md).
 
-Quedan pendientes una prueba de navegador que fuerce el estado de error del panel y una evaluación manual con tecnologías de asistencia. No se verificó accesibilidad integral WCAG. No se inició Fase 10.2.
+La prueba de error del panel se completó después: Chrome vio el estado genérico en una falla controlada de una dependencia de PostgreSQL aislado, sin datos internos; tras restaurar la tabla, la recarga recuperó los indicadores. El botón Reintentar apareció, pero la evidencia de recuperación se obtuvo mediante recarga. Sigue pendiente la evaluación manual con tecnologías de asistencia. No se verificó accesibilidad integral WCAG.
+
+## Fase 10.2 · Informes administrativos y CSV
+
+Se añadió `/admin/informes` con informes de Usuarios, Formación, Multimedia y Empleo; los filtros, los conteos y la paginación consultan PostgreSQL. `/api/admin/informes` genera CSV solo para administradores y audita exportaciones con sus filtros no textuales, sin registrar filas ni términos de búsqueda. La exportación conserva exactamente los filtros visibles, excluye la paginación y queda limitada a 5000 filas, 20 MiB y 12 descargas por minuto por administrador. No hay migraciones ni servicios externos.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Unitarias | 94/94. Incluyen BOM/UTF-8, separador, CRLF, comillas, saltos, inyección de fórmulas y límites de filas/bytes. |
+| Integración completa | 70 escenarios aprobados con PostgreSQL aislado, incluidos autenticación, los cuatro informes, filtros, paginación, exportación vacía, auditoría y regresión. Nueve comprobaciones de navegador quedaron omitidas en la ejecución general (grupos de navegador se ejecutan por separado). |
+| Grupo de informes | 2/2 pruebas de HTTP y Chrome. Se descargó `informe-usuarios.csv`, se verificaron BOM y contenido, se recorrieron los cuatro informes y se comprobaron filtros, 375/1440 px y ambos temas. |
+| Accesibilidad | Cuatro auditorías axe del informe en Chrome, dos anchuras por dos temas, sin incidencias. No es una declaración de conformidad WCAG global. |
+| Persistencia y migraciones | Siete pruebas de reinicio de la suite completa pasaron. Las diez migraciones se aplicaron en PostgreSQL aislado; la base habitual informa esquema actualizado y no recibió migraciones. |
+| Calidad | Prisma, TypeScript, ESLint, build de producción Webpack y `git diff --check` correctos. |
+
+El caso de error del panel también se probó por separado en Chrome con la base efímera: consulta fallida, mensaje sin detalles internos, restauración de la tabla y recuperación del panel tras recarga. La aplicación habitual no se detuvo ni sus datos se tocaron. Excel instalado y revisión manual WCAG siguen pendientes.
+
+Las capturas y el archivo CSV ficticio descargado por Chrome se conservaron como evidencia temporal en `/tmp/hechos-reports-shots-AybXjf/` (no se añadieron al repositorio).
+
+Las definiciones, columnas y filtros están en [ADMIN_REPORTS.md](ADMIN_REPORTS.md); la evidencia criterio por criterio está en [FASE_10_2_ACEPTACION.md](FASE_10_2_ACEPTACION.md). Queda pendiente abrir el archivo con Microsoft Excel instalado y una revisión manual de accesibilidad con ayudas técnicas. No se implementaron BI ni dashboards externos y no se inició la Fase 11.

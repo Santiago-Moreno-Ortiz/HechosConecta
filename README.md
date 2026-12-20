@@ -58,6 +58,7 @@ Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal pr
 - [Ofertas de empleo (Fase 9.1)](docs/EMPLOYMENT.md)
 - [Matriz de aceptación Fase 9.1](docs/FASE_9_1_ACEPTACION.md)
 - [Panel administrativo e indicadores (Fase 10.1)](docs/ADMIN_DASHBOARD.md)
+- [Informes administrativos y CSV (Fase 10.2)](docs/ADMIN_REPORTS.md)
 - [Hoja de ruta](docs/ROADMAP.md)
 
 - [Especificación y criterios de aceptación](docs/PROJECT_SPEC.md)

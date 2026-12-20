@@ -12,7 +12,7 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run tests/health.test.ts tests/policy.test.ts tests/users-csv.test.ts tests/theme-switcher.test.tsx tests/institution.test.ts tests/media.test.ts tests/assessment-rules.test.ts tests/pending-intervals.test.ts tests/provider-events.test.ts tests/training-mvp.test.ts tests/employment.test.ts tests/admin-dashboard.test.ts",
+    "test": "vitest run tests/health.test.ts tests/policy.test.ts tests/users-csv.test.ts tests/theme-switcher.test.tsx tests/institution.test.ts tests/media.test.ts tests/assessment-rules.test.ts tests/pending-intervals.test.ts tests/provider-events.test.ts tests/training-mvp.test.ts tests/employment.test.ts tests/admin-dashboard.test.ts tests/admin-reports.test.ts",
     "test:integration": "tsx scripts/test-identity.ts",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",

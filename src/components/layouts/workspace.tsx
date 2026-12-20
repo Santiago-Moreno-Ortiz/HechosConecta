@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, BriefcaseBusiness, History, ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, FileSpreadsheet, History, ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
 import { ThemeSwitcher } from "../theme/switcher";
 import { Avatar } from "../ui/elements";
 import { AuthForm } from "../auth-form";
@@ -15,6 +15,7 @@ const adminLinks = [
   { url: "/admin/multimedia", title: "Multimedia", icon: Film },
   { url: "/admin/formacion", title: "Formación", icon: BookOpen },
   { url: "/admin/empleo", title: "Empleo", icon: BriefcaseBusiness },
+  { url: "/admin/informes", title: "Informes", icon: FileSpreadsheet },
   { url: "/admin/personalizacion", title: "Personalización", icon: Palette },
 ];
 
