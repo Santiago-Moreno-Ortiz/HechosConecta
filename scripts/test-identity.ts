@@ -58,9 +58,33 @@ async function stopServer(server: Awaited<ReturnType<typeof startServer>>) {
 
 let server = await startServer();
 try {
-  run("vitest", ["run", "tests/database.test.ts", "tests/identity.test.ts", "--reporter=verbose"]);
-  run("vitest", ["run", "tests/institution.integration.test.ts", "--reporter=verbose"]);
-  run("vitest", ["run", "tests/media.integration.test.ts", "--reporter=verbose"]);
+  const visualGroup = process.env.HECHOS_VISUAL_GROUP;
+  const groups: Record<string, string[]> = {
+    A: ["tests/database.test.ts", "tests/identity.test.ts"],
+    B: ["tests/identity.test.ts"],
+    C: ["tests/institution.integration.test.ts"],
+    D: ["tests/media.integration.test.ts"],
+    E: ["tests/media.integration.test.ts", "tests/training-mvp.integration.test.ts", "tests/learning.integration.test.ts"],
+  };
+  const suites = visualGroup ? groups[visualGroup] : undefined;
+  if (visualGroup && !suites) throw new Error("HECHOS_VISUAL_GROUP debe ser A, B, C, D o E.");
+  const runSuite = (paths: string[]) => run("vitest", ["run", ...paths, "--reporter=verbose"]);
+  if (visualGroup === "E") {
+    // Mantener estas dos suites seriales: ambas crean sesiones de prueba y comparten el servidor aislado.
+    for (const suite of suites ?? []) runSuite([suite]);
+  } else if (suites) runSuite(suites);
+  else {
+    runSuite(["tests/database.test.ts", "tests/identity.test.ts"]);
+    runSuite(["tests/institution.integration.test.ts"]);
+    runSuite(["tests/media.integration.test.ts"]);
+    runSuite(["tests/assessments.integration.test.ts"]);
+    runSuite(["tests/learning.integration.test.ts"]);
+    runSuite(["tests/attempts.integration.test.ts"]);
+    runSuite(["tests/training-mvp.integration.test.ts"]);
+  }
+  if (visualGroup) {
+    console.log(`Grupo visual ${visualGroup} ejecutado en PostgreSQL aislado.`);
+  } else {
   const body = await (await fetch(origin + "/login")).text();
   const logo = /<img[^>]+src="(\/api\/institution\/assets\/[^"]+)"/.exec(body)?.[1];
   if (!body.includes("Portal de prueba tras reiniciar") || !logo) throw new Error("No se publicó la configuración de prueba.");
@@ -76,6 +100,8 @@ try {
   }
   console.log("Persistencia institucional verificada después de repetir el seed y reiniciar Next.js.");
   run("vitest", ["run", "tests/media-restart.integration.test.ts", "--reporter=verbose"]);
+  run("vitest", ["run", "tests/assessments-restart.integration.test.ts", "--reporter=verbose"]);
+  }
 } finally {
   await stopServer(server);
 }

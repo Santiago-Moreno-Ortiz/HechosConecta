@@ -20,9 +20,9 @@ model SiteSettings {
   employmentTitle   String              @default("Empleo")
   employmentText    String?
   footerText        String?
-  primaryColor      String              @default("#142d40")
-  secondaryColor    String              @default("#28637b")
-  accentColor       String              @default("#4387a1")
+  primaryColor      String              @default("#1b7895")
+  secondaryColor    String              @default("#007fad")
+  accentColor       String              @default("#ffa630")
   contactEmail      String?
   contactPhone      String?
   contactAddress    String?
@@ -96,6 +96,9 @@ model User {
   brandVersions  InstitutionVersion[] @relation("InstitutionPublisher")
   media          MediaResource[] @relation("MediaActor")
   courses        Course[] @relation("CourseActor")
+  assessmentAttempts AssessmentAttempt[]
+  lessonProgress LessonProgress[]
+  assessmentReviews AssessmentReview[]
 }
 
 model Account {
@@ -294,9 +297,13 @@ model Lesson {
   title       String
   description String?
   position    Int
+  externalQuestionnaireUrl String?
+  externalQuestionnaireLabel String?
   videoId     String? @db.Uuid
   video       MediaResource? @relation("LessonVideo", fields: [videoId], references: [id], onDelete: Restrict)
   documents   LessonDocument[]
+  questionnaire Questionnaire?
+  progress LessonProgress[]
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 
@@ -312,4 +319,135 @@ model LessonDocument {
 
   @@id([lessonId, mediaId])
   @@index([mediaId])
+}
+
+enum AssessmentVersionStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum AssessmentAttemptStatus {
+  IN_PROGRESS
+  PENDING_REVIEW
+  PASSED
+  FAILED
+}
+
+model Questionnaire {
+  id String @id @db.Uuid
+  lessonId String @unique @db.Uuid
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  versions AssessmentVersion[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model AssessmentVersion {
+  id String @id @db.Uuid
+  questionnaireId String @db.Uuid
+  questionnaire Questionnaire @relation(fields: [questionnaireId], references: [id], onDelete: Restrict)
+  number Int
+  status AssessmentVersionStatus @default(DRAFT)
+  title String
+  instructions String
+  passingPercent Int @default(80)
+  maxAttempts Int?
+  questions AssessmentQuestion[]
+  attempts AssessmentAttempt[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  publishedAt DateTime? @db.Timestamptz(3)
+
+  @@unique([questionnaireId, number])
+  @@index([questionnaireId, status])
+}
+
+model AssessmentQuestion {
+  id String @id @db.Uuid
+  logicalId String @db.Uuid
+  versionId String @db.Uuid
+  version AssessmentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  position Int
+  text String
+  type String
+  points Int
+  required Boolean
+  options AssessmentOption[]
+  answers AssessmentAnswer[]
+
+  @@unique([versionId, logicalId])
+  @@unique([versionId, position])
+}
+
+model AssessmentOption {
+  id String @id @db.Uuid
+  logicalId String @db.Uuid
+  questionId String @db.Uuid
+  question AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  position Int
+  text String
+  correct Boolean
+
+  @@unique([questionId, logicalId])
+  @@unique([questionId, position])
+}
+
+model AssessmentAttempt {
+  id String @id @db.Uuid
+  versionId String @db.Uuid
+  version AssessmentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status AssessmentAttemptStatus @default(IN_PROGRESS)
+  startedAt DateTime @default(now()) @db.Timestamptz(3)
+  submittedAt DateTime? @db.Timestamptz(3)
+  earnedPoints Int?
+  maximumPoints Int?
+  percent Float?
+  answers AssessmentAnswer[]
+
+  @@index([userId, versionId, startedAt])
+}
+
+model AssessmentAnswer {
+  id String @id @db.Uuid
+  attemptId String @db.Uuid
+  attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  questionId String @db.Uuid
+  question AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  optionIds String[] @db.Uuid
+  text String?
+  points Int?
+  reviews AssessmentReview[]
+
+  @@unique([attemptId, questionId])
+}
+
+model AssessmentReview {
+  id String @id @db.Uuid
+  answerId String @db.Uuid
+  answer AssessmentAnswer @relation(fields: [answerId], references: [id], onDelete: Restrict)
+  reviewerId String
+  reviewer User @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+  points Int
+  feedback String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([answerId, createdAt])
+}
+
+model LessonProgress {
+  id String @id @db.Uuid
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  lessonId String @db.Uuid
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  contentRef String
+  positionMs Int @default(0)
+  durationMs Int?
+  intervals Json
+  completedAt DateTime? @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([userId, lessonId, contentRef])
+  @@index([userId, updatedAt])
 }

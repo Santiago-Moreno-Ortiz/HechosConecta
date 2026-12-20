@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-El horizonte de la primera versión es de unos 12 días. Cada fase requiere validación de sus entregables antes de avanzar. La distribución de días dependerá de las decisiones de la asociación.
+El horizonte de la primera versión es de unos 12 días. La Fase 8 fue redefinida para el MVP: enlazar cuestionarios externos y conservar el historial simple. El backend de cuestionarios internos se reserva a versión 2. La Fase 9 no comienza hasta cerrar la evidencia pendiente de paleta indicada en la matriz de aceptación. La distribución de días dependerá de las decisiones de la asociación.
 
 | Fase | Entregable y criterio de salida |
 | --- | --- |
@@ -11,9 +11,8 @@ El horizonte de la primera versión es de unos 12 días. Cada fase requiere vali
 | 5. Personalización institucional | Edición persistente, vista previa, recursos de imagen, publicación, historial y restauración. |
 | 6. Multimedia | Biblioteca, carga privada, reproducción por rangos, subtítulos y proveedores autorizados. |
 | 7. Formación | Administración y consulta de cursos y contenidos ordenados. |
-| 8. Cuestionarios | Editor de preguntas, evaluación reproducible y vínculo al contenido. |
-| 9. Progreso e historial | Reanudación de vídeos y consulta individual autorizada de cursos, respuestas y resultados. |
-| 10. Empleo | Publicación administrativa y consulta de vacantes y oportunidades vigentes. |
-| 11. Panel administrativo | Flujos autogestionables integrados, confirmaciones y auditoría de operaciones sensibles. |
-| 12. Calidad integral | Pruebas Playwright, accesibilidad, responsive, seguridad y carga representativa de 400 cuentas y 40 concurrentes. |
-| 13. Entrega | Despliegue aprobado, restauración probada, manual operativo y validación institucional y legal previa al alta real. |
+| 8. Formación MVP | Cursos, vídeos y enlace HTTPS a cuestionario externo. Historial individual de reproducción. Las evaluaciones internas versionadas se conservan para una versión futura. |
+| 9. Portal de empleo | Publicación administrativa y consulta de vacantes y oportunidades vigentes. |
+| 10. Panel administrativo | Flujos autogestionables integrados, confirmaciones y auditoría de operaciones sensibles. |
+| 11. Calidad integral | Pruebas Playwright, accesibilidad, responsive, seguridad y carga representativa. |
+| 12. Entrega | Despliegue aprobado, restauración probada, manual operativo y validación institucional y legal previa al alta real. |

@@ -24,6 +24,7 @@ export default async function ParticipantPage() {
           <dt>Tipo de cuenta</dt><dd>{user.role === "admin" ? "Administración" : "Participante"}</dd>
         </dl>
         <div className="actions">
+          <Link className="button" href="/historial">Mi historial formativo</Link>
           <Link className="button" href="/cambiar-contrasena">Cambiar contraseña</Link>
           {user.role === "admin" && <Link className="button" href="/admin">Ir a administración</Link>}
         </div>

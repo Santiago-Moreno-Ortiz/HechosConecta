@@ -190,11 +190,17 @@ async function testPage(page, path, slug, capture = false, waitForRows = false) 
       const rendered = await identity.evaluate(element => {
         const symbol = element.querySelector(".brand-symbol-default");
         const { width, height } = symbol.getBoundingClientRect();
-        return { square: width === height && width > 0, paint: getComputedStyle(symbol).backgroundColor,
-          text: getComputedStyle(element).color, hasMask: getComputedStyle(symbol).maskImage.endsWith('/identidad/isotipo-hechos.png")') };
+        const light = symbol.querySelector(".brand-symbol-light");
+        const dark = symbol.querySelector(".brand-symbol-dark");
+        return { square: width === height && width > 0,
+          lightVisible: getComputedStyle(light).display !== "none",
+          darkVisible: getComputedStyle(dark).display !== "none",
+          source: (getComputedStyle(dark).display !== "none" ? dark : light).getAttribute("src"),
+          objectFit: getComputedStyle(getComputedStyle(dark).display !== "none" ? dark : light).objectFit };
       });
-      const ink = theme === "dark" ? "rgb(255, 255, 255)" : "rgb(20, 32, 51)";
-      assert.deepEqual(rendered, { square: true, paint: ink, text: ink, hasMask: true }, `${slug} ${width} ${theme}`);
+      const source = theme === "dark" ? "/identidad/isotipo-hechos-oscuro.png" : "/identidad/isotipo-hechos.png";
+      assert.deepEqual(rendered, { square: true, lightVisible: theme === "light", darkVisible: theme === "dark",
+        source, objectFit: "contain" }, `${slug} ${width} ${theme}`);
       if (width !== 375 && width !== 1440) continue;
       await audit(page, `${slug} ${width} ${theme}`);
       if (capture) {
@@ -323,7 +329,7 @@ try {
   await setTheme(guest, "system");
   for (const colorScheme of ["dark", "light"]) {
     await guest.emulateMedia({ colorScheme });
-    const expected = colorScheme === "dark" ? "rgb(15, 23, 42)" : "rgb(248, 250, 252)";
+    const expected = colorScheme === "dark" ? "rgb(20, 43, 64)" : "rgb(247, 250, 252)";
     await guest.waitForFunction(color => getComputedStyle(document.body).backgroundColor === color, expected);
     await checkFavicon(guest, colorScheme);
   }

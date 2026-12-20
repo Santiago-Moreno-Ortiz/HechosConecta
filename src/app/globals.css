@@ -521,8 +521,21 @@ dialog::backdrop { background: var(--overlay); }
   object-fit: contain;
 }
 .brand-symbol-default {
-  background-color: currentColor;
-  mask: url("/identidad/isotipo-hechos.png") center / contain no-repeat;
+  position: relative;
+  overflow: hidden;
+}
+.brand-symbol-default img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.brand-symbol-dark { display: none; }
+[data-theme="dark"] .brand-symbol-light { display: none; }
+[data-theme="dark"] .brand-symbol-dark { display: block; }
+.brand-symbol-default .brand-symbol-light, .brand-symbol-default .brand-symbol-dark {
+  max-width: 100%;
 }
 .page-brand { text-align: center; --identity-icon-size: clamp(4rem, 8vw, 6rem); --identity-name-size: clamp(1.8rem, 4vw, 3rem); }
 .rail-brand, .drawer-brand { background: var(--surface); border-radius: var(--radius); }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
+import { BookOpen, History, ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
 import { ThemeSwitcher } from "../theme/switcher";
 import { Avatar } from "../ui/elements";
 import { AuthForm } from "../auth-form";
@@ -155,6 +155,7 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
                   <Home size={18} aria-hidden="true" /> Inicio
                 </Link>
                 <Link aria-current={path?.startsWith("/formacion") ? "page" : undefined} href="/formacion"><BookOpen size={18} aria-hidden="true" /> Formación</Link>
+                <Link aria-current={path === "/historial" ? "page" : undefined} href="/historial"><History size={18} aria-hidden="true" /> Historial</Link>
               </nav>
             </>
           )}

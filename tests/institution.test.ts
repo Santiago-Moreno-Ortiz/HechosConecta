@@ -20,7 +20,12 @@ it("normaliza los tres colores, rechaza claves ajenas y valida enlaces web", () 
 it("valida contraste en fondos claros y oscuros y calcula el color de texto del fondo", () => {
   expect(colorIssues(defaultInstitution)).toEqual([]);
   expect(colorIssues({ ...defaultInstitution, secondaryColor: "#fefefe" }).map(issue => issue.field)).toContain("secondaryColor");
-  expect(colorIssues({ ...defaultInstitution, accentColor: defaultInstitution.primaryColor }).map(issue => issue.field)).toContain("accentColor");
+  expect(defaultInstitution).toMatchObject({ primaryColor: "#69b2e6", secondaryColor: "#17628f", accentColor: "#eaf5fc" });
+  expect(palette(defaultInstitution)["--brand-primary"]).toBe("#69b2e6");
+  expect(palette(defaultInstitution)["--brand-secondary"]).toBe("#17628f");
+  expect(palette(defaultInstitution)["--brand-accent"]).toBe("#eaf5fc");
+  expect(contrast(palette(defaultInstitution)["--hero"], palette(defaultInstitution)["--on-hero"])).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(palette(defaultInstitution)["--action-light"], "#eaf5fc")).toBeGreaterThanOrEqual(4.5);
   for (const primaryColor of ["#fafafa", "#000034", "#789abc"]) {
     const tokens = palette({ ...defaultInstitution, primaryColor });
     expect(contrast(tokens["--hero"], tokens["--on-hero"])).toBeGreaterThanOrEqual(4.5);

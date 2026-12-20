@@ -3,6 +3,8 @@ import { MediaPreview } from "@/components/media/player";
 import type { MediaItem } from "@/modules/media/contracts";
 import { database } from "@/lib/database";
 import { notFound } from "next/navigation";
+import { externalQuestionnaireUrl } from "@/modules/training/contracts";
+import { LessonStatus } from "./lesson-status";
 
 export async function CourseView({ id, slug, lessonId, preview = false }: { id?: string; slug?: string; lessonId?: string; preview?: boolean }) {
   const course = await database().course.findFirst({ where: preview ? { id } : { slug, status: "PUBLISHED" }, include: {
@@ -22,8 +24,10 @@ export async function CourseView({ id, slug, lessonId, preview = false }: { id?:
     {course.objectives.length > 0 && <><h2>Objetivos</h2><ul>{course.objectives.map((objective, i) => <li key={i}>{objective}</li>)}</ul></>}
     <nav aria-label="Lecciones"><h2>Lecciones</h2><ol>{course.lessons.map(lesson => <li key={lesson.id}><Link href={`${base}?leccion=${lesson.id}`} aria-current={lesson.id === selected?.id ? "page" : undefined}>{lesson.title}</Link></li>)}</ol></nav>
     {selected && <article><h2>{selected.title}</h2>{selected.description && <p>{selected.description}</p>}
-      {item && <MediaPreview item={item} />}
+      {item && preview && <MediaPreview item={item} />}
       {selected.documents.length > 0 && <><h3>Documentos</h3><ul>{selected.documents.map(({ media }) => <li key={media.id}><a href={`/api/media/${media.id}`}>{media.title}</a></li>)}</ul></>}
+      {!preview && <LessonStatus key={selected.id} courseId={course.id} lessonId={selected.id} video={item} />}
+      {selected.externalQuestionnaireUrl && externalQuestionnaireUrl.safeParse(selected.externalQuestionnaireUrl).success && <section className="profile" aria-label="Cuestionario final"><h3>Cuestionario final</h3><p>Visualiza primero el contenido formativo y después responde al cuestionario.</p><a className="button" href={selected.externalQuestionnaireUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{selected.externalQuestionnaireLabel || "Responder cuestionario"}</a><p>Se abre en una nueva pestaña, en un servicio externo. Hechos Conecta no registra su entrega ni su calificación.</p></section>}
       <nav aria-label="Navegación entre lecciones" className="actions">
         {index > 0 && <Link href={`${base}?leccion=${course.lessons[index - 1].id}`}>← Lección anterior</Link>}
         {index < course.lessons.length - 1 && <Link href={`${base}?leccion=${course.lessons[index + 1].id}`}>Lección siguiente →</Link>}

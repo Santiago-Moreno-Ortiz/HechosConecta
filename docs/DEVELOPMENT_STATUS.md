@@ -1,5 +1,25 @@
 # Estado de desarrollo
 
+## Fase 8 MVP · alcance aprobado y evidencia
+
+El MVP de Formación permite crear y editar cursos y lecciones, elegir videos de la biblioteca, guardar un enlace HTTPS opcional por lección, personalizar el nombre del botón y mostrar una previsualización. El participante reproduce el video dentro del portal y abre el cuestionario externo en otra pestaña. El enlace no depende del 95 % de reproducción. Abrirlo no acredita entrega ni aprobación y no se guardan respuestas ni notas del proveedor. `/historial` presenta únicamente actividad propia, progreso persistente y continuación cuando el recurso sigue autorizado.
+
+La evidencia de implementación acumulada reporta 74 pruebas unitarias, 62 integraciones y 63 auditorías axe. En esta revisión se ejecutaron grupos de integración aislados A–E: A 30, B 29, C 7, D 17 y E 21 pruebas aprobadas (una prueba de biblioteca omitida intencionalmente en E). A y B comparten el recorrido de identidad; no se deben sumar como casos únicos. Chrome verificó la identidad final, el botón del preset, vistas previas, publicación/relectura, multimedia, formación, inicio e historial. El reproductor externo y los enlaces de cuestionario se simularon; no se verificaron proveedores reales. Prisma tiene nueve migraciones aplicadas.
+
+El preset de Personalización aplica al borrador la paleta azul del isotipo: `#69B2E6`, `#17628F` y `#EAF5FC`. Chrome comprobó los valores, la vista previa en ambos temas, escritorio/móvil, publicación y persistencia al recargar en una base y almacenamiento aislados. La personalización publicada habitual no se modificó. El isotipo claro usa el PNG original y el oscuro un derivado con el mismo tamaño y transparencia, disco azul oscuro y llama blanca; ambos se comprobaron en Chrome sin deformación.
+
+En la ejecución registrada pasaron Prisma, TypeScript, ESLint y build Webpack. La migración de enlaces es aditiva. Los resultados históricos detallados de la Fase 7, las subfases técnicas 8.1–8.3A y sus limitaciones permanecen más abajo y en [la matriz MVP](FASE_8_ACEPTACION.md).
+
+El sistema interno de cuestionarios, intentos y calificación se conserva en la base y el código como trabajo de una versión 2. Su existencia técnica no significa que el MVP incluya un editor, flujo completo de participante o revisión administrativa. No se eliminaron datos ni migraciones, y no se hicieron commits, push o merges.
+
+## Progreso multimedia · evidencia técnica previa
+
+La subfase 8.2B incorpora eventos de proveedores, almacenamiento de información no verificada y cola de intervalos confirmados. YouTube y Vimeo mantienen bloqueada la evaluación porque el servidor no verifica su duración independientemente. Pasaron 64 unitarias y 61 integraciones, con 63 auditorías axe de regresión. Chrome reprodujo un MP4 sintético y utilizó proveedores simulados, incluidos eventos de YouTube, eventos y error de Vimeo. Las pruebas también cubrieron reintento simulado de 200 intervalos, solicitudes concurrentes de fragmentos diferentes y persistencia del progreso tras reiniciar. No se probó la conexión con proveedores reales ni dos pestañas reales simultáneas. TypeScript, ESLint, Prisma y build Webpack pasaron. Los intentos estaban pendientes en esa validación y ahora se documentan en la subfase 8.3A. [Progreso y límites](LEARNING_PROGRESS.md).
+
+## Fase 8.1 · evidencia histórica del desarrollo interno anterior
+
+La subfase 8.1 incorpora persistencia y API administrativa de cuestionarios, sin interfaces ni operaciones de participantes. La migración incremental `202612200001_assessments` se aplicó en la base local: ocho migraciones y ninguna pendiente. En una base aislada se verificó que seis tablas anteriores conservaron sus filas tras aplicar la migración. Pasaron 58 unitarias y 57 pruebas de integración, incluyendo 63 auditorías axe de regresión y una comprobación de versiones tras reiniciar. Prisma validate y generate, TypeScript, ESLint y build Webpack finalizaron correctamente. [API y límites](ASSESSMENTS.md) · [matriz provisional](FASE_8_ACEPTACION.md).
+
 ## Histórico de fase 1
 
 Fase 1 validada en Fedora Linux 44 KDE, x86_64. El repositorio inicial estaba vacío, en main y sin commits. Los puertos 3000 y 5433 estaban disponibles. Git 2.56.1, Docker Engine 29.10.2 y Compose 5.8.1. No se realizó ningún commit ni publicación.

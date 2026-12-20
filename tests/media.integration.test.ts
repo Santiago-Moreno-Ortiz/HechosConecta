@@ -11,6 +11,7 @@ import { engine } from "../src/modules/auth/engine";
 import { fixturePdf, fixtureVideo, captions } from "./fixtures/media";
 
 const testDb = process.env.AUTH_TEST_DB ?? "";
+const visualGroup = process.env.HECHOS_VISUAL_GROUP;
 if (!/^hechos_test_[0-9a-f]{16}$/.test(testDb) || new URL(process.env.DATABASE_URL ?? "").pathname !== "/" + testDb) {
   throw new Error("Ejecuta la integración mediante npm run test:integration.");
 }
@@ -27,6 +28,7 @@ let logoId: string;
 let captionsId: string;
 let pdfId: string;
 let externalId: string;
+let vimeoId: string;
 
 type Account = { id: string; cookie: string };
 afterAll(() => db.$disconnect());
@@ -214,7 +216,7 @@ it("normaliza YouTube y Vimeo y comprueba filtros, búsqueda literal, orden y pa
   externalId = await created(await json(endpoint, "POST", {
     title: "Demostración de YouTube", url: "https://youtu.be/DemoAbc1_2-", description: null,
   }));
-  const vimeo = await created(await json(endpoint, "POST", {
+  const vimeo = vimeoId = await created(await json(endpoint, "POST", {
     title: "Demostración de Vimeo", url: "https://vimeo.com/12345678", description: null,
   }));
   for (const url of ["<iframe src=https://example.test>", "http://127.0.0.1/private", "https://youtube.com.example.test/watch?v=DemoAbc1_2-"]) {
@@ -441,7 +443,7 @@ it("transmite ocho rangos concurrentes, tolera desconexiones y registra operacio
   expect((await call("/api/ready", "")).status).toBe(200);
 });
 
-it.runIf(process.env.HECHOS_VISUAL_TEST === "1")("Chrome reproduce el vídeo y valida cargas, temas y biblioteca responsive", async () => {
+it.runIf(process.env.HECHOS_VISUAL_TEST === "1" && (!visualGroup || visualGroup === "D"))("Chrome reproduce el vídeo y valida cargas, temas y biblioteca responsive", async () => {
   const browser = await account("media-navegador@example.test", "admin");
   const result = spawnSync(process.execPath, ["scripts/test-media-browser.mjs"], {
     input: JSON.stringify({ base, cookie: browser.cookie, video: video.toString("base64"), videoId }),
@@ -450,14 +452,24 @@ it.runIf(process.env.HECHOS_VISUAL_TEST === "1")("Chrome reproduce el vídeo y v
   expect(result.status).toBe(0);
 }, 128_000);
 
-it.runIf(process.env.HECHOS_VISUAL_TEST === "1")("Chrome comprueba formación en ambos temas y tamaños", async () => {
+it.runIf(process.env.HECHOS_VISUAL_TEST === "1" && (!visualGroup || visualGroup === "D" || visualGroup === "E"))("Chrome comprueba formación en ambos temas y tamaños", async () => {
   const training = "/api/admin/formacion";
   const response = await json(training + "/cursos", "POST", { title: "Curso visual ficticio", slug: "curso-visual", summary: "Resumen de prueba", description: "Contenido de prueba", objectives: ["Aprender"], categoryId: null, coverId: null });
   expect(response.status).toBe(200);
   const id = (await response.json()).id as string;
-  expect((await json(`${training}/cursos/${id}/lecciones`, "POST", { title: "Primera lección", description: "Lección de prueba", videoId, documentIds: [] })).status).toBe(200);
-  expect((await json(`${training}/cursos/${id}/lecciones`, "POST", { title: "Segunda lección", description: "Otra lección", videoId: externalId, documentIds: [] })).status).toBe(200);
+  const lessonResponse = await json(`${training}/cursos/${id}/lecciones`, "POST", { title: "Primera lección", description: "Lección de prueba", videoId, documentIds: [], externalQuestionnaireUrl: "https://questionnaire.example.test/final" });
+  expect(lessonResponse.status).toBe(200);
+  const lessonId = (await lessonResponse.json()).id as string;
+  const externalLessonResponse = await json(`${training}/cursos/${id}/lecciones`, "POST", { title: "Segunda lección", description: "Otra lección", videoId: externalId, documentIds: [] });
+  expect(externalLessonResponse.status).toBe(200);
+  const externalLessonId = (await externalLessonResponse.json()).id as string;
+  const vimeoLessonResponse = await json(`${training}/cursos/${id}/lecciones`, "POST", { title: "Tercera lección", description: "Proveedor simulado", videoId: vimeoId, documentIds: [] });
+  expect(vimeoLessonResponse.status).toBe(200);
+  const vimeoLessonId = (await vimeoLessonResponse.json()).id as string;
   expect((await json(`${training}/cursos/${id}/publish`, "POST", {})).status).toBe(200);
-  const result = spawnSync(process.execPath, ["scripts/test-training-browser.mjs"], { input: JSON.stringify({ base, admin: admin.cookie, member: member.cookie }), stdio: ["pipe", "inherit", "inherit"], timeout: 120_000 });
+  const evaluation = `/api/admin/evaluaciones/${id}/${lessonId}`;
+  expect((await json(evaluation, "POST", { title: "Evaluación de prueba", instructions: "", questions: [{ id: randomUUID(), text: "Pregunta", type: "TRUE_FALSE", points: 1, required: true, options: [{ id: randomUUID(), text: "Sí", correct: true }, { id: randomUUID(), text: "No", correct: false }] }] })).status).toBe(200);
+  expect((await call(evaluation + "/publish", admin.cookie, { method: "POST" })).status).toBe(200);
+  const result = spawnSync(process.execPath, ["scripts/test-training-browser.mjs"], { input: JSON.stringify({ base, admin: admin.cookie, member: member.cookie, progressUrl: `/api/formacion/${id}/${lessonId}/progreso`, externalProgressUrl: `/api/formacion/${id}/${externalLessonId}/progreso`, vimeoProgressUrl: `/api/formacion/${id}/${vimeoLessonId}/progreso` }), stdio: ["pipe", "inherit", "inherit"], timeout: 120_000 });
   expect(result.status).toBe(0);
 }, 128_000);

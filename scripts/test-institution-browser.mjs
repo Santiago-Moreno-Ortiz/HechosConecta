@@ -90,8 +90,10 @@ try {
   await admin.getByLabel("Eslogan", { exact: true }).fill("Identidad de demostración");
   await admin.getByLabel("Título de bienvenida", { exact: false }).fill("Bienvenida a la demostración");
   await admin.getByLabel("Texto de bienvenida", { exact: true }).fill("Información institucional ficticia.");
-  await admin.getByLabel("Color principal", { exact: true }).fill("#233a4d");
-  await admin.getByLabel("Color de acento", { exact: true }).fill("#6aabc0");
+  await admin.getByRole("button", { name: "Aplicar paleta azul del isotipo", exact: true }).click();
+  assert.equal(await admin.getByLabel("Color principal", { exact: true }).inputValue(), "#69b2e6");
+  assert.equal(await admin.getByLabel("Color secundario", { exact: true }).inputValue(), "#17628f");
+  assert.equal(await admin.getByLabel("Color de acento", { exact: true }).inputValue(), "#eaf5fc");
   await admin.getByLabel("Texto del pie de página", { exact: true }).fill("Contacto de prueba");
   for (const [label, imageName] of [
     [/^Logotipo/, "Logotipo seleccionado"], [/^Fondo del login/, "Fondo del login seleccionado"],
@@ -107,6 +109,11 @@ try {
   for (const value of ["light", "dark"]) {
     await theme(admin, value);
     await preview.getByRole("button", { name: value === "light" ? "Claro" : "Oscuro", exact: true }).click();
+    const previewColors = await preview.evaluate(element => {
+      const style = getComputedStyle(element);
+      return ["--brand-primary", "--brand-secondary", "--brand-accent"].map(name => style.getPropertyValue(name).trim());
+    });
+    assert.deepEqual(previewColors, ["#69b2e6", "#17628f", "#eaf5fc"]);
     await preview.getByRole("button", { name: "Escritorio", exact: true }).click();
     await noOverflow(admin, 1440);
     await audit(admin, "editor escritorio " + value);
@@ -126,6 +133,10 @@ try {
   await admin.setViewportSize({ width: 1440, height: 940 });
   await activate(admin, "Publicar cambios");
   await admin.getByText("Configuración publicada.", { exact: true }).waitFor();
+  await admin.reload();
+  assert.equal(await admin.getByLabel("Color principal", { exact: true }).inputValue(), "#69b2e6");
+  assert.equal(await admin.getByLabel("Color secundario", { exact: true }).inputValue(), "#17628f");
+  assert.equal(await admin.getByLabel("Color de acento", { exact: true }).inputValue(), "#eaf5fc");
   for (const [page, path, slug] of [[guest, "/login", "login"], [admin, "/admin", "administracion"], [member, "/inicio", "participante"]]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(base + path);

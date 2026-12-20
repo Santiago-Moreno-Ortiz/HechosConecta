@@ -47,6 +47,7 @@ export async function saveCourse(headers: Headers, input: z.infer<typeof courseI
   });
 }
 export async function saveLesson(headers: Headers, courseId: string, input: z.infer<typeof lessonInput>, id?: string) {
+  input = lessonInput.parse(input);
   return db().$transaction(async tx => {
     const actor = await requireAdmin(headers, tx, true); await lockMedia(tx);
     const course = await tx.course.findUnique({ where: { id: courseId } });
@@ -56,6 +57,7 @@ export async function saveLesson(headers: Headers, courseId: string, input: z.in
     if (await tx.mediaResource.count({ where: { id: { in: input.documentIds }, kind: "PDF", status: "READY" } }) !== input.documentIds.length) throw new AccessError(422, "Selecciona documentos disponibles.");
     if (id && !await tx.lesson.findFirst({ where: { id, courseId } })) throw new AccessError(404, "Lección no disponible.");
     const { documentIds, ...data } = input;
+    if (data.externalQuestionnaireUrl === null) data.externalQuestionnaireLabel = null;
     const position = (await tx.lesson.aggregate({ where: { courseId }, _max: { position: true } }))._max.position ?? 0;
     const row = id ? await tx.lesson.update({ where: { id }, data }) : await tx.lesson.create({ data: { ...data, id: randomUUID(), courseId, position: position + 1 } });
     await tx.lessonDocument.deleteMany({ where: { lessonId: row.id, mediaId: { notIn: documentIds } } });

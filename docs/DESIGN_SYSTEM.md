@@ -4,13 +4,16 @@
 
 Hechos Conecta presenta el isotipo de la Asociación Hechos de Burgos junto al nombre publicado. La identidad usa tipografía de sistema seminegrita. Los títulos editoriales conservan Georgia y la interfaz usa la familia de sistema para textos, formularios y tablas. La composición de acceso combina la marca y el formulario con una superficie editorial de arcos decorativos en CSS. En móvil, el formulario se sitúa antes de la bienvenida. Los iconos de controles con etiqueta son decorativos para el lector de pantalla.
 
-| Base provisional | Color |
+| Rol de marca | Color |
 | --- | --- |
-| Principal | `#142D40` |
-| Secundario | `#28637B` |
-| Acento | `#4387A1` |
-| Fondo claro | `#F8FAFC` |
-| Fondo oscuro | `#0F172A` |
+| Principal, extraído del isotipo | `#69B2E6` |
+| Enlaces y texto de acción en claro | `#17628F` |
+| Marino / fondo oscuro | `#142B40` |
+| Acento suave | `#EAF5FC` |
+| Fondo claro | `#F7FAFC` |
+| Superficie oscura | `#213D54` |
+
+El RGB dominante extraído del PNG oficial es `(105, 178, 230)`, `#69B2E6`. El color principal sobre blanco no alcanza contraste AA para texto normal; se reserva para superficies y acentos con texto marino. Enlaces y acciones claras usan el derivado oscuro `#17628F`. En oscuro, las acciones usan un celeste derivado y texto marino. Error, éxito y advertencia conservan tokens semánticos separados de la marca.
 
 ## Tokens y componentes
 
@@ -61,6 +64,8 @@ Ejecuta `HECHOS_VISUAL_TEST=1 npm run test:integration` tras compilar y arrancar
 
 La [identidad reutilizable](../src/components/institutional-identity.tsx) coloca el símbolo encima del nombre en portada, pantallas de acceso, encabezado amplio del participante y sidebar. Las barras estrechas usan una composición horizontal y el sidebar contraído muestra el símbolo con el nombre accesible. El nombre sigue siendo texto de `SiteSettings`.
 
-El [PNG oficial](../public/identidad/isotipo-hechos.png) se conserva localmente con sus dimensiones de 192 × 192 px y su transparencia original. CSS usa su canal alfa como máscara y pinta símbolo y nombre con `--identity-ink`, azul marino `#142033` en claro y blanco en oscuro. El [favicon SVG](../public/identidad/favicon-hechos.svg) incorpora el mismo PNG como máscara y usa la preferencia de color del navegador. El PNG sirve también como respaldo para navegadores que no admiten favicon SVG. [Recurso original de la Asociación Hechos](https://hechos.eu/wp-content/uploads/2023/03/cropped-isotipo_hechos-192x192.png)
+En tema claro se usa el [PNG oficial](../public/identidad/isotipo-hechos.png), preservado con sus dimensiones de 192 × 192 px y transparencia. En tema oscuro se usa [un PNG derivado](../public/identidad/isotipo-hechos-oscuro.png), con la misma geometría, disco azul oscuro y llama blanca; el original no se modifica. El [favicon SVG](../public/identidad/favicon-hechos.svg) se conserva por separado para el icono de pestaña y mantiene su adaptación a la preferencia de color del navegador. [Recurso original de la Asociación Hechos](https://hechos.eu/wp-content/uploads/2023/03/cropped-isotipo_hechos-192x192.png)
 
-El logotipo y el favicon publicados desde **Personalización** tienen prioridad en sus respectivos campos. Los archivos personalizados conservan sus colores. Quitar una personalización y publicar vuelve a mostrar el recurso predeterminado de ese campo. La variante monocromática está aprobada para el proyecto y queda pendiente de aprobación institucional por parte de la Asociación Hechos.
+El logotipo y el favicon publicados desde **Personalización** tienen prioridad en sus respectivos campos. Los archivos personalizados conservan sus colores. Quitar una personalización y publicar vuelve a mostrar el recurso predeterminado de ese campo.
+
+La paleta predeterminada usa el azul `#69B2E6` del isotipo; enlaces y texto de acción claros usan el derivado `#17628F`. Personalización aplica la paleta al borrador y conserva vista previa, publicación, restauración e historial. Una personalización publicada previa se conserva hasta que una persona administradora publique explícitamente otra. Los estados semánticos de error, éxito y advertencia no se sustituyen por colores de marca. Chrome verificó ambos isotipos en los dos temas; los logos personalizados se probaron como prioritarios en la personalización aislada.

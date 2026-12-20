@@ -310,6 +310,8 @@ export function SettingsEditor({ initial, history }: { initial: Published; histo
             <Fields title="Apariencia">
               <p>El selector visual y el código editan el mismo color. Revisa el contraste en claro y oscuro.</p>
               {editColor("primaryColor")}{editColor("secondaryColor")}{editColor("accentColor")}
+              <Button type="button" onClick={() => setDraft({ ...draft, primaryColor: defaultInstitution.primaryColor, secondaryColor: defaultInstitution.secondaryColor, accentColor: defaultInstitution.accentColor })}>Aplicar paleta azul del isotipo</Button>
+              <p>Paleta predeterminada: principal #69B2E6, enlaces y acciones #17628F, acento suave #EAF5FC. Solo cambia el borrador; revisa ambos temas antes de publicar.</p>
             </Fields>
             <Fields title="Imágenes">
               {editImage("loginBackgroundId", "Se muestra en las pantallas de acceso. Hasta 10 MB.")}
