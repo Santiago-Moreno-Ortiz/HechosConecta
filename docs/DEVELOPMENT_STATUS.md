@@ -204,3 +204,21 @@ En la ejecución final pasaron 52 unitarias y 55 de integración (30 de identida
 La traza del aviso de `pg` apuntó a consultas anidadas de Prisma en transacciones interactivas. La lectura de recursos y la validación de publicación se dividieron en consultas secuenciales. La ejecución final con `NODE_OPTIONS=--trace-deprecation` no mostró el aviso. Una prueba institucional también presentó un cierre intermitente de socket al reutilizar conexiones tras ejecutar Chrome mediante `spawnSync`; su cliente HTTP de pruebas utiliza ahora conexiones independientes y la ejecución final pasó.
 
 El servidor local de producción quedó en `127.0.0.1:3000`: `/login`, `/api/health` y `/api/ready` respondieron 200; los dos portales de formación redirigieron sin sesión y la API administrativa respondió 401. No se modificó la configuración institucional publicada de desarrollo.
+
+## Fase 10.1 · Panel administrativo con indicadores reales
+
+En la rama `feat/employment-portal`, partiendo de `d783d25`, se sustituyó el resumen anterior de `/admin` por indicadores agregados de usuarios, cursos y progreso, multimedia y empleo. Las métricas consultan PostgreSQL con conteos, agrupaciones y suma de metadatos; la vista no carga listados ni devuelve datos personales. El esquema conserva sus diez migraciones; no fue necesario crear otra.
+
+| Validación | Resultado observado |
+| --- | --- |
+| Unitarias | 90/90, incluidas cinco comprobaciones de formato del tamaño. |
+| Integración | 68 escenarios aprobados en la suite completa. Se comprobó cada grupo de métricas con filas ficticias en PostgreSQL aislado, rechazo de acceso sin sesión y del rol participante, ausencia de campos personales y regresión de las fases anteriores. |
+| Chrome y responsive | Grupo aislado de dashboard: 2/2 pruebas. Chrome inició sesión como administrador de prueba, cotejó las cifras con el resumen PostgreSQL, probó 375 y 1440 px en claro y oscuro y no encontró desbordamiento horizontal. Se verificó el foco en el enlace de salto. |
+| Accesibilidad | Cuatro auditorías axe en el panel (dos anchuras por dos temas), sin incidencias. Esto no sustituye una revisión WCAG integral ni una prueba con lector de pantalla. |
+| Persistencia | La prueba adicional de reinicio recuperó las filas de cursos, progreso, multimedia y empleo. El runner completo tuvo 7 pruebas de persistencia correctas. |
+| Esquema y compilación | Prisma válido; TypeScript, ESLint y build de producción con Webpack correctos. Las diez migraciones se aplicaron en la base de integración aislada. |
+| Evidencia | Cuatro capturas generadas en `/tmp/hechos-dashboard-shots-*` (claro/oscuro y 375/1440 px), fuera del repositorio. `git diff --check` correcto. |
+
+El estado de cuentas activas representa `banned = false`, no sesiones conectadas. El progreso cuenta participantes distintos y filas con finalización; no significa que el curso se haya aprobado. La disponibilidad de recursos no implica uso. La oferta publicada y la vigencia se muestran por separado. Véanse las fórmulas y limitaciones en [Panel administrativo](ADMIN_DASHBOARD.md) y el detalle criterio por criterio en [aceptación de Fase 10.1](FASE_10_1_ACEPTACION.md).
+
+Quedan pendientes una prueba de navegador que fuerce el estado de error del panel y una evaluación manual con tecnologías de asistencia. No se verificó accesibilidad integral WCAG. No se inició Fase 10.2.

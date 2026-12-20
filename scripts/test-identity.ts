@@ -68,9 +68,10 @@ try {
     D: ["tests/media.integration.test.ts"],
     E: ["tests/media.integration.test.ts", "tests/training-mvp.integration.test.ts", "tests/learning.integration.test.ts"],
     F: ["tests/employment.integration.test.ts"],
+    G: ["tests/admin-dashboard.integration.test.ts"],
   };
   const suites = visualGroup ? groups[visualGroup] : undefined;
-  if (visualGroup && !suites) throw new Error("HECHOS_VISUAL_GROUP debe ser A, B, C, D, E o F.");
+  if (visualGroup && !suites) throw new Error("HECHOS_VISUAL_GROUP debe ser A, B, C, D, E, F o G.");
   const runSuite = (paths: string[]) => run("vitest", ["run", ...paths, "--reporter=verbose"]);
   if (visualGroup === "E") {
     // Mantener estas dos suites seriales: ambas crean sesiones de prueba y comparten el servidor aislado.
@@ -85,6 +86,7 @@ try {
     runSuite(["tests/attempts.integration.test.ts"]);
     runSuite(["tests/training-mvp.integration.test.ts"]);
     runSuite(["tests/employment.integration.test.ts"]);
+    runSuite(["tests/admin-dashboard.integration.test.ts"]);
   }
   if (visualGroup) {
     console.log(`Grupo visual ${visualGroup} ejecutado en PostgreSQL aislado.`);
@@ -106,6 +108,7 @@ try {
   run("vitest", ["run", "tests/media-restart.integration.test.ts", "--reporter=verbose"]);
   run("vitest", ["run", "tests/assessments-restart.integration.test.ts", "--reporter=verbose"]);
   run("vitest", ["run", "tests/employment-restart.integration.test.ts", "--reporter=verbose"]);
+  run("vitest", ["run", "tests/admin-dashboard-restart.integration.test.ts", "--reporter=verbose"]);
   }
 } finally {
   await stopServer(server);
