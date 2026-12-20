@@ -12,7 +12,7 @@ El horizonte de la primera versión es de unos 12 días. La Fase 8 fue redefinid
 | 6. Multimedia | Biblioteca, carga privada, reproducción por rangos, subtítulos y proveedores autorizados. |
 | 7. Formación | Administración y consulta de cursos y contenidos ordenados. |
 | 8. Formación MVP | Cursos, vídeos y enlace HTTPS a cuestionario externo. Historial individual de reproducción. Las evaluaciones internas versionadas se conservan para una versión futura. |
-| 9. Portal de empleo | 9.1 Administración de ofertas laborales con enlaces HTTPS externos, estados y auditoría. La fase 9.2 (catálogo público) queda pendiente y no se implementa aquí. |
+| 9. Portal de empleo | 9.1 Administración y 9.2 catálogo autenticado, filtros/paginación en servidor y detalle con enlace HTTPS externo. 9.3 permanece pendiente; no hay candidaturas internas. |
 | 10. Panel administrativo | Flujos autogestionables integrados, confirmaciones y auditoría de operaciones sensibles. |
 | 11. Calidad integral | Pruebas Playwright, accesibilidad, responsive, seguridad y carga representativa. |
 | 12. Entrega | Despliegue aprobado, restauración probada, manual operativo y validación institucional y legal previa al alta real. |

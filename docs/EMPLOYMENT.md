@@ -1,10 +1,10 @@
-# Administración de ofertas de empleo · Fase 9.1
+# Portal y administración de empleo · Fases 9.1 y 9.2
 
 ## Alcance
 
-El MVP permite que cuentas administradoras gestionen ofertas en `/admin/empleo`. Las personas participantes podrán consultar un catálogo público en la fase 9.2, que está pendiente. Cada oferta contiene puesto, organización, ubicación, modalidad presencial/híbrida/remota, jornada completa/parcial/otra, descripción, requisitos y URL HTTPS. Tipo de contrato, beneficios y fecha límite son opcionales. No se exige ningún campo opcional para publicar.
+El MVP permite que cuentas administradoras gestionen ofertas en `/admin/empleo` y que participantes autenticados consulten oportunidades en `/empleo` y `/empleo/{uuid}`. Cada oferta contiene puesto, organización, ubicación, modalidad presencial/híbrida/remota, jornada completa/parcial/otra, descripción, requisitos y URL HTTPS. Tipo de contrato, beneficios y fecha límite son opcionales. No se exige ningún campo opcional para publicar.
 
-La postulación se realiza en el sitio externo configurado por la administración. Hechos Conecta no recoge CV, respuestas ni datos de candidaturas, no realiza peticiones a esa URL, no envía correos de contratación y no determina resultados de selección.
+La postulación se realiza en el sitio externo configurado por la administración. Hechos Conecta no recoge CV, respuestas ni datos de candidaturas, no realiza peticiones a esa URL, no envía correos de contratación y no determina resultados de selección. El botón informa que el participante sale del portal, usa una pestaña nueva con `noopener noreferrer` y `no-referrer`, y no envía datos personales. Abrirlo no constituye constancia de candidatura.
 
 ## Estados y flujo
 
@@ -29,7 +29,13 @@ Todas las rutas requieren sesión activa, cuenta ADMIN sin cambio temporal de co
 | `POST /api/admin/empleo/{uuid}/withdraw` | Retira una publicada y la devuelve a borrador. |
 | `POST /api/admin/empleo/{uuid}/archive` | Archiva la oferta, conservando la fila. |
 
-El cuerpo de alta/edición contiene `title`, `organization`, `location`, `mode` (`ONSITE`, `HYBRID`, `REMOTE`), `schedule` (`FULL_TIME`, `PART_TIME`, `OTHER`), `description`, `requirements`, `applicationUrl`; `contractType`, `benefits` y `deadline` son opcionales o `null`. Las respuestas incluyen `responsibleAdmin` para la interfaz administrativa. No hay endpoint público en esta subfase.
+El cuerpo de alta/edición contiene `title`, `organization`, `location`, `mode` (`ONSITE`, `HYBRID`, `REMOTE`), `schedule` (`FULL_TIME`, `PART_TIME`, `OTHER`), `description`, `requirements`, `applicationUrl`; `contractType`, `benefits` y `deadline` son opcionales o `null`. Las respuestas administrativas incluyen `responsibleAdmin` solo en el área protegida. No hay endpoint JSON público: el catálogo y detalle se renderizan en servidor.
+
+## Portal de participantes · Fase 9.2
+
+Las páginas del catálogo y detalle requieren sesión válida, cuenta activa y contraseña inicial cambiada. El catálogo consulta PostgreSQL con `q`, `modalidad`, `jornada`, `orden` (`recientes` o `antiguas`) y `pagina`; la búsqueda cubre puesto, organización y ubicación. La consulta limita las filas a 12 por página. Solo selecciona ofertas `PUBLISHED` cuya fecha límite no haya vencido, y devuelve campos públicos. El detalle repite las mismas condiciones y selecciona los requisitos, beneficios y enlace externo necesarios; los borradores, archivados, vencidos, UUID inválidos o no encontrados no muestran datos de postulación. Como la página es renderizada por streaming, la comprobación automatizada de acceso valida que no aparezcan detalles ni botón de salida para esos casos, sin depender de un código HTTP que puede haberse enviado antes del resultado asíncrono.
+
+Los filtros y enlaces de página se procesan en el servidor. Los mensajes de lista vacía y error son accesibles. El menú del participante enlaza Empleo junto a Inicio, Formación e Historial. Los estilos reutilizan los tokens institucionales y responden a claro/oscuro y móvil/escritorio.
 
 ## Seguridad y auditoría
 
@@ -43,4 +49,4 @@ Las altas, cambios, publicaciones, retiradas y archivados generan eventos `emplo
 
 ## Límites y siguientes fases
 
-La fase 9.2 implementará el catálogo público si se aprueba. No incluye formulario interno de candidatura, currículum, seguimiento de candidatos, automatizaciones, integraciones ni recomendaciones. Los administradores deben verificar el destino antes de publicarlo; la aplicación valida formato HTTPS, pero no garantiza reputación ni contenido del sitio externo.
+La Fase 9.2 incorpora el catálogo y detalle autenticados con enlace externo. La verificación Chrome usada en pruebas simula el destino `jobs.example.test`; no certifica el comportamiento o disponibilidad de sitios de empleo reales. No incluye formulario interno de candidatura, currículum, seguimiento de candidatos, automatizaciones, integraciones ni recomendaciones. Los administradores deben verificar el destino antes de publicarlo; la aplicación valida formato HTTPS, pero no garantiza reputación ni contenido del sitio externo.

@@ -1,5 +1,11 @@
 # Estado de desarrollo
 
+## Fase 9.2 · portal de empleo para participantes
+
+Se añadieron `/empleo` y `/empleo/{uuid}` para participantes autenticados, búsqueda y filtros desde PostgreSQL, orden por fecha y paginación de 12 filas. El catálogo y detalle solo seleccionan ofertas publicadas y vigentes; el detalle presenta los datos guardados y abre la URL HTTPS en pestaña nueva con `noopener noreferrer` y sin referer. La interfaz advierte que el participante sale del portal, que no se enviarán sus datos y que abrir el enlace no se registra como candidatura. Se añadió Empleo a la navegación existente. No fue necesaria una migración: se reutiliza `EmploymentOffer` de la Fase 9.1 y se conservan las diez migraciones.
+
+En esta revisión, `npm test` pasó 85 pruebas unitarias. La integración específica F aplicó las 10 migraciones en una base aislada y pasó 6 pruebas: permisos, catálogo publicado/vigente, búsqueda por puesto/organización/ubicación, filtros, orden, paginación, detalle, protección de datos no públicos y dos recorridos Chrome (administración en regresión y portal del participante). Chrome verificó sesión, navegación, filtros, postulación simulada, 375/1440 px, claro/oscuro y 8 auditorías axe del portal sin incidencias. Se probó enlace con un dominio ficticio interceptado; proveedores reales no se invocaron. En la validación final también pasaron TypeScript, ESLint, `prisma validate`, build Webpack y `git diff --check`. La suite integral aprobó 67 pruebas de integración, omitió seis escenarios de Chrome de otros grupos por no usar modo visual y pasó las seis comprobaciones de persistencia tras reinicio; el grupo F visual separado pasó sus 6/6 pruebas.
+
 ## Fase 9.1 · Administración de ofertas laborales
 
 Trabajo en `feat/employment-portal` sobre el cierre de Fase 8. Se añadieron una migración Prisma aditiva, un modelo `EmploymentOffer`, servicios y API administrativa, navegación y una interfaz para crear, guardar borradores, previsualizar, publicar, editar, retirar y archivar ofertas. La búsqueda, filtros y paginación ocurren en PostgreSQL. Solo se acepta un enlace HTTPS sin credenciales; el servidor no lo solicita. La postulación sigue siendo externa. No se implementan catálogo público, CV, candidaturas ni seguimiento de personas.

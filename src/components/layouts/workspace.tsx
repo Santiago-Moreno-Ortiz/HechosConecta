@@ -156,6 +156,7 @@ export function Workspace({ name, platform, logo, footer, admin, children }: {
                   <Home size={18} aria-hidden="true" /> Inicio
                 </Link>
                 <Link aria-current={path?.startsWith("/formacion") ? "page" : undefined} href="/formacion"><BookOpen size={18} aria-hidden="true" /> Formación</Link>
+                <Link aria-current={path?.startsWith("/empleo") ? "page" : undefined} href="/empleo"><BriefcaseBusiness size={18} aria-hidden="true" /> Empleo</Link>
                 <Link aria-current={path === "/historial" ? "page" : undefined} href="/historial"><History size={18} aria-hidden="true" /> Historial</Link>
               </nav>
             </>

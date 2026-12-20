@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { employmentAction, employmentOfferFilters, employmentOfferInput } from "../src/modules/employment/contracts";
+import { madridToday, parseEmploymentCatalogParams } from "../src/modules/employment/public-contracts";
 
 const valid = {
   title: "Orientador comunitario", organization: "Asociación de prueba", location: "Burgos",
@@ -34,5 +35,13 @@ describe("contrato de ofertas laborales", () => {
     expect(employmentOfferFilters.safeParse({ page: "0" }).success).toBe(false);
     expect(employmentAction.safeParse("publish").success).toBe(true);
     expect(employmentAction.safeParse("delete").success).toBe(false);
+  });
+
+  it("normaliza filtros públicos y calcula el día de vigencia según Europe/Madrid", () => {
+    expect(parseEmploymentCatalogParams({ q: "  educadora  ", modalidad: "REMOTE", jornada: "OTHER", pagina: "4" }))
+      .toMatchObject({ q: "educadora", mode: "REMOTE", schedule: "OTHER", requested: 4 });
+    expect(parseEmploymentCatalogParams({ modalidad: "invalid", orden: "x", pagina: "-1" }))
+      .toMatchObject({ mode: "", sort: "recientes", requested: 1 });
+    expect(madridToday(new Date("2026-12-18T23:30:00.000Z")).toISOString()).toBe("2026-12-19T00:00:00.000Z");
   });
 });
