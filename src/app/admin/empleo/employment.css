@@ -1,0 +1,27 @@
+.employment { display: grid; gap: 1.25rem; }
+.employment-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.employment-toolbar label, .employment-form label { display: grid; gap: .35rem; }
+.employment-toolbar input, .employment-toolbar select { min-width: 10rem; }
+.employment-card, .employment-editor, .employment-preview { padding: var(--space-4); border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.employment-card header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.employment-card h2 { margin: 0; }
+.employment-card p { margin-block: .5rem; }
+.employment-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: 1rem; }
+.employment-status { display: inline-flex; padding: .2rem .55rem; border-radius: 999px; background: var(--inset); color: var(--text); font-size: .875rem; font-weight: 700; }
+.employment-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.employment-form .wide { grid-column: 1 / -1; }
+.employment-form textarea { min-height: 8rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.employment-form input, .employment-form select { width: 100%; }
+.employment-preview { border-inline-start: .3rem solid var(--brand-primary); }
+.employment-preview h3 { margin-block: .2rem; }
+.employment-preview pre { white-space: pre-wrap; font: inherit; }
+.employment-confirm { padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: inherit; }
+.employment-confirm::backdrop { background: rgb(0 0 0 / .55); }
+.employment-confirm > section { width: min(32rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.employment-empty { padding: 1rem; border: 1px dashed var(--control-border); border-radius: var(--radius); }
+@media (max-width: 42rem) {
+  .employment-form { grid-template-columns: 1fr; }
+  .employment-form .wide { grid-column: auto; }
+  .employment-card header { display: grid; }
+  .employment-toolbar > * { width: 100%; }
+}

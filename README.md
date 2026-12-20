@@ -55,6 +55,10 @@ Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal pr
 
 ## Documentación
 
+- [Ofertas de empleo (Fase 9.1)](docs/EMPLOYMENT.md)
+- [Matriz de aceptación Fase 9.1](docs/FASE_9_1_ACEPTACION.md)
+- [Hoja de ruta](docs/ROADMAP.md)
+
 - [Especificación y criterios de aceptación](docs/PROJECT_SPEC.md)
 - [Capas y decisiones técnicas](docs/ARCHITECTURE.md)
 - [Esquema, migración y entidades futuras](docs/DATABASE.md)
@@ -81,3 +85,7 @@ Abre **Administración → Multimedia** con una cuenta administrativa. La valida
 ## Formación
 
 La administración de cursos está disponible en [/admin/formacion](http://127.0.0.1:3000/admin/formacion) y el catálogo privado en [/formacion](http://127.0.0.1:3000/formacion). Aplica las migraciones al actualizar una instalación existente. [Guía de formación](docs/TRAINING.md)
+
+## Empleo
+
+Las cuentas ADMIN pueden gestionar borradores y publicaciones desde [/admin/empleo](http://127.0.0.1:3000/admin/empleo). La postulación usa un enlace HTTPS externo y no recopila candidaturas dentro de Hechos Conecta. [Guía y contrato de API](docs/EMPLOYMENT.md)

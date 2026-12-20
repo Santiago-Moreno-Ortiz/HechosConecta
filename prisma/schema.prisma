@@ -99,6 +99,7 @@ model User {
   assessmentAttempts AssessmentAttempt[]
   lessonProgress LessonProgress[]
   assessmentReviews AssessmentReview[]
+  employmentOffers EmploymentOffer[] @relation("EmploymentOfferResponsible")
 }
 
 model Account {
@@ -450,4 +451,50 @@ model LessonProgress {
 
   @@unique([userId, lessonId, contentRef])
   @@index([userId, updatedAt])
+}
+
+enum EmploymentMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum EmploymentSchedule {
+  FULL_TIME
+  PART_TIME
+  OTHER
+}
+
+enum EmploymentOfferStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model EmploymentOffer {
+  id                  String               @id @db.Uuid
+  title               String
+  organization        String
+  location            String
+  mode                EmploymentMode
+  schedule            EmploymentSchedule
+  contractType        String?
+  description         String
+  requirements        String
+  benefits            String?
+  applicationUrl      String
+  deadline            DateTime?            @db.Date
+  status              EmploymentOfferStatus @default(DRAFT)
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  publishedAt         DateTime?            @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
+  archivedAt          DateTime?            @db.Timestamptz(3)
+  responsibleAdminId  String
+  responsibleAdmin    User                 @relation("EmploymentOfferResponsible", fields: [responsibleAdminId], references: [id], onDelete: Restrict)
+
+  @@index([status, updatedAt, id])
+  @@index([status, publishedAt, id])
+  @@index([mode, schedule, status])
+  @@index([deadline])
+  @@index([responsibleAdminId, createdAt])
 }

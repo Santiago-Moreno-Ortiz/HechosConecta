@@ -35,6 +35,8 @@ function run(binary: string, args: string[]) {
 }
 run("prisma", ["migrate", "deploy"]);
 run("prisma", ["db", "seed"]);
+const migrationCheck = spawnSync(process.execPath, ["scripts/test-employment-migration.mjs"], { env, stdio: "inherit" });
+if (migrationCheck.status !== 0) throw new Error("Falló la comprobación incremental de la migración de empleo.");
 async function startServer() {
   const server = spawn("node_modules/.bin/next", ["start", "-H", "127.0.0.1", "-p", String(port)], { env, stdio: "inherit" });
   try {
@@ -65,9 +67,10 @@ try {
     C: ["tests/institution.integration.test.ts"],
     D: ["tests/media.integration.test.ts"],
     E: ["tests/media.integration.test.ts", "tests/training-mvp.integration.test.ts", "tests/learning.integration.test.ts"],
+    F: ["tests/employment.integration.test.ts"],
   };
   const suites = visualGroup ? groups[visualGroup] : undefined;
-  if (visualGroup && !suites) throw new Error("HECHOS_VISUAL_GROUP debe ser A, B, C, D o E.");
+  if (visualGroup && !suites) throw new Error("HECHOS_VISUAL_GROUP debe ser A, B, C, D, E o F.");
   const runSuite = (paths: string[]) => run("vitest", ["run", ...paths, "--reporter=verbose"]);
   if (visualGroup === "E") {
     // Mantener estas dos suites seriales: ambas crean sesiones de prueba y comparten el servidor aislado.
@@ -81,6 +84,7 @@ try {
     runSuite(["tests/learning.integration.test.ts"]);
     runSuite(["tests/attempts.integration.test.ts"]);
     runSuite(["tests/training-mvp.integration.test.ts"]);
+    runSuite(["tests/employment.integration.test.ts"]);
   }
   if (visualGroup) {
     console.log(`Grupo visual ${visualGroup} ejecutado en PostgreSQL aislado.`);
@@ -101,6 +105,7 @@ try {
   console.log("Persistencia institucional verificada después de repetir el seed y reiniciar Next.js.");
   run("vitest", ["run", "tests/media-restart.integration.test.ts", "--reporter=verbose"]);
   run("vitest", ["run", "tests/assessments-restart.integration.test.ts", "--reporter=verbose"]);
+  run("vitest", ["run", "tests/employment-restart.integration.test.ts", "--reporter=verbose"]);
   }
 } finally {
   await stopServer(server);

@@ -1,5 +1,11 @@
 # Estado de desarrollo
 
+## Fase 9.1 · Administración de ofertas laborales
+
+Trabajo en `feat/employment-portal` sobre el cierre de Fase 8. Se añadieron una migración Prisma aditiva, un modelo `EmploymentOffer`, servicios y API administrativa, navegación y una interfaz para crear, guardar borradores, previsualizar, publicar, editar, retirar y archivar ofertas. La búsqueda, filtros y paginación ocurren en PostgreSQL. Solo se acepta un enlace HTTPS sin credenciales; el servidor no lo solicita. La postulación sigue siendo externa. No se implementan catálogo público, CV, candidaturas ni seguimiento de personas.
+
+La validación específica está en [FASE_9_1_ACEPTACION.md](FASE_9_1_ACEPTACION.md). Prisma aplicó las diez migraciones en PostgreSQL temporal y también se aplicó `202612220001_employment_offers` a la base local que tenía las nueve previas; después, `prisma migrate status` informó esquema actualizado. Una prueba independiente aplicó la décima sobre las primeras nueve y comparó sin cambios las filas previas de `SiteSettings`, `User` y `AuditLog`. Pasaron las pruebas unitarias, HTTP de ofertas, concurrencia, autorización, filtros, orden y paginación, y recuperación de oferta/auditoría después de reiniciar Next. Chrome completó el ciclo crear→borrador→previsualizar→publicar→editar→retirar→archivar a 375/1440 px, claro/oscuro, con cuatro auditorías axe sin incidencias. La suite completa de integración de regresión también pasó. Los conteos exactos están en la matriz. No se hizo commit ni push.
+
 ## Fase 8 MVP · alcance aprobado y evidencia
 
 El MVP de Formación permite crear y editar cursos y lecciones, elegir videos de la biblioteca, guardar un enlace HTTPS opcional por lección, personalizar el nombre del botón y mostrar una previsualización. El participante reproduce el video dentro del portal y abre el cuestionario externo en otra pestaña. El enlace no depende del 95 % de reproducción. Abrirlo no acredita entrega ni aprobación y no se guardan respuestas ni notas del proveedor. `/historial` presenta únicamente actividad propia, progreso persistente y continuación cuando el recurso sigue autorizado.
