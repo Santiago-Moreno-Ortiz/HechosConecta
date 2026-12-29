@@ -154,7 +154,8 @@ it("publica textos y colores, conserva las sesiones y escapa el texto institucio
   expect(login).toContain("&lt;script&gt;texto institucional&lt;/script&gt;");
   expect(login).not.toContain("<script>texto institucional</script>");
   expect(login).toContain("Pie de página ficticio");
-  expect(login).toContain('href="/api/institution/assets/' + identity.faviconId + '"');
+  expect(login).not.toContain('href="/api/institution/assets/' + identity.faviconId + '"');
+  expect(login).toContain('href="/identidad/favicon-hechos-32.png"');
   expect(login).toContain('src="/api/institution/assets/' + originalLogo + '"');
   expect(login).not.toContain("favicon-hechos.svg");
   expect(login).not.toContain("brand-symbol-default");
@@ -195,7 +196,7 @@ it("protege contra escrituras concurrentes y restaura las imágenes sin borrar v
   version++;
   expect((await published()).settings).toEqual(defaultInstitution);
   const login = await (await call("/login", "")).text();
-  expect(login).toContain('href="/identidad/favicon-hechos.svg"');
+  expect(login).toContain('href="/identidad/favicon-hechos-32.png"');
   expect(login).toContain("brand-symbol-default");
   const history = await (await call(endpoint + "/history")).json();
   expect(history.entries[0]).toMatchObject({ version, operation: "defaults", actorName: "Cuenta institucional ficticia" });

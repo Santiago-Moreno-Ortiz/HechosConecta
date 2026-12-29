@@ -15,7 +15,7 @@ try {
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await page.waitForURL(base + "/inicio");
+  await page.waitForURL(base + "/admin");
   await page.goto(base + "/admin");
   await page.getByRole("heading", { name: "Administración", exact: true }).waitFor();
   await page.keyboard.press("Tab");

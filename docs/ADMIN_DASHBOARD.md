@@ -31,7 +31,7 @@ No se cambia el esquema ni se crean migraciones. Los indicadores leen los modelo
 
 ## Interfaz
 
-Las tarjetas se organizan por Usuarios, Formación, Multimedia y Empleo, seguidas de accesos directos. El texto junto a cada cifra declara su alcance. Los valores cero se muestran como cero y las áreas vacías tienen un mensaje de estado; se incluyen límites de error/reintento y estado de carga. Claro/oscuro usan tokens del sistema, con rejilla adaptativa.
+Las tarjetas se organizan por Usuarios, Formación, Multimedia y Empleo, seguidas de accesos directos y una sección de sesión con enlaces a inicio, cambio de contraseña y cierre de sesión. El layout administrativo conserva la identidad, la navegación, un único control de tema y el pie institucional. El texto junto a cada cifra declara su alcance. Los valores cero se muestran como cero y las áreas vacías tienen un mensaje de estado; se incluyen límites de error/reintento y estado de carga. Claro/oscuro usan tokens del sistema, con rejilla adaptativa.
 
 La auditoría automática axe complementa, pero no reemplaza, una comprobación manual completa con lectores de pantalla y otras tecnologías de asistencia.
 

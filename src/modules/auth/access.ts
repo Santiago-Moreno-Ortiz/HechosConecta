@@ -31,3 +31,9 @@ export async function requireAdmin(headers: Headers, db: Store, lock = false) {
   if (user.role !== "admin") throw new AccessError(403, "Acceso restringido.");
   return user;
 }
+
+export async function requireParticipant(headers: Headers, db: Store, lock = false) {
+  const user = await requirePasswordChanged(headers, db, lock);
+  if (user.role !== "user") throw new AccessError(403, "Acceso restringido.");
+  return user;
+}

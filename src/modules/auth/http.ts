@@ -3,7 +3,7 @@ import { database } from "../../lib/database";
 import { settings } from "./config";
 import { AccessError, email, password } from "./policy";
 import { audit, createMember, deactivate } from "./accounts";
-import { getCurrentUser, requireActiveUser, requireAdmin, requirePasswordChanged } from "./access";
+import { getCurrentUser, requireActiveUser, requireAdmin, requireParticipant } from "./access";
 import { engine, type Store } from "./engine";
 import { limit } from "./limits";
 import { resetMailer } from "./mail";
@@ -49,7 +49,7 @@ async function login(req: Request, input: unknown) {
       const response = await call(db, req, "sign-in/email", { ...data, rememberMe: true });
       if (!response.ok || !user || user.banned || (user.temporaryUntil && user.temporaryUntil <= new Date())) throw invalidLogin();
       await audit(db, "login.success", user.id, user.id);
-      return withCookies(response, user.temporaryUntil ? "/cambiar-contrasena" : "/inicio");
+      return withCookies(response, user.temporaryUntil ? "/cambiar-contrasena" : user.role === "admin" ? "/admin" : "/inicio");
     });
   } catch (e) {
     if (e instanceof AccessError && e.status === 401) await audit(database(), "login.failed", undefined, undefined, "denied");
@@ -139,7 +139,7 @@ export async function dispatch(req: Request, path: string) {
 }
 export async function protectedView(req: Request, admin: boolean) {
   try {
-    const user = await (admin ? requireAdmin : requirePasswordChanged)(req.headers, database());
+    const user = await (admin ? requireAdmin : requireParticipant)(req.headers, database());
     return json({ name: user.name, role: user.role });
   } catch (e) { return failure(e); }
 }

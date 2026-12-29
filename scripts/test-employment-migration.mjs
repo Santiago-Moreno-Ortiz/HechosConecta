@@ -3,8 +3,13 @@ import { randomBytes } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { Client } from "pg";
 
+const control = new URL(process.env.HECHOS_TEST_DATABASE_URL ?? "");
 const source = new URL(process.env.DATABASE_URL ?? "");
-if (source.hostname !== "127.0.0.1") throw new Error("La prueba de migración requiere PostgreSQL local.");
+if (control.protocol !== "postgresql:" || control.hostname !== "127.0.0.1" || control.port !== "55432" || control.pathname !== "/hechos_test_control" || control.search || control.hash || source.search || source.hash ||
+    source.protocol !== control.protocol || source.host !== control.host || source.username !== control.username || source.password !== control.password ||
+    !/^\/hechos_test_[0-9a-f]{16}$/.test(source.pathname)) {
+  throw new Error("La migración de prueba exige el servidor dedicado y una base generada por test:integration.");
+}
 const databaseName = "hechos_migration_" + randomBytes(8).toString("hex");
 const adminUrl = new URL(source);
 adminUrl.pathname = "/postgres";
@@ -20,9 +25,9 @@ try {
   const folders = (await readdir("prisma/migrations", { withFileTypes: true }))
     .filter(item => item.isDirectory()).map(item => item.name).sort();
   const employment = "202612220001_employment_offers";
-  assert.equal(folders.at(-1), employment, "La migración de empleo debe ser la última.");
-  assert.equal(folders.length, 10, "Se conservan nueve migraciones anteriores y se añade una.");
-  for (const folder of folders.slice(0, -1)) {
+  const employmentIndex = folders.indexOf(employment);
+  assert.equal(employmentIndex, 9, "La migración de empleo debe seguir a las nueve anteriores.");
+  for (const folder of folders.slice(0, employmentIndex)) {
     await target.query(await readFile(`prisma/migrations/${folder}/migration.sql`, "utf8"));
   }
   const before = {
@@ -47,7 +52,7 @@ try {
 } finally {
   if (target) await target.end();
   if (admin.readyForQuery) {
-    await admin.query(`DROP DATABASE IF EXISTS "${databaseName}"`);
+    // La base ficticia se conserva; su eliminación requiere autorización separada.
     await admin.end();
   }
 }

@@ -5,7 +5,7 @@
 1. Abre **Administración → Personalización**. La versión publicada se indica en la parte superior.
 2. Edita el nombre, el eslogan, los textos, el contacto y los enlaces. Deja vacíos los datos pendientes de confirmación por la asociación.
 3. Selecciona los colores con las muestras visuales o introduce un código hexadecimal. Revisa las advertencias de contraste y compara **Claro** y **Oscuro** en la vista previa.
-4. Selecciona las imágenes desde tu dispositivo. La vista previa carga copias privadas. **Quitar** retira la imagen del borrador. Al publicar, el logotipo y el favicon vuelven a sus variantes predeterminadas si se retiró su personalización.
+4. Selecciona las imágenes desde tu dispositivo. La vista previa carga copias privadas. **Quitar** retira la imagen del borrador. Al publicar, el logotipo vuelve a su variante predeterminada si se retiró su personalización. El favicon es el icono oficial fijo de la asociación.
 5. Pulsa **Publicar cambios** y confirma. Las nuevas cargas muestran la versión publicada. **Descartar cambios** recupera la última versión conocida por el editor.
 6. Para recuperar una versión, elige **Restaurar versión** en el historial. **Restaurar valores predeterminados** recupera los textos y la paleta provisionales. Ambas acciones publican otra versión y mantienen el historial.
 7. Si otra persona publicó mientras editabas, el servidor te pedirá cargar la versión reciente. Al cargarla, se reemplaza el borrador que tenías abierto.
@@ -14,7 +14,7 @@
 
 | Sección | Campos | Uso |
 | --- | --- | --- |
-| Identidad | Nombre, eslogan, logotipo y favicon | Portada, cabeceras de acceso, administración y participante, metadatos y pestaña. |
+| Identidad | Nombre, eslogan y logotipo | Portada, cabeceras de acceso, administración y participante y metadatos. El favicon oficial permanece fijo. |
 | Apariencia | Color principal, secundario y de acento | Superficies de marca, enlaces, acciones e indicadores en ambos temas. |
 | Imágenes | Fondo de acceso e imagen de bienvenida | Pantallas de autenticación y saludo del participante. |
 | Contenidos | Títulos y descripciones de bienvenida, formación y empleo y pie de página | Bienvenida y pie actuales. Formación y empleo quedan disponibles como datos para sus fases. |
@@ -72,3 +72,7 @@ Las operaciones administrativas requieren rol ADMIN, cuenta activa y contraseña
 El servidor comparte la lectura de marca dentro de cada render mediante la caché de React. Cada nueva carga solicita la configuración vigente. El editor refresca su página al publicar. Las pestañas abiertas pueden mostrar una versión anterior hasta recargarse, y una navegación de Next.js puede reutilizar un layout ya cargado. El flujo de publicación no recompila ni reinicia el servidor.
 
 Con servicios locales disponibles, ejecuta `npm run db:migrate`, `npm run build -- --webpack` y `HECHOS_VISUAL_TEST=1 npm run test:integration`. Las pruebas usan PostgreSQL y archivos aislados, datos ficticios y Chrome con axe. El recorrido incluye publicación, restauración, archivos, concurrencia y una comprobación tras repetir el seed y reiniciar Next.js. [Estado de desarrollo](DEVELOPMENT_STATUS.md) · [Capturas](screenshots)
+
+## Favicon oficial
+
+La pestaña utiliza el PNG oficial de 32 × 32 de [hechos.eu](https://hechos.eu/wp-content/uploads/2023/03/cropped-isotipo_hechos-32x32.png); también se incluyen las variantes oficiales de 192 × 192 y 180 × 180 para navegadores y Apple. Los PNG se sirven sin recolorear en ambos temas. Las referencias a favicons personalizados ya guardadas se conservan para el historial y compatibilidad, pero no reemplazan el icono oficial ni se ofrecen en el editor. El resto de la personalización, incluido el logotipo, no cambia. Al actualizar, la nueva URL de 32 × 32 evita reutilizar el SVG anterior desde la caché.

@@ -39,6 +39,10 @@ it("agrega indicadores reales de dominios y protege el resumen administrativo", 
   expect(renderedDashboard.status).toBe(200);
   const dashboardHtml = await renderedDashboard.text();
   expect(dashboardHtml).toContain("Usuarios registrados");
+  expect(dashboardHtml).toContain("Sesión de");
+  expect(dashboardHtml).toContain("Privacidad y derechos");
+  expect(dashboardHtml).toContain("Cambiar contraseña");
+  expect((dashboardHtml.match(/<main\b/g) ?? [])).toHaveLength(1);
   if (baseline.training.total === 0) expect(dashboardHtml).toContain("Todavía no hay cursos registrados.");
   if (baseline.multimedia.total === 0) expect(dashboardHtml).toContain("Todavía no hay recursos multimedia registrados.");
   if (baseline.employment.total === 0) expect(dashboardHtml).toContain("Todavía no hay ofertas registradas.");

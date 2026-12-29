@@ -32,3 +32,10 @@ backups/
 id_rsa
 id_ed25519
 .pgpass
+
+# Bases locales y resultados generados por navegadores
+*.db
+*.sqlite
+*.sqlite3
+test-results/
+playwright-report/

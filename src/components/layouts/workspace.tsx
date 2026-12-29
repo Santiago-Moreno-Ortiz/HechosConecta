@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, BriefcaseBusiness, FileSpreadsheet, History, ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, FileSpreadsheet, Scale, History, ChevronDown, Film, Home, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Palette, UserRound, UsersRound, X } from "lucide-react";
 import { ThemeSwitcher } from "../theme/switcher";
 import { Avatar } from "../ui/elements";
 import { AuthForm } from "../auth-form";
@@ -16,6 +16,7 @@ const adminLinks = [
   { url: "/admin/formacion", title: "Formación", icon: BookOpen },
   { url: "/admin/empleo", title: "Empleo", icon: BriefcaseBusiness },
   { url: "/admin/informes", title: "Informes", icon: FileSpreadsheet },
+  { url: "/admin/cumplimiento-legal", title: "Cumplimiento legal", icon: Scale },
   { url: "/admin/personalizacion", title: "Personalización", icon: Palette },
 ];
 const participantLinks = [
@@ -63,9 +64,9 @@ function AccountMenu({ name, admin }: { name: string; admin: boolean }) {
       </summary>
       <div className="account-pop">
         <div className="account-identity"><Avatar name={name} /><strong>{name}</strong></div>
-        <Link href="/inicio#perfil" onClick={close}>Mi perfil</Link>
+        {!admin && <Link href="/inicio#perfil" onClick={close}>Mi perfil</Link>}
+        <Link href="/cuenta/privacidad" onClick={close}>Privacidad y derechos</Link>
         <Link href="/cambiar-contrasena" onClick={close}>Cambiar contraseña</Link>
-        {admin && <Link href="/inicio" onClick={close}>Ir a inicio</Link>}
         <AuthForm mode="logout" />
       </div>
     </details>

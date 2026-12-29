@@ -19,3 +19,7 @@ La evaluación final se configura como enlace HTTPS por lección, descrito en [C
 
 
 El MVP sí ofrece enlaces externos por lección e historial en `/historial`. El historial no registra la apertura del enlace: no existe una señal fiable de entrega. Para videos externos, eventos, posición y rangos proceden del iframe ejecutado en el navegador y no se verifican independientemente en servidor. YouTube no aporta cobertura fiable en esta integración; Vimeo informa rangos mediante su SDK. No se han probado conexiones reales y la aprobación institucional de ambos proveedores sigue pendiente.
+
+## Estado actual de proveedores externos
+
+Las referencias anteriores a carga bajo demanda y SDK describen el comportamiento previo: actualmente los reproductores de YouTube y Vimeo están bloqueados por falta de información jurídica aprobada. No se envían nuevos eventos desde esos reproductores, no se fabrican finalizaciones y se conserva el historial previo. La futura autorización y la equivalencia de alternativas siguen pendientes; véase [continuidad](legal/EXTERNAL_MEDIA_CONTINUITY.md).

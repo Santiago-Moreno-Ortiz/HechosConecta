@@ -5,7 +5,7 @@ import { failure, json } from "@/modules/auth/http";
 import { limit } from "@/modules/auth/limits";
 import { AccessError } from "@/modules/auth/policy";
 import { categoryInput, courseInput, lessonInput, uuid } from "@/modules/training/contracts";
-import { changeCourse, directory, moveLesson, saveCategory, saveCourse, saveLesson } from "@/modules/training/manage";
+import { changeCourse, continuityReport, directory, moveLesson, saveCategory, saveCourse, saveLesson } from "@/modules/training/manage";
 
 type Context = RouteContext<"/api/admin/formacion/[[...parts]]">;
 async function readJson(request: Request): Promise<unknown> {
@@ -30,6 +30,7 @@ async function handle(request: Request, context: Context) {
     const actor = await requireAdmin(request.headers, database());
     const parts = (await context.params).parts ?? [];
     if (request.method === "GET" && parts.length === 0) return json(await directory());
+    if (request.method === "GET" && parts.length === 1 && parts[0] === "continuidad") return json({ lessons: await continuityReport() });
     if (request.method !== "POST") return json({ error: "Operación no disponible." }, 404);
     await limit("training.write", actor.id, 60);
     if (request.headers.get("content-type")?.split(";")[0] !== "application/json") throw new AccessError(400, "Formato de solicitud inválido.");

@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { database } from "@/lib/database";
-import { requirePasswordChanged } from "@/modules/auth/access";
+import { requireParticipant } from "@/modules/auth/access";
 import { playbackCoverage, type Interval } from "./progress";
 
 export async function learningHistory(headers: Headers, page = 1) {
   const db = database();
-  const user = await requirePasswordChanged(headers, db);
+  const user = await requireParticipant(headers, db);
   const total = await db.lessonProgress.count({ where: { userId: user.id } });
   const startedCourses = await db.course.count({ where: { lessons: { some: { progress: { some: { userId: user.id } } } } } });
   const pages = Math.max(1, Math.ceil(total / 20));

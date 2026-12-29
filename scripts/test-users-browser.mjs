@@ -219,28 +219,22 @@ async function testPage(page, path, slug, capture = false, waitForRows = false) 
 }
 
 async function checkFavicon(page, colorScheme) {
-  const { paint, matchesAlpha } = await page.evaluate(async () => {
-    const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
-    const original = document.querySelector('link[rel="icon"][type="image/png"]');
-    async function pixels(source) {
-      const image = new Image();
-      image.src = source;
-      await image.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 192;
-      const context = canvas.getContext("2d");
-      context.drawImage(image, 0, 0);
-      return context.getImageData(0, 0, 192, 192).data;
-    }
-    const [monochrome, source] = await Promise.all([pixels(icon.href), pixels(original.href)]);
-    const opaque = monochrome.findIndex((value, index) => index % 4 === 3 && value === 255);
-    return {
-      paint: [...monochrome.slice(opaque - 3, opaque)],
-      matchesAlpha: monochrome.every((value, index) => index % 4 !== 3 || value === source[index]),
-    };
+  const result = await page.evaluate(async () => {
+    const icon = document.querySelector('link[rel="icon"][sizes="32x32"]');
+    const image = new Image();
+    image.src = icon.href;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    return { href: new URL(icon.href).pathname, width: image.naturalWidth, height: image.naturalHeight, pixels: [...context.getImageData(0, 0, 32, 32).data] };
   });
-  assert.deepEqual(paint, colorScheme === "dark" ? [255, 255, 255] : [20, 32, 51]);
-  assert.equal(matchesAlpha, true);
+  assert.equal(result.href, "/identidad/favicon-hechos-32.png");
+  assert.equal(result.width, 32);
+  assert.equal(result.height, 32);
+  assert.equal(result.pixels[3], 0);
+  assert.ok(result.pixels.some((value, index) => index % 4 === 3 && value === 255), colorScheme);
 }
 
 async function assertCopiedPassword(page, credentials) {
@@ -365,7 +359,7 @@ try {
   await setTheme(guest, "light");
   await guest.getByLabel("Contraseña", { exact: true }).fill(adminPassword);
   await guest.getByRole("button", { name: "Entrar" }).click();
-  await guest.waitForURL("**/inicio");
+  await guest.waitForURL("**/admin");
   await assertTheme(guest, "dark");
   await checkOpenThemeMenu(admin, "dark", 320, false);
   await setTheme(admin, "dark");

@@ -1,0 +1,21 @@
+# Preferencias y consentimiento · Fase 12.3.2
+
+La preferencia real disponible es el tema, compartido con el selector existente y persistido en `User.theme`. Los cambios nuevos se auditan con actor y valor, sin asociarlos a una aceptación de privacidad. No se ha identificado una finalidad opcional institucionalmente aprobada; el catálogo se crea vacío y la aplicación no permite activar finalidades reales mediante datos o configuración de producción.
+
+El motor prepara `ConsentPurpose`, textos versionados `ConsentNotice` y eventos inmutables `ConsentEvent`. Cada acto contiene participante, finalidad, acción, revisión, texto presentado, método web, hora de servidor e identificador; también se registra una referencia en `AuditLog`. No incorpora IP ni agente. Una transacción bloquea al usuario y la finalidad, comprueba sesión y revisión esperada y evita sobrescribir una elección concurrente. Repetir una retirada sin cambio no crea un evento ficticio. El estado se deriva del último acto; una versión nueva deja de habilitar el tratamiento hasta una nueva elección, y PostgreSQL impide retroceder a una versión anterior. Es posible retirar un otorgamiento previo aunque la finalidad se deshabilite; la retirada conserva la versión informativa que se mostró al retirar y enlaza el otorgamiento original y su texto.
+
+El endpoint `/api/cuenta/consentimientos` deriva la identidad de sesión, exige origen y JSON en escrituras y rechaza campos adicionales, finalidades no permitidas y revisiones obsoletas. Ni un administrador puede enviar un identificador de otra persona ni hay concesión automática. El contenido se representa como texto React. El servicio de consulta de facultad se cierra si no existe un otorgamiento vigente. No hay integraciones reales conectadas: antes de habilitar una finalidad deberá integrarse su control con la operación real, atender carreras entre retirada y ejecución, revisar la información y acreditar la aprobación institucional. No basta con insertar una fila o configurar una variable.
+
+Para las pruebas exclusivamente, `HECHOS_CONSENT_TEST=1` habilita el identificador sintético `integration_fixture` solo si `DATABASE_URL` usa `127.0.0.1:55432`, `AUTH_TEST_DB` coincide con una base nueva `hechos_test_<16 hex>` y la URL no tiene parámetros. Las pruebas crean allí el texto y la finalidad ficticios; no existe tratamiento externo asociado. No activar esta opción ni apuntar una instalación real al servidor de pruebas. Una referencia `approvedAt` en el catálogo no acredita por sí sola una aprobación jurídica: la lista de finalidades reales del código permanece vacía.
+
+La migración incremental `202612250001_participant_consent` sigue a las dos migraciones legales y no inserta finalidades. No se ha aplicado en la base habitual. Antes de migrar una instalación con datos, revisar SQL y compatibilidad, verificar respaldo y restauración, confirmar destino y obtener autorización expresa. La pantalla mantiene un estado informativo cuando no hay finalidades disponibles, sin imponer decisiones para acceder a formación.
+
+Cookies y reproductores: esta fase no implementa el mecanismo general de cookies. La conexión actual a YouTube o Vimeo tras pulsar reproducir no acredita por sí sola consentimiento válido. Antes de 12.3.3 inventariar tráfico y almacenamiento por proveedor, decidir base y excepciones, revisar transferencia y alternativa, presentar información y gestionar elección previa cuando proceda. La situación actual es una decisión jurídica y técnica pendiente, no un aval de cumplimiento.
+
+## Actualización 12.3.3
+
+Los reproductores externos están cerrados por defecto mientras no exista información institucional aprobada. El motor no se ha conectado a YouTube ni Vimeo, no ofrece finalidades reales y no hay una aceptación ficticia en la instalación habitual. La fase no interpreta una elección del tema ni una aceptación genérica como consentimiento para proveedores. [Diseño pendiente y efecto en cursos](EXTERNAL_MEDIA_PRIVACY.md).
+
+## Avance 12.3.3-A
+
+No se han habilitado propósitos de reproductor ni se ha conectado el motor a un iframe. La elección de prueba de 12.3.2 no equivale a un consentimiento de YouTube o Vimeo; el flujo por proveedor, rechazo inequívoco, retirada, carreras y sincronización entre pestañas siguen pendientes. No se habilita ningún tercero real.

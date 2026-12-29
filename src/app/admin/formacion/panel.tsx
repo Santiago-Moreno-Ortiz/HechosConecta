@@ -5,7 +5,7 @@ import { slugify, externalQuestionnaireUrl } from "@/modules/training/contracts"
 
 type Category = { id: string; name: string; description: string | null; active: boolean };
 type Media = { id: string; title: string; kind: string };
-type Lesson = { externalQuestionnaireUrl: string | null; externalQuestionnaireLabel: string | null; id: string; title: string; description: string | null; videoId: string | null; documents: { mediaId: string }[] };
+type Lesson = { externalQuestionnaireUrl: string | null; externalQuestionnaireLabel: string | null; id: string; title: string; description: string | null; videoId: string | null; video: { origin: "LOCAL" | "EXTERNAL"; provider: "YOUTUBE" | "VIMEO" | null } | null; documents: { mediaId: string }[] };
 type Course = { id: string; title: string; slug: string; summary: string; description: string; objectives: string[]; status: string; categoryId: string | null; coverId: string | null; lessons: Lesson[] };
 type Directory = { categories: Category[]; media: Media[]; courses: Course[] };
 const blankCourse = { title: "", slug: "", summary: "", description: "", objectives: "", categoryId: "", coverId: "" };
@@ -27,6 +27,7 @@ export function TrainingPanel() {
   }
   function selectCourse(item: Course | null) { setCourseId(item?.id ?? ""); setCourse(item ? { title: item.title, slug: item.slug, summary: item.summary, description: item.description, objectives: item.objectives.join("\n"), categoryId: item.categoryId ?? "", coverId: item.coverId ?? "" } : blankCourse); setLessonId(""); setLesson(blankLesson); }
   const selected = data?.courses.find(item => item.id === courseId);
+  const affected = data?.courses.flatMap(item => item.lessons.filter(entry => entry.video?.origin === "EXTERNAL").map(entry => ({ course: item, lesson: entry }))) ?? [];
   async function saveCourse(event: FormEvent) { event.preventDefault(); const ok = await send("cursos" + (courseId ? "/" + courseId : ""), { ...course, objectives: course.objectives.split("\n").map(x => x.trim()).filter(Boolean), categoryId: course.categoryId || null, coverId: course.coverId || null }); if (ok && !courseId) setCourse(blankCourse); }
   async function saveCategory(event: FormEvent) { event.preventDefault(); if (await send("categorias" + (categoryId ? "/" + categoryId : ""), { ...category, description: category.description || null })) { setCategoryId(""); setCategory({ name: "", description: "", active: true }); } }
   async function saveLesson(event: FormEvent) { event.preventDefault(); setQuestionnaireError("");
@@ -34,6 +35,13 @@ export function TrainingPanel() {
   if (!data) return <p role="status">{error || "Cargando formación…"}</p>;
   return <div className="training-admin">
     {error && <p className="field-error" role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
+    <section className="profile" aria-labelledby="continuity-title"><h2 id="continuity-title">Continuidad de lecciones con vídeo externo</h2>
+      <p>YouTube y Vimeo permanecen bloqueados. Los documentos asociados requieren revisión y no acreditan por sí solos una alternativa equivalente.</p>
+      {affected.length ? <ul>{affected.map(({ course: affectedCourse, lesson: affectedLesson }) => <li key={affectedLesson.id}>
+        {affectedCourse.title} · {affectedLesson.title} · {affectedCourse.status === "PUBLISHED" ? "Publicado" : affectedCourse.status === "DRAFT" ? "Borrador" : "Archivado"} · {affectedLesson.video?.provider === "YOUTUBE" ? "YouTube" : "Vimeo"} · {affectedLesson.documents.length ? "Material asociado sin equivalencia verificada" : "Sin alternativa registrada"}. Revisa el contenido y prepara un recorrido local viable.
+      </li>)}</ul> : <p>No se han identificado lecciones con vídeo externo.</p>}
+      <p>El informe técnico sin datos de participantes está disponible en <a href="/api/admin/formacion/continuidad" download="informe-continuidad.json">Descargar informe de continuidad</a>.</p>
+    </section>
     <section className="profile"><h2>Categorías</h2><ul>{data.categories.map(item => <li key={item.id}>{item.name} {item.active ? "" : "(inactiva)"} <button type="button" onClick={() => { setCategoryId(item.id); setCategory({ name: item.name, description: item.description ?? "", active: item.active }); }}>Editar</button></li>)}</ul>
       <form onSubmit={saveCategory} className="training-form"><label>Nombre de categoría<input required maxLength={100} value={category.name} onChange={e => setCategory({ ...category, name: e.target.value })} /></label><label>Descripción<textarea value={category.description} maxLength={1000} onChange={e => setCategory({ ...category, description: e.target.value })} /></label><label><input type="checkbox" checked={category.active} onChange={e => setCategory({ ...category, active: e.target.checked })} /> Activa</label><button className="button" type="submit">{categoryId ? "Guardar categoría" : "Añadir categoría"}</button></form>
     </section>

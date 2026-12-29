@@ -30,7 +30,7 @@ let pdfId: string;
 let externalId: string;
 let vimeoId: string;
 
-type Account = { id: string; cookie: string };
+type Account = { id: string; cookie: string; email: string; password: string };
 afterAll(() => db.$disconnect());
 
 type TestRequest = { method?: string; headers?: Record<string, string>; body?: string | Uint8Array };
@@ -71,7 +71,7 @@ async function account(email: string, role: "admin" | "user"): Promise<Account> 
   const { user } = await engine(db).api.createUser({ body: { name: "Prueba multimedia", email, password, role } });
   const response = await json("/api/auth/sign-in/email", "POST", { email, password }, "");
   expect(response.status).toBe(200);
-  return { id: user.id, cookie: response.headers.getSetCookie().map(value => value.split(";")[0]).join("; ") };
+  return { id: user.id, email, password, cookie: response.headers.getSetCookie().map(value => value.split(";")[0]).join("; ") };
 }
 
 function upload(kind: string, title: string, bytes: Buffer, cookie?: string) {
@@ -267,6 +267,8 @@ it("gestiona categorías, orden y estados de cursos con auditoría", async () =>
   const secondId = (await second.json()).id as string;
   expect((await json(`${api}/cursos/${id}/lecciones/${secondId}/up`, "POST", {})).status).toBe(200);
   expect((await db.lesson.findMany({ where: { courseId: id }, orderBy: { position: "asc" } })).map(row => row.title)).toEqual(["Dos", "Una"]);
+  expect((await json(`${api}/cursos/${id}/publish`, "POST", {})).status).toBe(422);
+  expect((await json(`${api}/cursos/${id}/lecciones/${secondId}`, "POST", { title: "Dos", description: null, videoId, documentIds: [] })).status).toBe(200);
   expect((await json(`${api}/cursos/${id}/publish`, "POST", {})).status).toBe(200);
   expect((await json(`${api}/cursos/${id}/lecciones`, "POST", { title: "Tres", description: null, videoId: null, documentIds: [] })).status).toBe(409);
   expect((await json(`${api}/cursos/${id}/archive`, "POST", {})).status).toBe(200);
@@ -294,8 +296,13 @@ it("comprueba validación, edición, categoría y publicación con contenido", a
   const lessonId = (await empty.json()).id as string;
   expect((await json(`${api}/cursos/${id}/publish`, "POST", {})).status).toBe(422);
   expect((await json(`${api}/cursos/${id}/lecciones/${lessonId}`, "POST", { title: "Con vídeo externo", description: null, videoId: externalId, documentIds: [] })).status).toBe(200);
+  expect((await json(`${api}/cursos/${id}/publish`, "POST", {})).status).toBe(422);
+  expect((await json(`${api}/cursos/${id}/lecciones/${lessonId}`, "POST", { title: "Con vídeo externo y PDF", description: null, videoId: externalId, documentIds: [pdfId] })).status).toBe(200);
+  expect((await json(`${api}/cursos/${id}/publish`, "POST", {})).status).toBe(422);
+  expect((await json(`${api}/cursos/${id}/lecciones/${lessonId}`, "POST", { title: "Con vídeo local", description: null, videoId, documentIds: [] })).status).toBe(200);
   expect((await json(`${api}/cursos/${id}/publish`, "POST", {})).status).toBe(200);
   expect((await call(`/admin/formacion/${id}`, member.cookie)).status).toBe(307);
+  expect((await json(`${api}/cursos/${id}/archive`, "POST", {})).status).toBe(200);
 });
 
 it("aplica autorización contextual en GET, HEAD y Range y revoca el acceso", async () => {
@@ -362,7 +369,7 @@ it("busca, filtra, ordena y pagina únicamente cursos publicados", async () => {
 });
 
 it("serializa el archivado multimedia y la publicación de un curso", async () => {
-  const resourceId = await created(await json(endpoint, "POST", { title: "Vídeo de concurrencia", url: "https://youtu.be/DemoAbc1_2-", description: null }));
+  const resourceId = await created(await upload("VIDEO", "Vídeo local de concurrencia", video));
   const api = "/api/admin/formacion/cursos";
   const course = await json(api, "POST", { title: "Curso concurrente", slug: "curso-concurrente", summary: "Resumen", description: "Descripción", objectives: [], categoryId: null, coverId: null });
   const id = (await course.json()).id as string;
@@ -370,6 +377,9 @@ it("serializa el archivado multimedia y la publicación de un curso", async () =
   const [publish, archive] = await Promise.all([json(`${api}/${id}/publish`, "POST", {}), json(`${endpoint}/${resourceId}/archive`, "POST", {})]);
   expect(publish.status).toBe(200); expect(archive.status).toBe(409);
   expect((await db.mediaResource.findUniqueOrThrow({ where: { id: resourceId } })).status).toBe("READY");
+  // Solo en PostgreSQL aislado: representa otro curso externo publicado antes de la barrera.
+  const oldId = randomUUID();
+  await db.course.create({ data: { id: oldId, title: "Externo anterior ficticio", slug: "curso-externo-anterior", summary: "Resumen", description: "Descripción", objectives: [], status: "PUBLISHED", publishedAt: new Date(), lessons: { create: { id: randomUUID(), title: "Externo", position: 1, videoId: externalId } } } });
 });
 
 it("bloquea los archivos privados, archivados y dependencias sin permitir borrado", async () => {
@@ -466,10 +476,12 @@ it.runIf(process.env.HECHOS_VISUAL_TEST === "1" && (!visualGroup || visualGroup 
   const vimeoLessonResponse = await json(`${training}/cursos/${id}/lecciones`, "POST", { title: "Tercera lección", description: "Proveedor simulado", videoId: vimeoId, documentIds: [] });
   expect(vimeoLessonResponse.status).toBe(200);
   const vimeoLessonId = (await vimeoLessonResponse.json()).id as string;
-  expect((await json(`${training}/cursos/${id}/publish`, "POST", {})).status).toBe(200);
+  expect((await json(`${training}/cursos/${id}/publish`, "POST", {})).status).toBe(422);
+  // Curso histórico ficticio publicado antes de introducir el control.
+  await db.course.update({ where: { id }, data: { status: "PUBLISHED", publishedAt: new Date() } });
   const evaluation = `/api/admin/evaluaciones/${id}/${lessonId}`;
   expect((await json(evaluation, "POST", { title: "Evaluación de prueba", instructions: "", questions: [{ id: randomUUID(), text: "Pregunta", type: "TRUE_FALSE", points: 1, required: true, options: [{ id: randomUUID(), text: "Sí", correct: true }, { id: randomUUID(), text: "No", correct: false }] }] })).status).toBe(200);
   expect((await call(evaluation + "/publish", admin.cookie, { method: "POST" })).status).toBe(200);
-  const result = spawnSync(process.execPath, ["scripts/test-training-browser.mjs"], { input: JSON.stringify({ base, admin: admin.cookie, member: member.cookie, progressUrl: `/api/formacion/${id}/${lessonId}/progreso`, externalProgressUrl: `/api/formacion/${id}/${externalLessonId}/progreso`, vimeoProgressUrl: `/api/formacion/${id}/${vimeoLessonId}/progreso` }), stdio: ["pipe", "inherit", "inherit"], timeout: 120_000 });
+  const result = spawnSync(process.execPath, ["scripts/test-training-browser.mjs"], { input: JSON.stringify({ base, admin: admin.cookie, member: member.cookie, memberCredentials: { email: member.email, password: member.password }, progressUrl: `/api/formacion/${id}/${lessonId}/progreso`, externalProgressUrl: `/api/formacion/${id}/${externalLessonId}/progreso`, vimeoProgressUrl: `/api/formacion/${id}/${vimeoLessonId}/progreso` }), stdio: ["pipe", "inherit", "inherit"], timeout: 120_000 });
   expect(result.status).toBe(0);
 }, 128_000);

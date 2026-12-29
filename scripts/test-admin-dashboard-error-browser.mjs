@@ -14,7 +14,7 @@ try {
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await page.waitForURL(base + "/inicio");
+  await page.waitForURL(base + "/admin");
   await page.goto(base + "/admin");
   const message = "No se pudieron consultar los indicadores. Vuelve a intentarlo.";
   await page.getByRole("alert").getByText(message).waitFor();

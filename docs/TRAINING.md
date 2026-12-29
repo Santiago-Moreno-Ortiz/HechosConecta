@@ -9,3 +9,7 @@ Las operaciones administrativas comprueban sesión, rol y origen en el servidor 
 Las migraciones existentes se aplican con `npm run db:migrate`. Las rutas principales son `/admin/formacion`, `/admin/formacion/{id}`, `/formacion` y `/formacion/{slug}`. La API administrativa utiliza `/api/admin/formacion`; la entrega de archivos continúa en `/api/media/{id}`. No se implementa progreso individual ni cuestionarios en esta fase.
 
 Los [criterios de aceptación de la fase](FASE_7_ACEPTACION.md) y el [estado de desarrollo](DEVELOPMENT_STATUS.md) recogen el alcance y las verificaciones.
+
+## Continuidad de vídeo externo · 12.3.3-A
+
+Las referencias anteriores a reproducción externa describen el comportamiento previo al bloqueo de privacidad. YouTube y Vimeo siguen sin cargarse. El panel identifica lecciones afectadas y ofrece un informe administrativo; la publicación desde borrador no admite lecciones que dependan de vídeo externo bloqueado, aunque tengan documentos asociados cuya equivalencia no ha sido verificada. No se modifican cursos ya publicados. Véase [continuidad y límites](legal/EXTERNAL_MEDIA_CONTINUITY.md).

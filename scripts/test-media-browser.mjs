@@ -147,13 +147,11 @@ try {
   await editor.getByRole("button", { name: "Guardar cambios" }).click();
   await page.getByText("Cambios guardados.").waitFor();
 
-  await page.route("https://www.youtube-nocookie.com/**", route => route.fulfill({ contentType: "text/html", body: "<p>Proveedor simulado para la prueba</p>" }));
   const external = await filter("Demostración de YouTube");
   await external.getByRole("button", { name: "Vista previa", exact: true }).click();
   assert.equal(await preview.locator("iframe").count(), 0);
-  await preview.getByRole("button", { name: "Cargar reproductor de YouTube" }).click();
-  await preview.locator("iframe").waitFor();
-  assert.ok((await preview.locator("iframe").getAttribute("src")).startsWith("https://www.youtube-nocookie.com/embed/"));
+  await preview.getByText(/El vídeo de YouTube no está disponible/).waitFor();
+  assert.equal(await preview.getByRole("button", { name: /Cargar reproductor/ }).count(), 0);
   await page.keyboard.press("Escape");
   await preview.waitFor({ state: "hidden" });
 

@@ -33,11 +33,11 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
-npm run test:integration
+HECHOS_TEST_DATABASE_URL="<URL del PostgreSQL dedicado de pruebas>" npm run test:integration
 npm start
 ```
 
-Para incluir Chrome y axe, ejecuta `HECHOS_VISUAL_TEST=1 npm run test:integration`. Si Turbopack no puede abrir su puerto interno en un entorno restringido, compila con `npm run build -- --webpack`.
+Antes de integración, prepara el PostgreSQL dedicado y el buzón aislado descritos en la [guía de autenticación](docs/AUTHENTICATION.md); la suite puede borrar registros ficticios y requiere las autorizaciones aplicables. Para incluir Chrome y axe, añade `HECHOS_VISUAL_TEST=1` a ese comando. Si Turbopack no puede abrir su puerto interno en un entorno restringido, compila con `npm run build -- --webpack`.
 
 Usa un único servidor en el puerto 3000. Desde otra terminal:
 
@@ -54,6 +54,8 @@ Para ensayar la caída en un entorno local sin usuarios, ejecuta `docker compose
 Con la aplicación activa, ejecuta `npm run auth:create-admin` en un terminal privado y después `npm run auth:create-user` para dar de alta un participante ficticio. La guía detalla cómo comprobar acceso, cambio obligatorio y recuperación. [Guía de autenticación](docs/AUTHENTICATION.md)
 
 ## Documentación
+
+- [Auditoría legal preliminar de la Fase 12.1](docs/legal/PHASE_12_1_ACCEPTANCE.md)
 
 - [Ofertas de empleo (Fase 9.1)](docs/EMPLOYMENT.md)
 - [Matriz de aceptación Fase 9.1](docs/FASE_9_1_ACEPTACION.md)
@@ -92,3 +94,7 @@ La administración de cursos está disponible en [/admin/formacion](http://127.0
 ## Empleo
 
 Las cuentas ADMIN pueden gestionar borradores y publicaciones desde [/admin/empleo](http://127.0.0.1:3000/admin/empleo). La postulación usa un enlace HTTPS externo y no recopila candidaturas dentro de Hechos Conecta. [Guía y contrato de API](docs/EMPLOYMENT.md)
+
+## Centro legal administrativo
+
+El centro está disponible para administradores en `/admin/cumplimiento-legal` cuando se hayan aplicado las migraciones legales en una instalación autorizada. La preparación, revisión, aprobación y publicación requieren facultades institucionales específicas; no se conceden automáticamente al crear administradores. La incorporación inicial permanece desactivada por defecto y requiere verificación institucional externa. Antes de aplicar migraciones en una instalación con datos, revisa los cambios y verifica una copia de seguridad. [Autorización institucional y evidencias](docs/legal/INSTITUTIONAL_AUTHORIZATION.md).

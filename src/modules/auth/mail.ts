@@ -7,7 +7,9 @@ export function resetMailer() {
   const host = z.string().min(1).parse(process.env.SMTP_HOST);
   const port = z.coerce.number().int().min(1).max(65535).parse(process.env.SMTP_PORT);
   const from = z.email().parse(process.env.SMTP_FROM);
-  const capture = local && host === "127.0.0.1" && port === 1025;
+  // El segundo loopback se reserva al buzón aislado de la suite de integración.
+  const testCapture = process.env.HECHOS_TEST_MAILPIT === "1" && host === "127.0.0.2";
+  const capture = local && port === 1025 && (host === "127.0.0.1" || testCapture);
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASSWORD;
   if (!capture && (!user || !pass)) throw new Error("Falta configurar SMTP.");

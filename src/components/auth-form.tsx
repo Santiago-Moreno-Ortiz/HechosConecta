@@ -42,7 +42,7 @@ export function AuthForm({ mode }: { mode: keyof typeof forms }) {
         body: JSON.stringify(data),
       });
       const result = await response.json();
-      if (response.ok && ["/inicio", "/login", "/cambiar-contrasena"].includes(result.next)) {
+      if (response.ok && ["/inicio", "/admin", "/login", "/cambiar-contrasena"].includes(result.next)) {
         window.location.replace(result.next);
         return;
       }

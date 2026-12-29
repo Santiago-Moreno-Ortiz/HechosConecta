@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { database } from "@/lib/database";
-import { requirePasswordChanged } from "@/modules/auth/access";
+import { requireParticipant } from "@/modules/auth/access";
 import { AccessError } from "@/modules/auth/policy";
 import { lockMedia } from "@/modules/media/library";
 import { requireLessonAssessmentAccess } from "@/modules/learning/eligibility";
@@ -38,7 +38,7 @@ function visible(row: Awaited<ReturnType<typeof load>>) {
 export async function startAttempt(headers: Headers, courseId: string, lessonId: string, input: unknown) {
   const { requestId } = startInput.parse(input);
   return database().$transaction(async tx => {
-    const user = await requirePasswordChanged(headers, tx, true);
+    const user = await requireParticipant(headers, tx, true);
     await lockMedia(tx);
     await requireLessonAssessmentAccess(tx, courseId, lessonId, user.id);
     const questionnaire = await tx.questionnaire.findUniqueOrThrow({ where: { lessonId } });
@@ -58,7 +58,7 @@ export async function startAttempt(headers: Headers, courseId: string, lessonId:
 export async function attemptOperation(headers: Headers, courseId: string, lessonId: string, id: string, operation: "read" | "save" | "submit", input?: unknown) {
   const data = operation === "save" ? answersInput.parse(input) : null;
   return database().$transaction(async tx => {
-    const user = await requirePasswordChanged(headers, tx, true);
+    const user = await requireParticipant(headers, tx, true);
     await lockMedia(tx);
     const row = await load(tx, id, user.id, courseId, lessonId);
     if (operation === "read" && row.attempt.status !== "IN_PROGRESS") return visible(row);
@@ -95,7 +95,7 @@ export async function attemptOperation(headers: Headers, courseId: string, lesso
 }
 
 export async function listAttempts(headers: Headers, courseId: string, lessonId: string, page: number) {
-  const db = database(), user = await requirePasswordChanged(headers, db);
+  const db = database(), user = await requireParticipant(headers, db);
   return db.assessmentAttempt.findMany({ where: { userId: user.id, version: { questionnaire: { lessonId, lesson: { courseId } } } },
     orderBy: [{ startedAt: "desc" }, { id: "desc" }], skip: (page - 1) * 20, take: 20,
     select: { id: true, versionId: true, status: true, startedAt: true, submittedAt: true, earnedPoints: true, maximumPoints: true, percent: true } });

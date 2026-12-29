@@ -181,3 +181,13 @@ export function ThemeSwitcher() {
     </div>
   );
 }
+
+/** Comparte el mismo estado y persistencia que el selector de la cabecera. */
+export function ThemePreference() {
+  const appearance = useContext(Preferences);
+  if (!appearance) throw new Error("Falta el proveedor de apariencia.");
+  return <fieldset className="privacy-theme"><legend>Tema visual</legend>
+    <p>Elige la apariencia de tu cuenta. Esta preferencia no es un consentimiento.</p>
+    {themes.map(value => <label key={value}><input type="radio" name="account-theme" value={value} checked={appearance.theme === value} disabled={appearance.busy} onChange={() => void appearance.change(value)} /> {labels[value]}</label>)}
+  </fieldset>;
+}
