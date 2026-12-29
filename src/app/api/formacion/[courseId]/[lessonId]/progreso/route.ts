@@ -1,5 +1,5 @@
 import { database } from "@/lib/database";
-import { requirePasswordChanged } from "@/modules/auth/access";
+import { requireParticipant } from "@/modules/auth/access";
 import { settings } from "@/modules/auth/config";
 import { failure, json } from "@/modules/auth/http";
 import { limit } from "@/modules/auth/limits";
@@ -18,7 +18,7 @@ async function handle(request: Request, context: Context) {
     const { courseId, lessonId } = await context.params;
     const course = uuid.parse(courseId), lesson = uuid.parse(lessonId);
     if (request.method === "GET") return json(await getLessonEligibility(request.headers, course, lesson));
-    const user = await requirePasswordChanged(request.headers, database());
+    const user = await requireParticipant(request.headers, database());
     if (request.method === "PATCH") {
       await limit("learning.playback", user.id, 60);
       if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body) throw new AccessError(400, "Formato inválido.");

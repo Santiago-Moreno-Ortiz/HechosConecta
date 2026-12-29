@@ -1,0 +1,25 @@
+.privacy-page { display: grid; gap: var(--space-5); max-width: 70rem; }
+.privacy-card { padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+.privacy-card h2 { margin: 0 0 var(--space-3); font-size: 1.25rem; }
+.privacy-card p { margin-block: var(--space-3); }
+.privacy-rights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3); }
+.privacy-rights div { padding: var(--space-3); border-inline-start: 3px solid var(--brand-primary); background: var(--inset); }
+.privacy-rights dt { font-weight: 700; color: var(--text); }
+.privacy-rights dd { margin: var(--space-1) 0 0; color: var(--muted); }
+.privacy-card a { text-decoration: underline; text-underline-offset: .2em; }
+.privacy-theme { border: 0; padding: 0; margin: 0; }
+.privacy-theme legend { font-weight: 700; }
+.privacy-theme label { display: inline-flex; align-items: center; gap: var(--space-1); margin: var(--space-2) var(--space-4) var(--space-2) 0; }
+.privacy-consent { margin-block: var(--space-3); padding: var(--space-3); background: var(--inset); border-radius: var(--radius); }
+.privacy-consent button { margin: var(--space-1) var(--space-2) var(--space-1) 0; }
+
+.privacy-documents { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.privacy-documents li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--inset); border-radius: var(--radius); }
+.privacy-documents strong { color: var(--muted); font-size: var(--sm); }
+@media (max-width: 900px) {
+  .workspace:has(.privacy-page) .participant-brand .brand-name { width: 100%; }
+}
+@media (max-width: 420px) {
+  .workspace.participant:has(.privacy-page) .toolbar { flex-wrap: wrap; }
+  .workspace.participant:has(.privacy-page) .participant-brand { flex: 1 0 100%; }
+}

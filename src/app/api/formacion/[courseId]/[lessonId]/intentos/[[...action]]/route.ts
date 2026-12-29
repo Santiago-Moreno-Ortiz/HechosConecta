@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { database } from "@/lib/database";
-import { requirePasswordChanged } from "@/modules/auth/access";
+import { requireParticipant } from "@/modules/auth/access";
 import { settings } from "@/modules/auth/config";
 import { failure, json } from "@/modules/auth/http";
 import { limit } from "@/modules/auth/limits";
@@ -27,7 +27,7 @@ async function handle(request: Request, context: Context) {
     const params = await context.params;
     const courseId = z.uuid().parse(params.courseId), lessonId = z.uuid().parse(params.lessonId);
     const action = params.action ?? [];
-    const user = await requirePasswordChanged(request.headers, database());
+    const user = await requireParticipant(request.headers, database());
     if (request.method !== "GET") await limit("assessment.participant", user.id, 60);
     if (!action.length) {
       if (request.method === "GET") return json(await listAttempts(request.headers, courseId, lessonId, z.coerce.number().int().min(1).max(10000).parse(new URL(request.url).searchParams.get("page") ?? 1)));

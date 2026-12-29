@@ -305,7 +305,7 @@ export function SettingsEditor({ initial, history }: { initial: Published; histo
               {editText("platformName", 100, { required: true })}
               {editText("slogan", 140)}
               {editImage("logoId", "PNG, JPEG o WebP. Hasta 2 MB. Si no subes un logotipo, se muestra el isotipo predeterminado.")}
-              {editImage("faviconId", "Icono de la pestaña. PNG, JPEG o WebP. Hasta 2 MB. Si no subes uno, se usa el icono predeterminado.")}
+              <p>El icono de la pestaña utiliza el favicon oficial de Asociación Hechos.</p>
             </Fields>
             <Fields title="Apariencia">
               <p>El selector visual y el código editan el mismo color. Revisa el contraste en claro y oscuro.</p>
@@ -352,7 +352,7 @@ export function SettingsEditor({ initial, history }: { initial: Published; histo
           <div className="institution-preview" role="region" aria-label="Muestra de la interfaz" tabIndex={0} data-theme={theme} data-viewport={viewport} style={palette(previewColors) as CSSProperties}>
             <div className="preview-brand">
               <BrandName name={draft.platformName || defaultInstitution.platformName} logo={assetSource(draft.logoId)} />
-              <Image src={assetSource(draft.faviconId) ?? defaultFavicon} alt="Icono de pestaña" width={24} height={24} unoptimized />
+              <Image src={defaultFavicon} alt="Icono de pestaña" width={24} height={24} unoptimized />
             </div>
             <div className="preview-welcome">
               {draft.loginBackgroundId && <Image src={assetSource(draft.loginBackgroundId)!} alt="Fondo del login" width={500} height={190} unoptimized />}

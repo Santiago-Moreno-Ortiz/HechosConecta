@@ -18,6 +18,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/", "/login", "/cambiar-contrasena", "/recuperar-contrasena", "/restablecer-contrasena",
-    "/inicio", "/admin/:path*",
+    "/inicio", "/cuenta/:path*", "/admin/:path*",
   ],
 };

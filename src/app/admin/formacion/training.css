@@ -1,4 +1,5 @@
 .training-admin { display: grid; gap: 1.5rem; }
+.training-admin a[download] { text-decoration: underline; text-underline-offset: .2em; }
 .training-form { display: grid; gap: 1rem; max-width: 48rem; }
 .training-form label { display: grid; gap: .3rem; }
 .training-form fieldset label { display: block; }

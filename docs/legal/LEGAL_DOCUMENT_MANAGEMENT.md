@@ -1,0 +1,9 @@
+# Centro legal · gestión de documentos
+
+Fase 12.2: `/admin/cumplimiento-legal` está reservada a ADMIN con sesión activa y contraseña personal. La barra lateral y el breadcrumb reutilizan el layout institucional. La API administrativa es `/api/admin/cumplimiento-legal`; las rutas `/legal/aviso-legal`, `/legal/privacidad`, `/legal/cookies` y `/legal/condiciones` no existen todavía y no sirven borradores.
+
+Se ofrecen seis tipos y plantillas editables explícitamente identificadas como borradores. Se crean únicamente por una acción administrativa; no se publican automáticamente. Son textos preliminares específicos para el aplicativo, no transcripciones de la web institucional ni aprobación jurídica. La identidad procede de `src/modules/legal/institutional-identity.ts`; su validez y representación siguen pendientes y el correo general no es DPD.
+
+Las cifras proceden de PostgreSQL: documentos, última versión en borrador o revisión, versiones aprobadas, documentos con versión publicada y documentos cuya última versión conserva observaciones no vacías. Esta última cifra no acredita cumplimiento ni sustituye revisión humana. Las decisiones pendientes provienen de `LegalDecision`; se cargan con la migración desde los temas documentados en `LEGAL_OPEN_DECISIONS.md`. Su resolución administrativa aún no está implementada.
+
+La edición crea una nueva versión completa; el historial muestra título, fecha, autor, estado, contenido, fuentes y notas. Enviar a revisión y devolver crean trazabilidad; devolver genera un borrador nuevo. El archivado cierra la versión y permite crear otra. La actividad muestra los 50 eventos legales más recientes con actor, fecha y operación, sin reproducir el contenido del documento. La vista previa representa texto plano, no HTML ni Markdown activo. Es necesario aplicar la migración aditiva antes de utilizar el módulo; no se aplicó a la base habitual en esta fase.

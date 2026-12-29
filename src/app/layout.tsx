@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/modules/auth/access";
 import { canonicalLocalUrl, localNavigationHeader } from "@/modules/auth/config";
 import { defaultFavicon, initialSettings } from "@/modules/settings/defaults";
 import { brand } from "@/modules/settings/brand";
-import { palette, publicAsset } from "@/modules/settings/institution";
+import { palette } from "@/modules/settings/institution";
 import { Appearance } from "@/components/theme/switcher";
 import { appearanceCookie, themeValue } from "@/modules/settings/appearance";
 import "./globals.css";
@@ -17,12 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: settings.platformName,
     description: settings.slogan ?? settings.welcomeText ?? undefined,
-    icons: settings.faviconId
-      ? [{ url: publicAsset(settings.faviconId)!, type: "image/png" }]
-      : [
+    icons: {
+      icon: [
+        { url: defaultFavicon, type: "image/png", sizes: "32x32" },
         { url: "/identidad/isotipo-hechos.png", type: "image/png", sizes: "192x192" },
-        { url: defaultFavicon, type: "image/svg+xml", sizes: "any" },
       ],
+      apple: [{ url: "/identidad/apple-touch-icon-hechos-180.png", type: "image/png", sizes: "180x180" }],
+    },
   };
 }
 

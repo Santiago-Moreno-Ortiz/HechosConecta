@@ -1,5 +1,25 @@
 # Estado de desarrollo
 
+## Fase 12.3.1 · portal de privacidad parcial
+
+Se incorpora `/cuenta/privacidad` con información general y contacto institucional. La consulta de documentos permanece cerrada hasta que exista autorización institucional verificable: un estado PUBLISHED no acredita por sí solo la facultad de publicación. La migración legal sigue pendiente en la base habitual. Ver [aceptación](legal/PHASE_12_3_1_ACCEPTANCE.md).
+
+## Fase 12.2 · centro legal
+
+Centro administrativo de borradores y versiones implementado; aprobación y publicación permanecen bloqueadas por falta de autorización institucional verificable. En Node 24 se aprobaron 102 unitarias, 90 integraciones (10 recorridos de navegador), TypeScript, ESLint, Prisma y build. El esquema aditivo se verificó en bases aisladas y no se ha aplicado a la base habitual. Ver [aceptación](legal/PHASE_12_2_ACCEPTANCE.md) y [flujo](legal/LEGAL_PUBLICATION_WORKFLOW.md).
+
+## Fase 12.1.3 · panel recuperado y validación técnica
+
+Se integraron de nuevo los indicadores reales de la Fase 10.1 en el layout institucional, conservando las acciones de sesión; se eliminaron duplicados estructurales y se corrigieron transiciones que reducían temporalmente el contraste. Node 24: TypeScript, ESLint, Prisma y build aprobados; 100 unitarias y 86 integraciones aprobadas, con nueve recorridos Chrome. La suite integral se ejecutó antes de dos cambios equivalentes de importación; los grupos funcional y de error del panel se repitieron después con éxito. Ver [evidencia y límites](legal/PHASE_12_1_ACCEPTANCE.md). Aprobación jurídica e infraestructura productiva siguen pendientes.
+
+## Fase 12.1.2 · integración aislada con fallos pendientes
+
+Node 24: build, TypeScript, ESLint y Prisma aprobados; 98 unitarias aprobadas. Suite integral con PostgreSQL y Mailpit aislados: 80 pruebas aprobadas y 6 fallidas, incluidas cuatro visuales. El panel local actual sustituyó indicadores por la versión anterior y no está aclarada la intención; se conserva el cambio y no se da por cerrado el criterio. Ver [aceptación y detalle](legal/PHASE_12_1_ACCEPTANCE.md). Aprobación jurídica pendiente.
+
+## Fase 12.1.1 · cierre técnico parcial
+
+Con Node 24.24.0 en `/tmp` y un entorno que permite captura de procesos se aprobó el build Webpack con TypeScript, lint, Prisma y 95 pruebas unitarias. La integración de cabeceras y migración incremental pasó en PostgreSQL dedicado; la suite integral sigue pendiente por sus borrados de prueba y el uso compartido de Mailpit. No se han eliminado bases ni datos. Ver [matriz de aceptación](legal/PHASE_12_1_ACCEPTANCE.md). Documentación legal sin aprobación institucional.
+
 ## Fase 11.1 · Auditoría de seguridad del MVP
 
 Se revisaron identidad y sesiones, autorizaciones, multimedia, formación e historial, ofertas, informes/CSV, configuración local, Docker, dependencias, cabeceras, secretos y errores. La inspección HTTP detectó que páginas carecían de cabeceras generales contra encuadre, sniffing MIME y envío amplio de referente, y exponían `X-Powered-By`. Se añadieron cabeceras globales compatibles con el reproductor; CSP bloquea framing, objetos, bases y formularios externos, sin restringir `script-src` hasta diseñar nonces compatibles con Next. Pruebas HTTP cubren una página, sondas y endpoint de medios.
@@ -236,6 +256,10 @@ En la rama `feat/employment-portal`, partiendo de `d783d25`, se sustituyó el re
 
 El estado de cuentas activas representa `banned = false`, no sesiones conectadas. El progreso cuenta participantes distintos y filas con finalización; no significa que el curso se haya aprobado. La disponibilidad de recursos no implica uso. La oferta publicada y la vigencia se muestran por separado. Véanse las fórmulas y limitaciones en [Panel administrativo](ADMIN_DASHBOARD.md) y el detalle criterio por criterio en [aceptación de Fase 10.1](FASE_10_1_ACEPTACION.md).
 
+## Fase 12.3.1-A · trabajo preliminar, no completada
+
+Se han definido y probado reglas preliminares de facultades institucionales; todavía no existe persistencia de autorizaciones ni flujo habilitado de designación, aprobación, publicación o consulta de versiones autorizadas. Las reglas no se usan para conceder acceso. Los bloqueos anteriores permanecen activos y no hay migración nueva. [Detalle y pendientes](legal/INSTITUTIONAL_AUTHORIZATION.md).
+
 La prueba de error del panel se completó después: Chrome vio el estado genérico en una falla controlada de una dependencia de PostgreSQL aislado, sin datos internos; tras restaurar la tabla, la recarga recuperó los indicadores. El botón Reintentar apareció, pero la evidencia de recuperación se obtuvo mediante recarga. Sigue pendiente la evaluación manual con tecnologías de asistencia. No se verificó accesibilidad integral WCAG.
 
 ## Fase 10.2 · Informes administrativos y CSV
@@ -256,3 +280,35 @@ El caso de error del panel también se probó por separado en Chrome con la base
 Las capturas y el archivo CSV ficticio descargado por Chrome se conservaron como evidencia temporal en `/tmp/hechos-reports-shots-AybXjf/` (no se añadieron al repositorio).
 
 Las definiciones, columnas y filtros están en [ADMIN_REPORTS.md](ADMIN_REPORTS.md); la evidencia criterio por criterio está en [FASE_10_2_ACEPTACION.md](FASE_10_2_ACEPTACION.md). Queda pendiente abrir el archivo con Microsoft Excel instalado y una revisión manual de accesibilidad con ayudas técnicas. No se implementaron BI ni dashboards externos y no se inició la Fase 11.
+
+## Fase 12.3.1-B · autorización institucional
+
+Se ha añadido persistencia de mandatos y facultades selladas, actos jurídicos por versión, revocación, autorización en servidor, incorporación inicial supervisada deshabilitada por defecto y consulta autenticada de publicaciones válidas. La publicación real queda sin facultades ni autorización institucional concedidas. La migración incremental nueva no se ha aplicado a la base habitual. Véanse el procedimiento, las pruebas y límites en [autorización institucional](legal/INSTITUTIONAL_AUTHORIZATION.md).
+
+La validación técnica de 12.3.1-B registró 106 unitarias, 94 pruebas de integración y build satisfactorios; el grupo visual final de autorización y el estado de error se verificaron por separado. La evidencia y el alcance preciso constan en [autorización institucional](legal/INSTITUTIONAL_AUTHORIZATION.md). No se han concedido facultades reales ni aplicado migraciones a la instalación habitual.
+
+## Fase 12.3.2 · preferencias y consentimiento
+
+El tema de cuenta se puede consultar y cambiar desde privacidad reutilizando la persistencia existente. Se ha preparado un motor de evidencia y retirada con catálogo vacío y sin finalidades reales habilitadas; la única finalidad ficticia se limita a pruebas en base aislada mediante comprobaciones explícitas. La migración nueva no se ha aplicado a la base habitual. Véanse [finalidades](legal/PROCESSING_PURPOSES.md), [gestión](legal/CONSENT_MANAGEMENT.md) y [aceptación](legal/PHASE_12_3_2_ACCEPTANCE.md).
+
+Validación de 12.3.2: 110 pruebas unitarias, 96 de integración, TypeScript, ESLint, Prisma y build correctos. Los recorridos visuales y axe incluyeron el estado sin finalidades, el flujo ficticio, ambos temas y tamaños, y el error controlado. La revisión jurídica y cualquier finalidad opcional real siguen pendientes.
+
+## Fase 12.3.3 · control provisional de vídeo externo
+
+Ante la ausencia de información jurídica específica aprobada, los reproductores incrustados de YouTube y Vimeo permanecen desactivados en formación y vista previa. La CSP bloquea marcos externos y las preferencias existentes no se consideran consentimiento. Las implicaciones para cursos dependientes de esos vídeos, las decisiones pendientes y las evidencias están en [privacidad de medios externos](legal/EXTERNAL_MEDIA_PRIVACY.md) y [aceptación](legal/PHASE_12_3_3_ACCEPTANCE.md).
+
+## Fase 12.3.3-A · avance de continuidad
+
+Se añade un informe administrativo sin datos de participantes y una barrera de publicación de lecciones con vídeo externo bloqueado. La existencia de documentos no se interpreta como equivalencia. No se cambia el estado de cursos publicados ni el progreso histórico. La clasificación equivalente, la vía real de continuación y el flujo de consentimiento por proveedor siguen pendientes; la fase no está completada. [Continuidad](legal/EXTERNAL_MEDIA_CONTINUITY.md).
+
+## Validación de separación de roles · 29-12-2026
+
+Se verificaron con sesiones reales ADMIN y USER el destino tras login, la prioridad del cambio obligatorio, la separación de navegación y los controles HTTP del servidor. Chrome comprobó ambos roles, vistas previas de cursos y ofertas, cuenta compartida, menús móvil/escritorio, teclado y ocho auditorías axe en claro/oscuro. También pasaron las regresiones visuales de identidad y usuarios (29 pruebas y 39 auditorías axe), empleo, formación y biblioteca multimedia, incluida la reproducción local. La revisión manual completa con ayudas técnicas continúa pendiente.
+
+La regresión de integración aislada terminó con 84 pruebas aprobadas y 11 visuales omitidas en la ejecución general; se ejecutaron por separado los grupos visuales de roles, empleo y multimedia/formación. TypeScript, ESLint, 119 unitarias y build Webpack con Node 24.24.0 aprobaron. El build precisó ejecutarse fuera del sandbox por un fallo de captura de stdout de procesos hijo; no se desactivó TypeScript. Se corrigió el destino administrativo en el formulario de login descubierto durante la prueba real. No se utilizó la base habitual para pruebas o migraciones. [Detalle](AUTHENTICATION.md).
+
+## Favicon oficial · 29-12-2026
+
+El HTML de hechos.eu declara PNG oficiales de 32 × 32, 192 × 192 y 180 × 180; los tres archivos locales son idénticos byte a byte a los recursos oficiales descargados. Se usan sin recoloreado en ambos temas. La pestaña permanece fija al favicon oficial incluso si existe una referencia histórica personalizada; el logotipo personalizado mantiene su comportamiento. La documentación de personalización explica esta prioridad.
+
+Con Node 24.24.0 pasaron TypeScript, ESLint, 123 unitarias y build de producción Webpack. Chrome comprobó las seis combinaciones de login, panel y portal participante con claro/oscuro, la solicitud automática del PNG de 32 píxeles, respuestas HTTP 200 de los tres recursos, contenido idéntico, ETag con respuesta 304 y `Cache-Control: public, max-age=0`. Una prueba con favicon personalizado ficticio confirmó que no desplaza al oficial. La integración institucional aprobó 7 pruebas, incluido su recorrido visual y 7 auditorías axe. Se usaron copias de una base exclusivamente ficticia ya migrada; no se ejecutaron migraciones ni se modificó PostgreSQL habitual. Las bases ficticias se conservaron.

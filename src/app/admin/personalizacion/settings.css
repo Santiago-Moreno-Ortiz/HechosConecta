@@ -35,6 +35,8 @@
 .settings-links, .settings-history { display: grid; gap: var(--space-3); justify-items: start; }
 .settings-link { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
 .settings-preview-column { display: grid; gap: var(--space-3); position: sticky; top: var(--space-4); min-width: 0; }
+/* Los colores cambian sin interpolación para mantener el contraste al alternar tema. */
+.settings-preview-column .actions button { transition-property: border-color, box-shadow; }
 .settings-preview-column [aria-pressed="true"] { background: var(--inset); border-color: var(--action); color: var(--action); }
 .institution-preview {
   max-height: 62svh;

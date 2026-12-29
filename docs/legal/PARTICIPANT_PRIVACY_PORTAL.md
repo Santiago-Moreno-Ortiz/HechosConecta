@@ -1,0 +1,11 @@
+# Privacidad y derechos para participantes
+
+`/cuenta/privacidad` requiere sesión activa y cambio previo de contraseña; también admite una cuenta administradora activa. Reutiliza el layout del participante y se accede desde el menú de cuenta. Presenta seis tipos de documento como no disponibles, información institucional preliminar, derechos generales, contacto general y una explicación de que las preferencias y solicitudes aún no están implementadas. El correo general no se identifica como contacto especializado de privacidad ni como DPD. La información general se contrasta con la [AEPD](https://www.aepd.es/derechos-y-deberes/conoce-tus-derechos) y no es una política aprobada.
+
+## Documentos y bloqueo
+
+`participantLegalDocuments` comprueba sesión y contraseña personal en servidor y devuelve una lista vacía, sin consultar contenido legal. La Fase 12.2 no dispone todavía de una autoridad institucional verificable ni de un flujo de publicación habilitado: los campos `status`, `approverId`, `approvedAt` y `publishedAt` por sí solos no acreditan el mandato de quien aprobó. Por eso incluso una fila marcada como publicada no se presenta. No hay parámetros de cliente, variables de entorno ni rutas que permitan anular este bloqueo. La pantalla dice que los documentos no están disponibles; no afirma que no existan o estén aprobados.
+
+Esto deja **sin implementar la consulta efectiva de una publicación autorizada**, requisito pendiente de aceptación. Antes de habilitarla, la entidad debe definir y aprobar un mecanismo verificable de designación, aprobación y publicación, y debe implementarse una consulta limitada a versiones vigentes y autorizadas, con proyección mínima y pruebas de estados y errores. No basta con considerar una marca de base de datos como prueba de autorización. No se habilitan formularios de derechos, preferencias, consentimientos ni supresiones.
+
+La migración `202612240001_legal_documents` continúa pendiente en la base habitual: `prisma migrate status` lo confirmó en modo lectura. El centro legal administrativo requiere esa migración para operar; este portal informativo no consulta esas tablas mientras el bloqueo está activo. No se ha aplicado la migración habitual; requiere revisión, respaldo verificado y autorización.

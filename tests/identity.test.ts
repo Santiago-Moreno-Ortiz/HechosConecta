@@ -45,7 +45,7 @@ function updateTheme(theme: string, cookie = "", origin = base, extra = {}) {
 const requestReset = (email: string) => post("request-password-reset", { email });
 const reset = (token: string, value: string) => post("reset-password", { token, newPassword: value, confirmation: value });
 async function mailToken() {
-  const mailbox = "http://127.0.0.1:8025/api/v1";
+  const mailbox = "http://127.0.0.2:8025/api/v1";
   const results = await (await fetch(mailbox + "/search?query=" + encodeURIComponent("to:" + memberEmail))).json();
   expect(results.messages.length).toBeGreaterThan(0);
   const mail = await (await fetch(mailbox + "/message/" + results.messages[0].ID)).json();
@@ -69,13 +69,25 @@ describe("identidad privada por HTTP", () => {
     expect((await post("sign-up/email", {})).status).toBe(403);
   });
   it("06,11,15 • login ADMIN, cookie segura, sesión persistente y acceso", async () => {
-    adminCookie = cookieOf(await signIn(adminEmail, adminKey));
+    const login = await signIn(adminEmail, adminKey);
+    adminCookie = cookieOf(login);
+    expect((await login.json()).next).toBe("/admin");
     expect(await db.session.count()).toBe(1);
     const persisted = await db.session.findFirstOrThrow();
     expect(persisted.expiresAt.getTime() - Date.now()).toBeLessThanOrEqual(8 * 3600000);
     expect(persisted.expiresAt.getTime() - Date.now()).toBeGreaterThan(7.9 * 3600000);
     expect((await get("/api/admin", adminCookie)).status).toBe(200);
     expect((await get("/admin", adminCookie)).status).toBe(200);
+    for (const path of ["/inicio", "/formacion", "/empleo", "/historial"]) expect((await get(path, adminCookie)).headers.get("location")).toBe("/admin");
+    expect((await get("/api/inicio", adminCookie)).status).toBe(403);
+    expect((await get("/api/historial", adminCookie)).status).toBe(403);
+    const lesson = "/api/formacion/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002";
+    expect((await get(lesson + "/progreso", adminCookie)).status).toBe(403);
+    expect((await get(lesson + "/intentos", adminCookie)).status).toBe(403);
+    for (const [path, method] of [["/progreso", "POST"], ["/progreso", "PATCH"], ["/intentos", "POST"], ["/intentos/00000000-0000-4000-8000-000000000003/entregar", "POST"]]) {
+      expect((await fetch(base + lesson + path, { method, headers: { origin: base, cookie: adminCookie, "content-type": "application/json" }, body: "{}" })).status).toBe(403);
+    }
+    expect((await get("/cuenta/privacidad", adminCookie)).status).toBe(200);
   });
   it("03–04,10 • alta privada normalizada, hash y duplicado", async () => {
     const response = await post("members/create", { email: " " + memberEmail.toUpperCase() + " " }, adminCookie);
@@ -150,10 +162,15 @@ describe("identidad privada por HTTP", () => {
     expect((await change(temporary, newKey)).status).toBe(200);
     expect((await get("/api/inicio", secondCookie)).status).toBe(401);
     expect((await signIn(memberEmail, temporary)).status).toBe(401);
-    memberCookie = cookieOf(await signIn(memberEmail, newKey));
+    const login = await signIn(memberEmail, newKey);
+    memberCookie = cookieOf(login);
+    expect((await login.json()).next).toBe("/inicio");
   });
   it("14,31 • USER limitado al portal", async () => {
     expect((await get("/inicio", memberCookie)).status).toBe(200);
+    expect((await get("/cuenta/privacidad", memberCookie)).status).toBe(200);
+    expect((await get("/admin", memberCookie)).headers.get("location")).toBe("/inicio");
+    expect((await get("/api/admin/formacion", memberCookie)).status).toBe(403);
     expect((await get("/api/admin", memberCookie)).status).toBe(403);
     expect((await post("members/deactivate", { id }, memberCookie)).status).toBe(403);
   });

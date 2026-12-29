@@ -1,0 +1,30 @@
+import { afterAll, expect, it } from "vitest";
+import { database } from "../src/lib/database";
+import { engine } from "../src/modules/auth/engine";
+import { randomBytes, randomUUID } from "node:crypto";
+const name = process.env.AUTH_TEST_DB ?? "";
+if (!/^hechos_test_[0-9a-f]{16}$/.test(name) || new URL(process.env.DATABASE_URL ?? "").pathname !== "/" + name) throw new Error("Se requiere base aislada.");
+const db = database();
+afterAll(() => db.$disconnect());
+it("conserva versiones y auditoría legales tras reiniciar", async () => {
+  const document = await db.legalDocument.findUniqueOrThrow({ where: { type: "NOTICE" }, include: { versions: { orderBy: { number: "asc" } } } });
+  expect(document.versions.map(v => v.number)).toEqual([1, 2, 3]);
+  expect(document.versions[0].content).toContain("<script>");
+  expect(document.versions[2].status).toBe("DRAFT");
+  expect(await db.auditLog.count({ where: { event: { startsWith: "legal." }, metadata: { path: ["documentId"], equals: document.id } } })).toBe(4);
+});
+it("conserva la cadena institucional y la publicación válida tras reiniciar", async () => {
+  const document = await db.legalDocument.findUniqueOrThrow({ where: { type: "INTELLECTUAL_PROPERTY" }, include: { versions: { orderBy: { number: "asc" }, include: { workflowEvents: true } } } });
+  expect(document.versions[0].workflowEvents.map(event => event.kind)).toEqual(expect.arrayContaining(["WITHDRAW", "PUBLISH"]));
+  expect(document.versions[1].status).toBe("PUBLISHED");
+  expect(document.versions[1].workflowEvents.map(event => event.kind)).toEqual(expect.arrayContaining(["REVIEW", "APPROVE", "AUTHORIZE_PUBLICATION", "PUBLISH"]));
+  const email = `${randomUUID()}@example.test`, password = randomBytes(24).toString("base64url"), origin = process.env.BETTER_AUTH_URL!;
+  await engine(db).api.createUser({ body: { name: "Participante ficticio", email, password, role: "user" } });
+  const login = await fetch(origin + "/api/auth/sign-in/email", { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ email, password }) });
+  const cookie = login.headers.getSetCookie().map(item => item.split(";")[0]).join("; ");
+  const page = await fetch(origin + "/cuenta/privacidad", { headers: { cookie } });
+  expect(page.status).toBe(200);
+  const html = await page.text();
+  expect(html).toContain("BORRADOR PRIVADO NUEVO");
+  expect(html).not.toContain("CONTENIDO PUBLICADO");
+});

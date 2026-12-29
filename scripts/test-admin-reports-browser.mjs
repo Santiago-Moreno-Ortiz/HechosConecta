@@ -15,7 +15,7 @@ try {
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await page.waitForURL(base + "/inicio");
+  await page.waitForURL(base + "/admin");
   await page.goto(base + "/admin/informes?type=users");
   await page.getByRole("heading", { name: "Informes", exact: true }).waitFor();
   for (const title of ["Usuarios", "Formación", "Multimedia", "Empleo"]) assert.ok(await page.getByRole("link", { name: new RegExp(title) }).count() > 0, `falta ${title}`);

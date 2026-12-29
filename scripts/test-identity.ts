@@ -8,10 +8,15 @@ import { once } from "node:events";
 import { createServer } from "node:net";
 import { database } from "../src/lib/database";
 
-const source = new URL(process.env.DATABASE_URL ?? "");
-if (source.hostname !== "127.0.0.1") throw new Error("Las pruebas requieren PostgreSQL local.");
+// Nunca usar DATABASE_URL habitual: exigir un servidor dedicado y una base de control explícitos.
+const source = new URL(process.env.HECHOS_TEST_DATABASE_URL ?? "");
+if (source.protocol !== "postgresql:" || source.hostname !== "127.0.0.1" || source.port !== "55432" || source.pathname !== "/hechos_test_control" || source.search || source.hash) {
+  throw new Error("HECHOS_TEST_DATABASE_URL debe apuntar al PostgreSQL dedicado 127.0.0.1:55432/hechos_test_control.");
+}
 const suffix = randomBytes(8).toString("hex");
 const name = "hechos_test_" + suffix;
+// database() lee DATABASE_URL; solo se apunta a la base de control expresamente aislada.
+process.env.DATABASE_URL = source.href;
 await database().$executeRawUnsafe('CREATE DATABASE "' + name + '"');
 await database().$disconnect();
 source.pathname = "/" + name;
@@ -24,7 +29,7 @@ await new Promise<void>(resolve => listener.close(() => resolve()));
 const port = address.port;
 const origin = "http://127.0.0.1:" + port;
 const env = { ...process.env, DATABASE_URL: source.href, AUTH_TEST_DB: name, BETTER_AUTH_URL: origin,
-  BETTER_AUTH_SECRET: randomBytes(48).toString("base64url"), SMTP_HOST: "127.0.0.1", SMTP_PORT: "1025",
+  BETTER_AUTH_SECRET: randomBytes(48).toString("base64url"), SMTP_HOST: "127.0.0.2", SMTP_PORT: "1025", SMTP_USER: "", SMTP_PASSWORD: "", HECHOS_TEST_MAILPIT: "1",
   SMTP_FROM: "pruebas@hechos.test", TEMP_PASSWORD_HOURS: "24",
   INSTITUTION_ASSET_DIR: await mkdtemp(join(tmpdir(), "hechos-institution-test-")),
   MEDIA_ASSET_DIR: await mkdtemp(join(tmpdir(), "hechos-media-test-")), MEDIA_VIDEO_MAX_MIB: "4",
@@ -37,6 +42,8 @@ run("prisma", ["migrate", "deploy"]);
 run("prisma", ["db", "seed"]);
 const migrationCheck = spawnSync(process.execPath, ["scripts/test-employment-migration.mjs"], { env, stdio: "inherit" });
 if (migrationCheck.status !== 0) throw new Error("Falló la comprobación incremental de la migración de empleo.");
+const legalMigrationCheck = spawnSync(process.execPath, ["scripts/test-legal-migration.mjs"], { env, stdio: "inherit" });
+if (legalMigrationCheck.status !== 0) throw new Error("Falló la comprobación incremental de la migración legal.");
 async function startServer() {
   const server = spawn("node_modules/.bin/next", ["start", "-H", "127.0.0.1", "-p", String(port)], { env, stdio: "inherit" });
   try {
@@ -72,10 +79,20 @@ try {
     H: ["tests/admin-reports.integration.test.ts"],
     I: ["tests/admin-dashboard-error.integration.test.ts"],
     J: ["tests/security-headers.integration.test.ts"],
+    K: ["tests/legal.integration.test.ts"],
+    L: ["tests/privacy.integration.test.ts"],
+    M: ["tests/legal-authority.integration.test.ts"],
+    N: ["tests/consent.integration.test.ts"],
+    O: ["tests/training-continuity.integration.test.ts"],
+    P: ["tests/role-browser.integration.test.ts"],
   };
   const suites = visualGroup ? groups[visualGroup] : undefined;
-  if (visualGroup && !suites) throw new Error("HECHOS_VISUAL_GROUP debe ser A, B, C, D, E, F, G, H, I o J.");
-  const runSuite = (paths: string[]) => run("vitest", ["run", ...paths, "--reporter=verbose"]);
+  if (visualGroup && !suites) throw new Error("HECHOS_VISUAL_GROUP debe ser A, B, C, D, E, F, G, H, I, J, K, L, M, N, O o P.");
+  const failedSuites: string[] = [];
+  const runSuite = (paths: string[]) => {
+    try { run("vitest", ["run", ...paths, "--reporter=verbose"]); }
+    catch { failedSuites.push(paths.join(", ")); }
+  };
   if (visualGroup === "E") {
     // Mantener estas dos suites seriales: ambas crean sesiones de prueba y comparten el servidor aislado.
     for (const suite of suites ?? []) runSuite([suite]);
@@ -93,9 +110,14 @@ try {
     runSuite(["tests/admin-reports.integration.test.ts"]);
     runSuite(["tests/admin-dashboard-error.integration.test.ts"]);
     runSuite(["tests/security-headers.integration.test.ts"]);
+    runSuite(["tests/training-continuity.integration.test.ts"]);
+    runSuite(["tests/privacy.integration.test.ts"]);
+    runSuite(["tests/legal-authority.integration.test.ts"]);
+    runSuite(["tests/legal.integration.test.ts"]);
+    if (process.env.HECHOS_CONSENT_TEST === "1") runSuite(["tests/consent.integration.test.ts"]);
   }
   if (visualGroup) {
-    console.log(`Grupo visual ${visualGroup} ejecutado en PostgreSQL aislado.`);
+    console.log(`Grupo ${visualGroup} ejecutado en PostgreSQL aislado.`);
   } else {
   const body = await (await fetch(origin + "/login")).text();
   const logo = /<img[^>]+src="(\/api\/institution\/assets\/[^"]+)"/.exec(body)?.[1];
@@ -111,11 +133,14 @@ try {
     throw new Error("La configuración publicada o la imagen se perdió al repetir el seed y reiniciar.");
   }
   console.log("Persistencia institucional verificada después de repetir el seed y reiniciar Next.js.");
-  run("vitest", ["run", "tests/media-restart.integration.test.ts", "--reporter=verbose"]);
-  run("vitest", ["run", "tests/assessments-restart.integration.test.ts", "--reporter=verbose"]);
-  run("vitest", ["run", "tests/employment-restart.integration.test.ts", "--reporter=verbose"]);
-  run("vitest", ["run", "tests/admin-dashboard-restart.integration.test.ts", "--reporter=verbose"]);
+  runSuite(["tests/media-restart.integration.test.ts"]);
+  runSuite(["tests/assessments-restart.integration.test.ts"]);
+  runSuite(["tests/employment-restart.integration.test.ts"]);
+  runSuite(["tests/admin-dashboard-restart.integration.test.ts"]);
+  runSuite(["tests/legal-restart.integration.test.ts"]);
+  if (process.env.HECHOS_CONSENT_TEST === "1") runSuite(["tests/consent-restart.integration.test.ts"]);
   }
+  if (failedSuites.length) throw new Error("Suites de integración fallidas: " + failedSuites.join("; "));
 } finally {
   await stopServer(server);
 }

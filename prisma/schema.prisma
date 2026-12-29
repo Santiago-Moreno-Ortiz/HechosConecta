@@ -87,6 +87,14 @@ model User {
   temporaryUntil DateTime?  @db.Timestamptz(3)
   createdAt      DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+  legalAuthored  LegalVersion[] @relation("LegalAuthor")
+  legalReviewed  LegalVersion[] @relation("LegalReviewer")
+  legalApproved  LegalVersion[] @relation("LegalApprover")
+  legalMandates  LegalMandate[] @relation("MandateSubject")
+  verifiedMandates LegalMandate[] @relation("MandateVerifier")
+  revokedMandates LegalMandate[] @relation("MandateRevoker")
+  legalWorkflowEvents LegalWorkflowEvent[] @relation("WorkflowActor")
+  consentEvents ConsentEvent[]
   accounts       Account[]
   sessions       Session[]
   actions        AuditLog[] @relation("Actor")
@@ -497,4 +505,169 @@ model EmploymentOffer {
   @@index([mode, schedule, status])
   @@index([deadline])
   @@index([responsibleAdminId, createdAt])
+}
+
+enum LegalDocumentType {
+  NOTICE
+  PRIVACY
+  COOKIES
+  TERMS
+  INTELLECTUAL_PROPERTY
+  ACCESSIBILITY
+}
+
+enum LegalVersionStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+model LegalDocument {
+  id        String             @id @db.Uuid
+  type      LegalDocumentType  @unique
+  createdAt DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime           @updatedAt @db.Timestamptz(3)
+  versions  LegalVersion[]
+}
+
+model LegalVersion {
+  id               String             @id @db.Uuid
+  documentId       String             @db.Uuid
+  document         LegalDocument      @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  number           Int
+  title            String
+  content          String
+  sources          String
+  legalNotes       String
+  status           LegalVersionStatus @default(DRAFT)
+  authorId         String
+  author           User               @relation("LegalAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewerId       String?
+  reviewer         User?              @relation("LegalReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  reviewedAt       DateTime?          @db.Timestamptz(3)
+  approverId       String?
+  approver         User?              @relation("LegalApprover", fields: [approverId], references: [id], onDelete: Restrict)
+  approvedAt       DateTime?          @db.Timestamptz(3)
+  publishedAt      DateTime?          @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @db.Timestamptz(3)
+  workflowEvents   LegalWorkflowEvent[]
+  @@unique([documentId, number])
+  @@index([status])
+}
+
+model LegalDecision {
+  id          String   @id
+  description String
+  resolved    Boolean  @default(false)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+}
+
+enum LegalAuthorityPermission {
+  PREPARE
+  REQUEST_REVIEW
+  REVIEW
+  APPROVE
+  AUTHORIZE_PUBLICATION
+  PUBLISH
+  MANAGE_AUTHORIZATIONS
+}
+
+enum LegalWorkflowKind {
+  REVIEW
+  APPROVE
+  AUTHORIZE_PUBLICATION
+  PUBLISH
+  WITHDRAW
+}
+
+model LegalMandate {
+  id                String @id @db.Uuid
+  subjectId         String
+  subject           User @relation("MandateSubject", fields: [subjectId], references: [id], onDelete: Restrict)
+  verifierId        String
+  verifier          User @relation("MandateVerifier", fields: [verifierId], references: [id], onDelete: Restrict)
+  entity            String
+  evidenceReference String
+  designatedAt      DateTime @db.Timestamptz(3)
+  verifiedAt        DateTime @db.Timestamptz(3)
+  validUntil        DateTime? @db.Timestamptz(3)
+  revokedAt         DateTime? @db.Timestamptz(3)
+  revokedById       String?
+  revokedBy         User? @relation("MandateRevoker", fields: [revokedById], references: [id], onDelete: Restrict)
+  sealedAt          DateTime? @db.Timestamptz(3)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  permissions       LegalMandatePermission[]
+  events            LegalWorkflowEvent[]
+  @@index([subjectId, revokedAt, validUntil])
+}
+
+model LegalMandatePermission {
+  mandateId String @db.Uuid
+  permission LegalAuthorityPermission
+  mandate LegalMandate @relation(fields: [mandateId], references: [id], onDelete: Restrict)
+  @@id([mandateId, permission])
+}
+
+model LegalWorkflowEvent {
+  id        String @id @db.Uuid
+  versionId String @db.Uuid
+  version   LegalVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  kind      LegalWorkflowKind
+  actorId   String
+  actor     User @relation("WorkflowActor", fields: [actorId], references: [id], onDelete: Restrict)
+  mandateId String @db.Uuid
+  mandate   LegalMandate @relation(fields: [mandateId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([versionId, kind])
+  @@index([versionId, createdAt])
+}
+
+enum ConsentAction {
+  GRANT
+  WITHDRAW
+}
+
+model ConsentPurpose {
+  id String @id
+  enabled Boolean @default(false)
+  currentVersion Int
+  notices ConsentNotice[]
+  events ConsentEvent[]
+}
+
+model ConsentNotice {
+  id String @id @db.Uuid
+  purposeId String
+  purpose ConsentPurpose @relation(fields: [purposeId], references: [id], onDelete: Restrict)
+  version Int
+  title String
+  description String
+  consequences String
+  approvedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  events ConsentEvent[]
+  @@unique([purposeId, version])
+  @@unique([id, purposeId])
+}
+
+model ConsentEvent {
+  id String @id @db.Uuid
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  purposeId String
+  purpose ConsentPurpose @relation(fields: [purposeId], references: [id], onDelete: Restrict)
+  noticeId String @db.Uuid
+  notice ConsentNotice @relation(fields: [noticeId, purposeId], references: [id, purposeId], onDelete: Restrict)
+  relatedGrantId String? @unique @db.Uuid
+  relatedGrant ConsentEvent? @relation("ConsentWithdrawal", fields: [relatedGrantId], references: [id], onDelete: Restrict)
+  withdrawal ConsentEvent? @relation("ConsentWithdrawal")
+  action ConsentAction
+  revision Int
+  method String @default("PARTICIPANT_WEB")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([userId, purposeId, revision])
+  @@index([userId, purposeId, createdAt])
 }

@@ -1,0 +1,21 @@
+import { afterAll, expect, it } from "vitest";
+import { database } from "../src/lib/database";
+const name = process.env.AUTH_TEST_DB ?? "", url = new URL(process.env.DATABASE_URL ?? "");
+if (!/^hechos_test_[0-9a-f]{16}$/.test(name) || url.pathname !== "/" + name || url.port !== "55432") throw new Error("Se requiere base aislada.");
+const db = database();
+afterAll(() => db.$disconnect());
+it("conserva la elección ficticia y su historial tras reiniciar", async () => {
+  const events = await db.consentEvent.findMany({ where: { purposeId: "integration_fixture" }, orderBy: { revision: "asc" } });
+  expect(events.length).toBeGreaterThanOrEqual(5);
+  expect(events.at(-1)?.action).toBe("GRANT");
+  expect((await db.consentPurpose.findUniqueOrThrow({ where: { id: "integration_fixture" } })).currentVersion).toBe(4);
+  const origin = process.env.BETTER_AUTH_URL!;
+  const login = await fetch(origin + "/api/auth/sign-in/email", { method: "POST", headers: { origin, connection: "close", "content-type": "application/json" }, body: JSON.stringify({ email: `${name}@example.test`, password: `${name}-SoloPrueba-9!x` }) });
+  expect(login.status).toBe(200);
+  const cookie = login.headers.getSetCookie().map(item => item.split(";")[0]).join("; ");
+  const response = await fetch(origin + "/api/cuenta/consentimientos", { headers: { cookie, connection: "close" } });
+  expect(response.status).toBe(200);
+  const data = await response.json();
+  expect(data.purposes[0]).toMatchObject({ granted: true, noticeVersion: 4 });
+  expect(data.purposes[0].history.length).toBeGreaterThanOrEqual(7);
+});

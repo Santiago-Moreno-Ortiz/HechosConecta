@@ -1,26 +1,45 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import axe from "axe-core";
-const { base, admin, member, progressUrl, externalProgressUrl, vimeoProgressUrl } = JSON.parse(await new Response(process.stdin).text());
+const { base, admin, member, memberCredentials, progressUrl } = JSON.parse(await new Response(process.stdin).text());
 const output = process.env.HECHOS_SCREENSHOTS_DIR ?? "/tmp/hechos-training-shots";
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", chromiumSandbox: true });
 const issues = [];
+const network = [];
+const observations = [];
+const localResources = { media: 0, documents: 0 };
+const provider = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com|vimeo\.com|vimeocdn\.com|doubleclick\.net|googlesyndication\.com|google-analytics\.com|googletagmanager\.com|googletagservices\.com)$/i;
 let played = false;
 let providerTested = false;
 let editorTested = false;
 let navigationTested = false;
 try {
+  // Contexto limpio: navegación real sin rutas simuladas ni cookies preexistentes.
+  const clean = await browser.newContext();
+  const visitor = await clean.newPage();
+  visitor.on("request", request => { const url = new URL(request.url()); if (url.origin !== base) network.push({ stage: "visitor", host: url.hostname, type: request.resourceType() }); });
+  await visitor.goto(base + "/formacion");
+  assert.equal(new URL(visitor.url()).pathname, "/login");
+  await visitor.goto(base + "/login");
+  observations.push({ stage: "visitor-before", cookies: (await clean.cookies()).map(({ name, domain, expires, secure, httpOnly, sameSite }) => ({ name, domain, expires, secure, httpOnly, sameSite })), storage: await visitor.evaluate(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), indexedDB: (await indexedDB.databases()).map(db => db.name), hints: [...document.querySelectorAll('link[rel="preconnect"],link[rel="dns-prefetch"]')].map(link => link.getAttribute("href")) })) });
+  await visitor.getByRole("button", { name: /^Tema de la interfaz:/ }).click();
+  await visitor.getByRole("menuitemradio", { name: "Oscuro", exact: true }).click();
+  observations.push({ stage: "visitor-theme", cookies: (await clean.cookies()).map(({ name, domain, expires, secure, httpOnly, sameSite }) => ({ name, domain, expires, secure, httpOnly, sameSite })) });
+  await visitor.getByLabel("Correo electrónico").fill(memberCredentials.email);
+  await visitor.getByLabel("Contraseña", { exact: true }).fill(memberCredentials.password);
+  await visitor.getByRole("button", { name: "Entrar" }).click();
+  await visitor.waitForURL(base + "/inicio");
+  observations.push({ stage: "login-real", cookies: (await clean.cookies()).map(({ name, domain, expires, secure, httpOnly, sameSite }) => ({ name, domain, expires, secure, httpOnly, sameSite })), storage: await visitor.evaluate(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), indexedDB: (await indexedDB.databases()).map(db => db.name), hints: [...document.querySelectorAll('link[rel="preconnect"],link[rel="dns-prefetch"]')].map(link => link.getAttribute("href")) })) });
+  await clean.close();
   for (const [role, cookie, paths] of [["admin", admin, ["/admin/formacion"]], ["participante", member, ["/inicio", "/formacion", "/formacion/curso-visual", "/historial"]]]) {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     await context.addCookies(cookie.split("; ").map(part => { const i = part.indexOf("="); return { url: base.replace("http:", "https:") + "/", name: part.slice(0, i), value: part.slice(i + 1), secure: true, httpOnly: true }; }));
     let questionnaireRequests = 0;
     await context.route("https://questionnaire.example.test/**", route => { questionnaireRequests++; return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Cuestionario de prueba</title><h1>Cuestionario externo simulado</h1>" }); });
     const page = await context.newPage();
-    await page.route("https://www.youtube.com/iframe_api", route => route.fulfill({ contentType: "application/javascript", body: `window.YT={Player:class { constructor(el,opts){this.pos=0;this.opts=opts;window.__emitHechosYoutube=(state,pos)=>{this.pos=pos;opts.events.onStateChange({data:state,target:this})};queueMicrotask(()=>opts.events.onReady({target:this}))}getCurrentTime(){return this.pos}getDuration(){return 6}seekTo(pos){this.pos=pos}destroy(){} }};window.onYouTubeIframeAPIReady();` }));
-    await page.route("https://www.youtube-nocookie.com/embed/**", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Proveedor simulado</title>" }));
-    await page.route("https://player.vimeo.com/video/**", route => route.fulfill({ contentType: "text/html", body: `<!doctype html><title>Vimeo simulado</title><script>window.addEventListener('message',e=>{const m=typeof e.data==='string'?JSON.parse(e.data):e.data;if(m.method==='ping')parent.postMessage({method:'ping',value:true},'*');if(m.method==='getPlayed')parent.postMessage({method:'getPlayed',value:[{start:0,end:1}]},'*');if(m.method==='getDuration')parent.postMessage({method:'getDuration',value:6},'*');if(m.method==='setCurrentTime')parent.postMessage({method:'setCurrentTime',value:m.value},'*')});parent.postMessage({event:'ready'},'*');</script>` }));
+    page.on("request", request => { const url = new URL(request.url()); if (url.origin !== base) network.push({ stage: role, host: url.hostname, type: request.resourceType() }); else if (url.pathname.startsWith("/api/media/")) localResources.media++; else if (request.resourceType() === "document") localResources.documents++; });
     page.on("pageerror", error => issues.push(error.stack ?? error.message));
     for (const width of [375, 1440]) for (const theme of ["light", "dark"]) for (const path of paths) {
       await page.setViewportSize({ width, height: 900 });
@@ -50,17 +69,8 @@ try {
       if (path === "/admin/formacion") await page.getByRole("heading", { name: "Categorías" }).waitFor();
       if (path === "/admin/formacion" && !editorTested) {
         await page.getByRole("button", { name: "Curso visual ficticio", exact: true }).click();
-        await Promise.all([page.waitForResponse(r => r.url().endsWith("/draft") && r.request().method() === "POST"), page.getByRole("button", { name: "Volver a borrador", exact: true }).click()]);
-        await page.getByRole("button", { name: "Publicar", exact: true }).waitFor();
-        await page.getByRole("listitem").filter({ hasText: "Primera lección" }).getByRole("button", { name: "Editar", exact: true }).click();
-        await page.getByLabel("Enlace al cuestionario", { exact: true }).fill("https://questionnaire.example.test/final");
-        await page.getByLabel("Nombre del botón (opcional)", { exact: true }).fill("Responder cuestionario");
-        const saved = page.waitForResponse(r => r.url().includes("/lecciones/") && r.request().method() === "POST");
-        await page.getByRole("button", { name: "Guardar lección", exact: true }).click();
-        assert.equal((await saved).status(), 200);
-        await page.getByRole("listitem").filter({ hasText: "Primera lección" }).getByRole("button", { name: "Editar", exact: true }).click();
-        assert.equal(await page.getByLabel("Enlace al cuestionario", { exact: true }).inputValue(), "https://questionnaire.example.test/final");
-        await Promise.all([page.waitForResponse(r => r.url().endsWith("/publish") && r.request().method() === "POST"), page.getByRole("button", { name: "Publicar", exact: true }).click()]);
+        await page.getByRole("heading", { name: "Continuidad de lecciones con vídeo externo" }).waitFor();
+        assert.ok(await page.getByText(/Curso visual ficticio · Segunda lección · Publicado/).count());
         const preview = await page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Curso visual ficticio", exact: true }) }).getByRole("link", { name: "Vista previa", exact: true }).getAttribute("href");
         await page.goto(base + preview);
         await page.getByRole("heading", { name: "Cuestionario final", exact: true }).waitFor();
@@ -109,31 +119,45 @@ try {
         await page.getByRole("link", { name: "Lección siguiente →" }).click();
         await page.getByRole("heading", { name: "Segunda lección" }).waitFor();
         if (!providerTested) {
-          await page.getByRole("button", { name: "Cargar reproductor de YouTube" }).click();
-          await page.waitForFunction(() => typeof window.__emitHechosYoutube === "function");
-          await page.evaluate(() => window.__emitHechosYoutube(1, 0));
-          await page.waitForFunction(async url => (await (await fetch(url)).json()).durationMs === 6000, externalProgressUrl);
-          await page.evaluate(() => window.__emitHechosYoutube(2, 5));
-          await page.waitForFunction(async url => (await (await fetch(url)).json()).positionMs === 5000, externalProgressUrl, { timeout: 12000 });
-          const external = await page.evaluate(url => fetch(url).then(r => r.json()), externalProgressUrl);
-          assert.equal(external.completed, false);
-          assert.equal(external.percent, 0);
+          await page.getByText(/El vídeo de YouTube no está disponible/).waitFor();
+          assert.equal(await page.getByLabel("Vídeo de YouTube no disponible").getAttribute("data-privacy-state"), "INFORMACION_PENDIENTE");
+          assert.equal(await page.locator("iframe").count(), 0);
+          assert.equal(await page.getByRole("button", { name: /Cargar reproductor/ }).count(), 0);
+          await page.getByRole("link", { name: "Consultar privacidad y derechos" }).focus();
+          assert.equal(await page.getByRole("link", { name: "Consultar privacidad y derechos" }).evaluate(node => node === document.activeElement), true);
+          await page.addScriptTag({ content: axe.source });
+          for (const viewportWidth of [375, 1440]) for (const appearance of ["Claro", "Oscuro"]) {
+            await page.setViewportSize({ width: viewportWidth, height: 900 });
+            const mode = appearance === "Claro" ? "light" : "dark";
+            if (await page.locator("html").getAttribute("data-theme") !== mode) {
+              await page.getByRole("button", { name: /^Tema de la interfaz:/ }).click();
+              await page.getByRole("menuitemradio", { name: appearance, exact: true }).click();
+              await page.waitForFunction(value => document.documentElement.dataset.theme === value, mode);
+            }
+            const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } })).violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(" ")).join(", ")}`));
+            assert.deepEqual(violations, []);
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+          }
+          await page.setViewportSize({ width, height: 900 });
+          observations.push({ stage: "youtube-bloqueado", storage: await page.evaluate(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), indexedDB: (await indexedDB.databases()).map(db => db.name), iframes: document.querySelectorAll("iframe").length, scripts: [...document.querySelectorAll("script[src]")].map(node => new URL(node.src).hostname), images: [...document.querySelectorAll("img[src]")].map(node => new URL(node.src).hostname), hints: [...document.querySelectorAll('link[rel="preconnect"],link[rel="dns-prefetch"]')].map(node => node.getAttribute("href")) })) });
+          await page.reload();
+          await page.getByText(/El vídeo de YouTube no está disponible/).waitFor();
+          const secondTab = await context.newPage();
+          secondTab.on("request", request => { const url = new URL(request.url()); if (url.origin !== base) network.push({ stage: "segunda-pestana", host: url.hostname, type: request.resourceType() }); });
+          await secondTab.goto(page.url());
+          await secondTab.getByText(/El vídeo de YouTube no está disponible/).waitFor();
+          assert.equal(await secondTab.locator("iframe").count(), 0);
+          await secondTab.goto(base + "/formacion/curso-externo-anterior");
+          await secondTab.getByText(/El vídeo de YouTube no está disponible/).waitFor();
+          await secondTab.goBack();
+          await secondTab.getByText(/El vídeo de YouTube no está disponible/).waitFor();
+          await secondTab.close();
           await page.getByRole("link", { name: "Lección siguiente →" }).click();
           await page.getByRole("heading", { name: "Tercera lección" }).waitFor();
-          await page.getByRole("button", { name: "Cargar reproductor de Vimeo" }).click();
-          await page.waitForFunction(() => [...document.querySelectorAll("iframe")].some(frame => frame.src.includes("player.vimeo.com")));
-          const frame = await (await page.locator('iframe[src*="player.vimeo.com"]').elementHandle()).contentFrame();
-          assert.ok(frame);
-          await frame.waitForURL("**/video/**");
-          await frame.waitForLoadState();
-          await page.waitForTimeout(500);
-          await frame.evaluate(() => window.parent.postMessage({ event: "play", data: { seconds: 0, duration: 6, percent: 0 } }, "*"));
-          await page.waitForFunction(async url => (await (await fetch(url)).json()).durationMs === 6000, vimeoProgressUrl, { timeout: 12000 });
-          await frame.evaluate(() => window.parent.postMessage({ event: "pause", data: { seconds: 1, duration: 6, percent: 1 / 6 } }, "*"));
-          await page.waitForFunction(async url => (await (await fetch(url)).json()).percent > 0, vimeoProgressUrl, { timeout: 15000 });
-          assert.equal((await page.evaluate(url => fetch(url).then(r => r.json()), vimeoProgressUrl)).completed, false);
-          await frame.evaluate(() => window.parent.postMessage({ event: "error", data: { method: "getPlayed", name: "Error", message: "Fallo simulado" } }, "*"));
-          await page.getByRole("alert").filter({ hasText: "eventos del proveedor" }).waitFor();
+          await page.getByText(/El vídeo de Vimeo no está disponible/).waitFor();
+          assert.equal(await page.getByLabel("Vídeo de Vimeo no disponible").getAttribute("data-privacy-state"), "INFORMACION_PENDIENTE");
+          assert.equal(await page.locator("iframe").count(), 0);
+          observations.push({ stage: "vimeo-bloqueado", storage: await page.evaluate(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), indexedDB: (await indexedDB.databases()).map(db => db.name), iframes: document.querySelectorAll("iframe").length, scripts: [...document.querySelectorAll("script[src]")].map(node => new URL(node.src).hostname), images: [...document.querySelectorAll("img[src]")].map(node => new URL(node.src).hostname), hints: [...document.querySelectorAll('link[rel="preconnect"],link[rel="dns-prefetch"]')].map(node => node.getAttribute("href")) })) });
           await page.getByRole("link", { name: "← Lección anterior" }).click();
           await page.getByRole("heading", { name: "Segunda lección" }).waitFor();
           providerTested = true;
@@ -151,8 +175,11 @@ try {
       const routeSlug = path.replace(/^\/+|\/+$/g, "").replaceAll("/", "-") || "portada";
       await page.screenshot({ path: `${output}/formacion-${role}-${routeSlug}-${width}-${theme}.png`, fullPage: true });
     }
+    observations.push({ stage: role, cookies: (await context.cookies()).map(({ name, domain, expires, secure, httpOnly, sameSite }) => ({ name, domain, expires, secure, httpOnly, sameSite })), storage: await page.evaluate(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), indexedDB: (await indexedDB.databases()).map(db => db.name), hints: [...document.querySelectorAll('link[rel="preconnect"],link[rel="dns-prefetch"]')].map(link => link.getAttribute("href")) })) });
     await context.close();
   }
   assert.deepEqual(issues, []);
+  await writeFile(output + "/privacy-network-observation.json", JSON.stringify({ capturedAt: new Date().toISOString(), network, localResources, observations, note: "questionnaire.example.test es una ruta simulada; proveedores de vídeo no se simulan." }, null, 2));
+  assert.deepEqual(network.filter(entry => provider.test(entry.host)), []);
   console.log("Formación y portal participante: comprobaciones visuales y axe en escritorio y móvil, claro y oscuro.");
 } finally { await browser.close(); }

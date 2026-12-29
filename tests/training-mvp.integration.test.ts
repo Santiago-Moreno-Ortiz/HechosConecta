@@ -26,14 +26,16 @@ it("guarda, previsualiza, publica, modifica y elimina enlaces HTTPS con autoriza
   const lessonInput = { title: "Lección MVP", description: null, videoId, documentIds: [], externalQuestionnaireUrl: "https://questionnaire.example.test/uno", externalQuestionnaireLabel: "Mi cuestionario" };
   expect((await call(base + "/lecciones", user.cookie, lessonInput)).status).toBe(403);
   expect((await call(base + "/lecciones", "", lessonInput)).status).toBe(401);
-  for (const url of ["javascript:alert(1)", "http://example.test", "https://user:password@example.test", "https://example.test/<iframe>"]) {
+  for (const url of ["javascript:alert(1)", "http://example.test", `https://${randomBytes(10).toString("hex")}:${randomBytes(10).toString("hex")}@example.test`, "https://example.test/<iframe>"]) {
     expect((await call(base + "/lecciones", admin.cookie, { ...lessonInput, externalQuestionnaireUrl: url })).status).toBe(400);
   }
   const created = await call(base + "/lecciones", admin.cookie, lessonInput); expect(created.status).toBe(200); const lesson = await created.json();
   const edit = base + "/lecciones/" + lesson.id;
   expect(await db.lesson.findUnique({ where: { id: lesson.id } })).toMatchObject({ externalQuestionnaireUrl: lessonInput.externalQuestionnaireUrl, externalQuestionnaireLabel: "Mi cuestionario" });
   expect(await (await call(`/admin/formacion/${course.id}`, admin.cookie)).text()).toContain("Mi cuestionario");
-  expect((await call(base + "/publish", admin.cookie, {})).status).toBe(200); // No internal questionnaire exists.
+  expect((await call(base + "/publish", admin.cookie, {})).status).toBe(422);
+  // Representa exclusivamente un curso histórico en esta base aislada.
+  await db.course.update({ where: { id: course.id }, data: { status: "PUBLISHED", publishedAt: new Date() } });
   const page = await call(`/formacion/${course.slug}`, user.cookie); expect(page.status).toBe(200); const html = await page.text();
   expect(html).toContain("Cuestionario final"); expect(html).toContain(lessonInput.externalQuestionnaireUrl); expect(html).toContain('rel="noopener noreferrer"');
   expect((await call(`/formacion/${course.slug}`, "")).status).toBeGreaterThanOrEqual(300);

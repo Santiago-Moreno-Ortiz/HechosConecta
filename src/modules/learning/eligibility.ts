@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { database } from "@/lib/database";
-import { requirePasswordChanged } from "@/modules/auth/access";
+import { requireParticipant } from "@/modules/auth/access";
 import { AccessError } from "@/modules/auth/policy";
 import { lockMedia } from "@/modules/media/library";
 import { playbackCoverage, type Interval } from "./progress";
@@ -37,7 +37,7 @@ export async function requireLessonAssessmentAccess(tx: Tx, courseId: string, le
 
 export async function getLessonEligibility(headers: Headers, courseId: string, lessonId: string) {
   return database().$transaction(async tx => {
-    const user = await requirePasswordChanged(headers, tx);
+    const user = await requireParticipant(headers, tx);
     const state = await lessonState(tx, courseId, lessonId, user.id);
     const duration = state.lesson.video?.origin === "EXTERNAL" ? state.progress?.durationMs : state.lesson.video?.durationMs;
     const coverage = duration && state.progress ? playbackCoverage(state.progress.intervals as Interval[], duration / 1000).percent : 0;
@@ -55,7 +55,7 @@ export async function getLessonEligibility(headers: Headers, courseId: string, l
 /** Merges client playback reports under the same lock as course and media edits. */
 export async function updateVideoProgress(headers: Headers, courseId: string, lessonId: string, input: { videoId: string; position: number; intervals: Interval[]; reportedDuration?: number }) {
   return database().$transaction(async tx => {
-    const user = await requirePasswordChanged(headers, tx, true);
+    const user = await requireParticipant(headers, tx, true);
     await lockMedia(tx);
     const state = await lessonState(tx, courseId, lessonId, user.id);
     const video = state.lesson.video;
@@ -84,7 +84,7 @@ export async function updateVideoProgress(headers: Headers, courseId: string, le
 
 export async function confirmDocumentRead(headers: Headers, courseId: string, lessonId: string) {
   return database().$transaction(async tx => {
-    const user = await requirePasswordChanged(headers, tx, true);
+    const user = await requireParticipant(headers, tx, true);
     await lockMedia(tx);
     const state = await lessonState(tx, courseId, lessonId, user.id);
     if (state.lesson.videoId || !state.contentRef || !state.lesson.documents.length) throw new AccessError(409, "Esta lección no admite confirmación documental.");

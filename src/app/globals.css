@@ -344,7 +344,8 @@ main { scroll-margin-top: var(--space-4); }
 .rail nav a, .drawer nav a, .participant-nav a {
   border: 1px solid transparent;
   text-decoration: none;
-  transition: color 200ms, background-color 200ms, box-shadow 200ms, transform 200ms;
+  /* Mantener contraste durante cambios de estado o tema. */
+  transition: box-shadow 200ms, transform 200ms;
 }
 .rail nav a:is(:hover, :focus, :active, :visited), .drawer nav a:is(:hover, :focus, :active, :visited),
 .participant-nav a:is(:hover, :focus, :active, :visited) { text-decoration: none; }

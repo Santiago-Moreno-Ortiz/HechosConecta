@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthForm } from "@/components/auth-form";
 import { ArrowUpRight, BookOpen, BriefcaseBusiness, Images, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/ui/elements";
 import { pageUser } from "@/modules/auth/page-access";
@@ -77,6 +78,16 @@ export default async function AdminPage() {
         <Link className="feature-link" href="/admin/formacion"><span className="feature-icon"><BookOpen aria-hidden="true" /></span><span><strong>Formación</strong><small>Cursos y lecciones</small></span><ArrowUpRight size={20} aria-hidden="true" /></Link>
         <Link className="feature-link" href="/admin/multimedia"><span className="feature-icon"><Images aria-hidden="true" /></span><span><strong>Biblioteca multimedia</strong><small>Vídeos, documentos e imágenes</small></span><ArrowUpRight size={20} aria-hidden="true" /></Link>
         <Link className="feature-link" href="/admin/empleo"><span className="feature-icon"><BriefcaseBusiness aria-hidden="true" /></span><span><strong>Empleo</strong><small>Ofertas laborales publicadas y borradores</small></span><ArrowUpRight size={20} aria-hidden="true" /></Link>
+      </div>
+    </section>
+
+    <section className={styles.section} aria-labelledby="dashboard-session">
+      <h2 id="dashboard-session">Sesión</h2>
+      <p>Sesión de {actor.name}</p>
+      <div className={styles.sessionActions}>
+        <Link href="/cuenta/privacidad">Privacidad y derechos</Link>
+        <Link href="/cambiar-contrasena">Cambiar contraseña</Link>
+        <AuthForm mode="logout" />
       </div>
     </section>
   </div>;

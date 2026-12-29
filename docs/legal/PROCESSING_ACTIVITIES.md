@@ -1,0 +1,24 @@
+# Registro preliminar de actividades de tratamiento
+
+Borrador para decisión institucional; no es RAT aprobado. Responsable previsto: ASOCIACIÓN HECHOS, sujeto a confirmación. Interesados: participantes adultos, administradores y, cuando corresponda, personal que aparezca en contenidos. Fuentes y evidencia: [inventario](DATA_INVENTORY.md); datos individuales pueden originarse en el interesado o un administrador autorizado, por verificar. Plazos, encargados y destinatarios concretos no están aprobados: **pendiente** para todas las filas. Hosting España/UE es requisito previsto, no hecho verificado. Los accesos desde terceros países también pueden ser transferencias. Acceso restringido, sesiones y auditoría son medidas existentes parciales; cifrado de transporte y copias productivas no verificados.
+
+| Actividad y finalidad | Datos, origen y destinatarios | Base candidata, riesgos y decisiones |
+|---|---|---|
+| Alta y administración de cuentas | Nombre, email, rol, estado; interesado/administrador; administradores y proveedor de alojamiento pendiente | Art. 6.1.b si realmente necesario para relación de servicio, o 6.1.f tras ponderación; definir relación, edad y procedimiento de información. Riesgo de alta indebida. |
+| Autenticación, recuperación y sesiones | Hash, token, IP/agente posibles, email, eventos; usuario y sistema; alojamiento y SMTP pendientes | 6.1.b o 6.1.f según operación y ponderación; limitar exposición y plazos; riesgo de secuestro y filtración. |
+| Preferencia de tema | Valor de tema en cuenta y cookie propia; usuario/navegador; hosting pendiente | 6.1.b o 6.1.f según necesidad; evaluar art. 22.2 LSSI; riesgo bajo y plazo por decidir. |
+| Progreso educativo | Curso, lección, tiempos e intervalos; actividad del usuario; administradores autorizados/hosting pendiente | 6.1.b solo si necesario, o 6.1.f ponderado; revisar proporcionalidad y posibles inferencias art. 9; riesgo alto. |
+| Cuestionarios externos | URL y actividad en destino; usuario y proveedor externo; destinatarios y rol según contrato | Base y transferencias del proveedor pendientes; no se reciben respuestas en MVP. Informar antes de salir, no presumir consentimiento general. |
+| Evaluaciones internas futuras | Respuestas, texto libre, notas, revisores; participante y revisor | Funcionalidad técnica no incluida en MVP; no activar sin necesidad, base, art. 9, plazos y autorización. |
+| Seguridad y auditoría | Eventos, actor, sujeto, resultado y posible metadata; sistema/admin; responsables seguridad y alojamiento | 6.1.f ponderado o 6.1.c si obligación concreta; definir minimización, conservación y controles; riesgo de vigilancia/exposición. |
+| Soporte y recuperación | Correo y solicitud; interesado, administrador; SMTP/hosting pendientes | 6.1.b o 6.1.f según finalidad; definir destinatarios y conservar solo lo necesario. |
+| Gestión de derechos futura | Identidad, solicitud, comunicaciones, decisión, plazos; interesado; responsable y asesoría autorizada | 6.1.c con obligación concreta; limitar prueba de identidad y expediente; plazos, acceso y conservación pendientes. No implementado. |
+| Contenido, medios y proveedores | Identificación de autores, imágenes/archivos, actividad de reproducción y posibles datos de terceros; administradores y proveedores | 6.1.b/f según caso; derechos de imagen/licencias y contratos pendientes. Reproductor puede realizar tratamientos propios. |
+| Informes y exportaciones | Agregados o datos de cuentas según informe/CSV; sistema; administradores y destinatarios de exportación | 6.1.f ponderado o b si necesario; minimización y conservación fuera del sistema pendientes. |
+| Empleo existente | Ofertas y autor administrativo; administrador y entidad ofertante; destino externo | 6.1.f ponderado u otra base según relación; confirmar continuidad y destino, sin inferir postulaciones. |
+
+Ninguna fila presume consentimiento universal; cuando se requiera consentimiento debe ser granular, libre, informado y revocable. No hay plazos, destinatarios concretos, transferencias, proveedores ni bases definitivas aprobados. La excepción de registro del art. 30.5 requiere examen; preparar registro incluso si la entidad es pequeña.
+
+## Ampliación 12.2: administración de documentos
+
+Finalidad: preparar y revisar documentos legales internos. Interesados: administradores y revisores; datos: identidad de autor/revisor, fechas, texto y eventos. Origen: administradores. Responsable previsto, destinatarios, encargados, transferencias y conservación: pendientes de confirmación. Base candidata para administración y trazabilidad: art. 6.1.f sujeto a ponderación, o 6.1.c si se identifica obligación concreta; ninguna está aprobada. Riesgos: incluir datos innecesarios en texto o acceso excesivo; medidas: ADMIN, texto escapado, control de versión y auditoría mínima. No recoger categorías especiales sin justificación y base del art. 9.
